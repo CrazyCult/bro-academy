@@ -1,0 +1,147 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const SHEETS = ['progression', 'convois', 'or'];
+const TOOLS = ['entrainement', 'plan-competences', 'xp-niveau', 'stockage', 'convoi', 'amortissement-convoi', 'budget-or', 'financer-objectif', 'gold-rush', 'banque-mondiale'];
+
+/** Attendre l'hydratation : l'outil actif écrit son scénario dans l'URL une fois monté. */
+async function hydrated(page: Page) {
+  await page.waitForFunction(() => location.search.includes('s='));
+}
+
+async function noGlobalOverflow(page: Page) {
+  const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(sw).toBeLessThanOrEqual(cw);
+}
+
+test('1. Accueil, trois fiches et dix outils accessibles sans erreur', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/fr/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Comprends les mécaniques');
+  await noGlobalOverflow(page);
+  for (const s of SHEETS) {
+    await page.goto(`/fr/fiches/${s}/`);
+    await expect(page.locator('[data-tool]').first()).toBeVisible();
+    await noGlobalOverflow(page);
+  }
+  for (const t of TOOLS) {
+    await page.goto(`/fr/calculateurs/${t}/`);
+    await expect(page.locator(`[data-tool="${t}"]`)).toBeVisible();
+    await expect(page.getByText('Calcul impossible')).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('2. Recherche « 03 », « or », « gold »', async ({ page, isMobile }) => {
+  await page.goto('/fr/');
+  for (const q of ['03', 'or', 'gold']) {
+    if (isMobile) await page.getByRole('button', { name: /Rechercher \(Ctrl K\)/ }).click();
+    else await page.keyboard.press('Control+k');
+    const box = page.getByRole('combobox', { name: 'Rechercher' });
+    await box.fill(q);
+    await expect(page.getByRole('option').first()).toContainText('Comment gagner de l’or');
+    await page.keyboard.press('Escape');
+    await expect(box).toHaveCount(0);
+  }
+});
+
+test('3. Force 58 → 100 puis lien partagé rechargé', async ({ page }) => {
+  await page.goto('/fr/calculateurs/entrainement/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="entrainement"]');
+  await tool.getByLabel('Valeur actuelle').fill('58');
+  await tool.getByLabel('Cible', { exact: true }).fill('100');
+  await expect(tool.getByTestId('training-cost')).toContainText('3 339');
+  await expect(tool.getByTestId('training-steps')).toContainText('42');
+  const before = page.url();
+  await tool.getByLabel('Cible', { exact: true }).fill('120');
+  await expect(tool.getByTestId('training-cost')).not.toContainText('3 339');
+  await page.waitForFunction((u) => location.href !== u, before);
+  const url = page.url();
+  await page.goto(url);
+  await expect(page.locator('[data-tool="entrainement"]').getByLabel('Cible', { exact: true })).toHaveValue('120');
+});
+
+test('4. Fiche → page dédiée sans perte des paramètres', async ({ page }) => {
+  await page.goto('/fr/fiches/progression/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="entrainement"]');
+  const before = page.url();
+  await tool.getByLabel('Éducation actuelle').fill('75');
+  await page.waitForFunction((u) => location.href !== u, before);
+  await tool.getByRole('link', { name: 'Page dédiée' }).click();
+  await expect(page).toHaveURL(/calculateurs\/entrainement/);
+  await expect(page.locator('[data-tool="entrainement"]').getByLabel('Éducation actuelle')).toHaveValue('75');
+});
+
+test('5. Champs étiquetés, focus clavier visible, saisie invalide signalée', async ({ page }) => {
+  await page.goto('/fr/calculateurs/entrainement/');
+  await hydrated(page);
+  const unlabeled = await page.evaluate(() =>
+    [...document.querySelectorAll('input, select, textarea')].filter((el) => {
+      const e = el as HTMLInputElement;
+      return !(e.labels?.length || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby'));
+    }).length,
+  );
+  expect(unlabeled).toBe(0);
+  await page.keyboard.press('Tab');
+  const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
+  expect(outline).not.toBe('none');
+  const tool = page.locator('[data-tool="entrainement"]');
+  await tool.getByLabel('Cible', { exact: true }).fill('10,5');
+  await expect(tool.getByText('Nombre entier attendu.')).toBeVisible();
+  await expect(tool.getByText('Résultat non actualisé')).toBeVisible();
+});
+
+test('6. Impression : navigation masquée, contenu conservé', async ({ page }) => {
+  await page.goto('/fr/fiches/or/');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('header[data-app-header]')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('#sources')).toBeVisible();
+});
+
+test('7. Une fiche non publiée n’est pas accessible', async ({ page }) => {
+  const res = await page.goto('/fr/fiches/entreprises/');
+  expect(res?.status()).toBe(404);
+  await page.goto('/fr/fiches/');
+  await expect(page.locator('#feuille-de-route')).toContainText('Entreprises');
+  await expect(page.locator('#feuille-de-route a')).toHaveCount(0);
+});
+
+test('8. Comparaison A/B : écart calculé par le moteur', async ({ page }) => {
+  await page.goto('/fr/calculateurs/entrainement/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="entrainement"]');
+  await tool.getByRole('button', { name: 'Comparer' }).click();
+  await tool.getByLabel('Éducation actuelle').fill('25');
+  const cmp = tool.getByTestId('comparison');
+  await expect(cmp).toContainText('Identiques hors : Éducation');
+  await expect(cmp.getByRole('row', { name: /Durée théorique/ })).toContainText('plus long');
+  await expect(cmp.getByRole('row', { name: /Coût d’entraînement/ })).toContainText('identique');
+});
+
+test('9. Convoi niveau 5 = 75 gold ; semaine complète = 500 gold', async ({ page }) => {
+  await page.goto('/fr/calculateurs/convoi/');
+  await expect(page.getByTestId('convoy-fees')).toContainText('75');
+  await page.goto('/fr/calculateurs/budget-or/');
+  await expect(page.getByTestId('budget-recurring')).toContainText('500');
+});
+
+test('10. Envoi explicite Entraînement → Financer un objectif', async ({ page }) => {
+  await page.goto('/fr/calculateurs/entrainement/');
+  await hydrated(page);
+  await page.getByRole('link', { name: 'Financer cet objectif' }).click();
+  await expect(page).toHaveURL(/financer-objectif/);
+  await expect(page.locator('[data-tool="financer-objectif"]').getByLabel('Montant visé')).toHaveValue('3339');
+});
+
+test('11. 320 px et thème clair sans débordement', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => localStorage.setItem('bro-academy:theme', 'light'));
+  for (const p of ['/fr/', '/fr/fiches/convois/', '/fr/calculateurs/convoi/', '/fr/fiches/']) {
+    await page.goto(p);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await noGlobalOverflow(page);
+  }
+});

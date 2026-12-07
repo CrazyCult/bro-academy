@@ -1,0 +1,85 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Le niveau et les trois compétences sont complémentaires. L’expérience débloque des fonctionnalités et améliore les capacités générales du joueur. La **Force** augmente les dégâts, l’**Éducation** accélère les entraînements et favorise la production, l’**Économie** améliore le rendement et la rémunération. Le niveau reste utile même après le plafond énergétique.
+
+<SkillEffectsTable />
+
+Les « points » du bonus productif s’ajoutent au paramètre `b` de la formule de production : ce n’est pas une hausse directe de la quantité produite (fiche 05, en préparation).
+
+### XP, niveaux et énergie
+
+- Le seuil d’un niveau est une **XP cumulée** : la barre du jeu montre la progression à l’intérieur du niveau, pas forcément le total.
+- Le travail rapporte <R path="progression.xpPer10Work" /> XP par tranche de 10 énergie, le combat <R path="progression.xpPer10Combat" />. Les deux sont doublés pendant l’Heure dorée : <GoldenHour />.
+- Le ravitaillement et chaque mission quotidienne apportent <R path="progression.xpPerMission" /> XP fixes, non doublés pendant l’Heure dorée.
+- Chaque niveau atteint rapporte <R path="progression.levelRewardPerLevel" /> × le niveau en gold.
+- L’énergie maximale progresse de 5 par niveau jusqu’à <R path="progression.energyMax.value.cap" decimals={0} />. Ce plafond n’est pas un plafond de niveau.
+
+<Formula>{`seuil(n)     = floor(5,32 × (n − 1)^2,6986)          XP cumulée
+énergie max  = min(300 ; 100 + 5 × (niveau − 1))`}</Formula>
+
+<LevelUnlocksTable />
+
+Premium peut ajouter un emplacement de convoi dès les premiers niveaux (fiche 02).
+
+### Entraînement
+
+Une seule compétence progresse à la fois. Chaque entraînement apporte un point et coûte en gold la valeur du point visé ; il ne coûte pas d’énergie. Sa durée dépend du point visé et de l’Éducation.
+
+<Formula>{`coût(a → z)   = (z(z+1) − a(a+1)) / 2                          gold
+base(n, édu)  = max(1, round(0,2894 × n^2,5 / (1 + 0,01 × édu)))  s
+final         = max(1, round(base × max(0,1 ; 1 − réductions)))    s`}</Formula>
+
+Réductions cumulables : bonus Éducation régional effectif (jusqu’à <R path="training.reductions.regionalMax" pct /> hors effet crown), libéralisme (<R path="training.reductions.liberalism" pct />), académie de convoi (<R path="training.reductions.academyPerLevel" pct /> par niveau), Premium (<R path="training.reductions.premium" pct />). Le bonus régional se saisit tel qu’affiché en jeu : le site n’en suppose aucun.
+
+Quand la compétence entraînée est l’Éducation, chaque étape utilise l’Éducation atteinte juste avant elle, pas la cible finale.
+
+<EducationFactorTable />
+
+<Caution title="Arrondi à confirmer">
+La convention d’arrondi après réductions doit encore être confrontée à un affichage en jeu. Les durées sont exactes dans le modèle documenté, à la seconde près non garantie.
+</Caution>
+
+### Stockage
+
+La capacité se calcule **par article** (par matière, par type de composant, par tier), pas comme un total commun. Les boissons énergisantes n’occupent pas de place.
+
+<Formula>{`capacité = floor(base × (1 + 0,15 × (niveau − 1) + 0,03 × Force + 0,02 × Économie))`}</Formula>
+
+<StorageBaseTable />
+
+</Section>
+
+<Section id="exemples" title="Exemples calculés" kicker="Exemples">
+
+Ces exemples sont produits par le même moteur que les calculateurs, à partir du référentiel actif.
+
+<TrainingExamplesTable />
+
+<XpThresholdTable />
+
+Un cas limite : si la cible est égale à la valeur actuelle, coût et durée sont nuls ; une cible inférieure produit une erreur explicite dans l’outil <ToolLink id="entrainement" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Les armes de meilleur tier augmentent les dégâts, mais pas l’XP par énergie : l’XP ne dépend que de l’énergie dépensée. Compare les prix et le stock disponible ; les T1 peuvent être économiques pour progresser, sans être systématiquement les moins chères sur le marché.
+</Advice>
+
+<Advice>
+L’Éducation est un investissement durable. Avant de viser une Force immédiate, compare dans <ToolLink id="plan-competences" /> l’ordre « Éducation d’abord » avec « Force d’abord » selon ton objectif réel (date de fin, Force atteinte au plus tôt).
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'XP ou Force : que privilégier ?', a: 'Ce ne sont pas des alternatives : l’XP vient de l’énergie dépensée (travail, combat, missions), la Force vient des entraînements payés en gold. Le niveau augmente l’énergie maximale jusqu’au plafond, puis reste utile pour les armes par frappe, le bonus productif, le stockage et les emplacements de convoi.' },
+  { q: 'Le niveau sert-il encore après le plafond d’énergie ?', a: 'Oui. Le plafond de 300 énergie n’est pas un plafond de niveau : chaque niveau ajoute encore au bonus productif et au stockage, et débloque des emplacements de convoi aux niveaux 50 et 100.' },
+  { q: 'Pourquoi ma barre d’XP ne correspond pas au tableau ?', a: 'La barre du jeu indique l’XP dans le niveau en cours. Le tableau donne l’XP cumulée. Le calculateur XP et niveau accepte les deux saisies sans compter deux fois l’XP déjà acquise.' },
+  { q: 'Le site lance-t-il mes entraînements ?', a: 'Non. Les outils sont manuels et pédagogiques : aucune connexion au jeu, aucun jeton demandé, aucune action effectuée à ta place.' },
+]} />
+
+</Section>

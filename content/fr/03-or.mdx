@@ -1,0 +1,71 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Les gains réguliers viennent des récompenses, des missions et de la connexion. Des gains complémentaires viennent de la progression, des succès, des événements et du commerce. Calcule tes revenus **nets** plutôt que le seul gold encaissé.
+
+### Revenus récurrents
+
+<DailyRewardsTable />
+
+Le ravitaillement comprend aussi de la monnaie locale, non comptée ici. Les totaux supposent sept jours complets et un cycle de connexion complet ; les boissons offertes ne sont jamais comptées comme du gold encaissé.
+
+<StreakTable />
+
+Les missions quotidiennes se réclament avant le changement de jour UTC. L’une demande de dépenser cinq barres d’énergie, deux autres tournent ; la cible dépend de ton état en début de journée.
+
+### Gold Rush
+
+<GoldRushHours /> : chaque tranche de 10 énergie dépensée en frappes rapporte 1 gold, dans la limite de <R path="goldRush.dailyCap" decimals={0} /> gold par jour. Le travail n’est plus éligible depuis U29 ; les frappes d’entraînement militaire éligibles comptent. Le maximum brut d’un week-end est donc de deux fois le plafond.
+
+Une boisson achetée à <R path="energy.drinkPrice" /> gold couvre un point d’énergie : si toute l’énergie vient de boissons achetées, le gain est compensé par leur coût avant même celui des armes.
+
+<GoldRushExamples />
+
+### Marché et Banque mondiale
+
+Le marché global permet de vendre contre de l’or ; le marché local et le marché FX demandent de bien distinguer les monnaies. Six devises continentales existent : NAM, SAM, EUC, AFR, ASI, OCE. La Banque mondiale convertit 1 gold en <R path="worldBank.fxUnitsPerGold" decimals={0} /> unités de devise ; ce n’est pas un taux de rachat garanti dans l’autre sens.
+
+Elle rachète aussi des matières premières, sous conditions : niveau <R path="worldBank.minLevel" decimals={0} />, au moins <R path="worldBank.minQuantity" decimals={0} /> unités, et une enveloppe collective quotidienne limitée.
+
+<Formula>{`prix bancaire /100 = clamp(0,70 × cours moyen global 7 j ; 2,50 ; 5,00)
+recette            = floor(quantité × prix / 100 × 100) / 100       gold`}</Formula>
+
+<BankExamples />
+
+### Autres gains
+
+- Niveau gagné : <R path="progression.levelRewardPerLevel" /> × le niveau atteint, en gold.
+- Succès : jusqu’à <R path="daily.achievementsMaxGold" decimals={0} /> gold cumulés selon les catégories actuelles, non récurrents.
+- Parrainage : gold et/ou Premium selon les paliers. Les conditions de qualification sont contradictoires entre deux sources : à saisir manuellement, jamais simulé.
+- Vente de production, achat-revente, salaires convertis, fonctions publiques : variables, sans montant fixé faute de source à jour.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Semaine complète sans Premium : <WeeklyGold /> récurrents bruts et <WeeklyGold what="drinks" /> ; avec Premium : <WeeklyGold premium /> et <WeeklyGold premium what="drinks" />. Vérifie-le dans <ToolLink id="budget-or" />.
+- Deux journées de Gold Rush à 1 000 énergie chacune : <GoldRushGold energy={1000} days={2} /> bruts, avant le coût de l’énergie et des armes.
+- Cours moyen de 5 gold pour 100 unités : prix bancaire de <BankPrice p100={5} />, soit <BankPayout quantity={1000} p100={5} /> pour 1 000 unités, si l’enveloppe du jour le permet.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice title="Routine quotidienne (à faire toi-même)">
+Ravitaillement, missions, entraînement, travail, événement du jour et vérification du stockage. Le site ne réclame rien et n’envoie aucun message.
+</Advice>
+
+<Advice>
+La Banque mondiale est un acheteur de dernier recours : compare sa recette à la vente au marché nette de taxes, et à ton coût réel de production, dans <ToolLink id="banque-mondiale" />.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Pourquoi distinguer brut et net ?', a: 'Les récompenses sont encaissées, mais l’énergie achetée, les armes et les taxes coûtent. Le gold net retire les dépenses que tu saisis ; sans dépenses connues, aucun net n’est garanti.' },
+  { q: 'Que se passe-t-il si je manque un jour ?', a: 'Tu ne reçois rien ce jour-là et la série de connexion repart au jour 1. L’outil Revenus en or le simule avec les numéros de jours manqués.' },
+  { q: 'Le site connaît-il l’enveloppe restante de la Banque mondiale ?', a: 'Non. Aucune donnée en temps réel n’est affichée sans source officielle : saisis l’enveloppe si tu la connais, sinon le résultat reste conditionnel.' },
+]} />
+
+</Section>

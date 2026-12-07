@@ -1,0 +1,320 @@
+import { fmtDuration, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
+import { convoyFee, convoyMaterials, convoyRoi } from '@/lib/formulas/convoys';
+import { UtcRange } from './UtcRange';
+import { bankPayout, bankPrice100, budget, goldRushGold } from '@/lib/formulas/gold';
+import { energyMax, levelRewardsGold, xpThreshold } from '@/lib/formulas/progression';
+import { NO_REDUCTIONS, training } from '@/lib/formulas/training';
+import { activeRuleset as rs } from '@/lib/rules/registry';
+import { isRule } from '@/lib/rules/registry';
+import { MATERIAL_LABELS, MATERIAL_ORDER, STORAGE_FAMILY_LABELS, STRUCTURE_LABELS, STRUCTURE_ORDER } from '@/lib/rules/u29-2026-12-06';
+import { STORAGE_FAMILIES } from '@/lib/formulas/storage';
+
+/*
+ * Shortcodes MDX : chaque tableau et chaque chiffre de fiche est calculé
+ * à partir du référentiel actif au moment du build. Aucun chiffre n'est recopié.
+ */
+
+function Tbl({ children, caption }: { children: React.ReactNode; caption: string }) {
+  return (
+    <div className="scroll-x my-4 rounded-xl border border-line bg-surface" style={{ maxWidth: '100%' }}>
+      <table className="tbl">
+        <caption className="meta px-3 pt-2 text-left">{caption}</caption>
+        {children}
+      </table>
+    </div>
+  );
+}
+
+/** Valeur ponctuelle du référentiel : <R path="goldRush.dailyCap" /> */
+export function R({ path, pct, decimals }: { path: string; pct?: boolean; decimals?: number }) {
+  let node: unknown = rs;
+  for (const k of path.split('.')) node = (node as Record<string, unknown>)?.[k];
+  const v = isRule(node) ? node.value : node;
+  if (typeof v !== 'number') throw new Error(`Référentiel : chemin non numérique ${path}`);
+  const text = pct ? fmtPct(v, decimals ?? 0) : fmtNum(v, decimals ?? 2);
+  return <span className="num font-semibold">{text}</span>;
+}
+
+export function SkillEffectsTable() {
+  const s = rs.skills;
+  const pts = (x: number) => fmtNum(x * 100, 1);
+  return (
+    <Tbl caption="Effets des compétences et du niveau (référentiel U29)">
+      <thead><tr><th>Indicateur</th><th>Effet principal</th><th>Autres effets</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Force</strong></td><td>Dégâts par arme</td><td>Stockage : +{pts(s.storagePerStrength.value)} % de capacité de base par point</td></tr>
+        <tr><td><strong>Éducation</strong></td><td>Durée des entraînements</td><td>+{pts(s.productiveBonusPerEducation.value)} point de pourcentage au bonus de compétence productive par point</td></tr>
+        <tr><td><strong>Économie</strong></td><td>Production et salaire</td><td>+{pts(s.productiveBonusPerEconomy.value)} points au bonus productif, +{pts(s.storagePerEconomy.value)} % de stockage de base par point</td></tr>
+        <tr><td><strong>Niveau</strong></td><td>Énergie maximale et armes par frappe</td><td>+{pts(s.productiveBonusPerLevel.value)} point au bonus productif, +{pts(s.storagePerLevel.value)} % de stockage de base par niveau après le premier</td></tr>
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function LevelUnlocksTable() {
+  return (
+    <Tbl caption="Déblocages par niveau">
+      <thead><tr><th className="n">Niveau</th><th>Déblocage</th><th className="n">Énergie max</th></tr></thead>
+      <tbody>
+        {rs.progression.unlocks.value.map((u) => (
+          <tr key={u.level}><td className="n">{u.level}</td><td>{u.label}</td><td className="n">{energyMax(rs, u.level)}</td></tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function XpThresholdTable({ levels = [2, 5, 10, 15, 20, 25, 30, 41, 50, 100] }: { levels?: number[] }) {
+  return (
+    <Tbl caption="Seuils d’XP cumulée, énergie maximale et gold de niveaux depuis le niveau 1">
+      <thead><tr><th className="n">Niveau</th><th className="n">XP cumulée</th><th className="n">Énergie max</th><th className="n">Gold de niveaux cumulés</th></tr></thead>
+      <tbody>
+        {levels.map((l) => (
+          <tr key={l}><td className="n">{l}</td><td className="n">{fmtInt(xpThreshold(rs, l))}</td><td className="n">{energyMax(rs, l)}</td><td className="n">{fmtGold(levelRewardsGold(rs, 1, l))}</td></tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function EducationFactorTable({ values = [25, 50, 75, 100] }: { values?: number[] }) {
+  const f = rs.training.baseTime.value.eduFactor;
+  return (
+    <Tbl caption="Effet de l’Éducation sur la durée (hors autres bonus)">
+      <thead><tr><th className="n">Éducation</th><th className="n">Facteur de durée</th><th className="n">Diminution</th><th className="n">Contribution au paramètre b</th></tr></thead>
+      <tbody>
+        {values.map((e) => {
+          const factor = 1 / (1 + f * e);
+          return (
+            <tr key={e}>
+              <td className="n">{e}</td>
+              <td className="n">{fmtNum(factor, 4)}</td>
+              <td className="n">{fmtPct(1 - factor, 1)}</td>
+              <td className="n">+{fmtNum(e * rs.skills.productiveBonusPerEducation.value * 100, 1)} pts</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function TrainingExamplesTable() {
+  const cases = [
+    { from: 50, to: 100, education: 50, premium: false },
+    { from: 58, to: 100, education: 50, premium: false },
+    { from: 58, to: 100, education: 50, premium: true },
+    { from: 72, to: 168, education: 50, premium: false },
+  ];
+  return (
+    <Tbl caption="Exemples calculés par le moteur (Force, aucun autre bonus)">
+      <thead><tr><th>Entraînement</th><th className="n">Points</th><th className="n">Coût</th><th className="n">Durée théorique</th></tr></thead>
+      <tbody>
+        {cases.map((c) => {
+          const r = training(rs, { skill: 'strength', from: c.from, to: c.to, education: c.education, reductions: { ...NO_REDUCTIONS, premium: c.premium }, gold: null, planning: { enabled: false, startHour: 0, windowStart: 0, windowEnd: 24 } });
+          if (!r.ok) return null;
+          return (
+            <tr key={`${c.from}-${c.to}-${c.premium}`}>
+              <td>Force {c.from} → {c.to}, Éducation {c.education}{c.premium ? ', Premium' : ''}</td>
+              <td className="n">{r.value.result.points}</td>
+              <td className="n">{fmtGold(r.value.result.cost)} gold</td>
+              <td className="n">{fmtDuration(r.value.result.seconds)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function StorageBaseTable() {
+  const base = rs.storage.base.value;
+  return (
+    <Tbl caption="Capacité de base par article (niveau 1, compétences à 0)">
+      <thead><tr><th>Famille</th><th className="n">T1</th><th className="n">T2</th><th className="n">T3</th><th className="n">T4</th><th className="n">T5</th></tr></thead>
+      <tbody>
+        {STORAGE_FAMILIES.map((f) => (
+          <tr key={f}>
+            <td>{STORAGE_FAMILY_LABELS[f]}</td>
+            {base[f].length === 1 ? <td className="n" colSpan={5} style={{ textAlign: 'left' }}>{fmtInt(base[f][0] ?? 0)} (tous tiers)</td> : base[f].map((b, k) => <td key={k} className="n">{fmtInt(b)}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
+/* ---------- Fiche 02 ---------- */
+
+export function ConvoyStructuresTable() {
+  return (
+    <Tbl caption="Structures de convoi et bonus">
+      <thead><tr><th>Structure</th><th className="n">Par niveau</th><th className="n">Niveau 5</th><th className="n">Niveau 10</th></tr></thead>
+      <tbody>
+        {STRUCTURE_ORDER.map((t) => {
+          const b = rs.convoys.structures.value[t].bonusPerLevel;
+          const sign = t === 'academy' ? '−' : '+';
+          return (
+            <tr key={t}>
+              <td><strong>{STRUCTURE_LABELS[t].name}</strong><div className="meta">{STRUCTURE_LABELS[t].effect}</div></td>
+              <td className="n">{sign}{fmtPct(b, 1)}</td>
+              <td className="n">{sign}{fmtPct(b * 5, 0)}</td>
+              <td className="n">{sign}{fmtPct(b * 10, 0)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function ConvoyCostTable() {
+  return (
+    <Tbl caption="Coûts U29 par niveau de structure">
+      <thead><tr><th className="n">Niveau</th><th className="n">Frais</th><th className="n">Multiplicateur matériaux</th></tr></thead>
+      <tbody>
+        {Array.from({ length: rs.convoys.maxLevel.value }, (_, k) => k + 1).map((L) => (
+          <tr key={L}><td className="n">{L}</td><td className="n">{fmtGold(convoyFee(rs, L))} gold</td><td className="n">×{L * L}</td></tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function ConvoyMaterialsTable({ level = 1 }: { level?: number }) {
+  return (
+    <Tbl caption={`Matériaux requis au niveau ${level}`}>
+      <thead><tr><th>Structure</th>{MATERIAL_ORDER.map((m) => <th key={m} className="n">{MATERIAL_LABELS[m]}</th>)}</tr></thead>
+      <tbody>
+        {STRUCTURE_ORDER.map((t) => {
+          const mats = convoyMaterials(rs, t, level);
+          return (
+            <tr key={t}><td>{STRUCTURE_LABELS[t].short}</td>{MATERIAL_ORDER.map((m) => <td key={m} className="n">{fmtInt(mats[m])}</td>)}</tr>
+          );
+        })}
+      </tbody>
+    </Tbl>
+  );
+}
+
+/* ---------- Fiche 03 ---------- */
+
+export function DailyRewardsTable() {
+  const d = rs.daily;
+  const m = d.premiumMultiplier.value;
+  const week = (premium: boolean) => {
+    const r = budget(rs, { days: 7, premiumMode: premium ? 'all' : 'none', premiumDays: 0, missionsPerDay: d.missionsPerDay.value, resupply: true, streakStart: 1, missedDays: [], goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0 });
+    return r.ok ? r.value.result : null;
+  };
+  const a = week(false);
+  const b = week(true);
+  const day = d.resupplyGold.value + d.missionsPerDay.value * d.missionGold.value + d.missionsBonusGold.value;
+  const streakGold = d.streak.value.reduce((s, x) => s + x.gold, 0);
+  const rows: [string, number][] = [
+    ['Ravitaillement journalier', d.resupplyGold.value],
+    [`${d.missionsPerDay.value} missions`, d.missionsPerDay.value * d.missionGold.value],
+    [`Bonus ${d.missionsPerDay.value} missions`, d.missionsBonusGold.value],
+    ['Journée complète', day],
+    ['7 journées complètes', day * 7],
+    ['Série complète de 7 jours', streakGold],
+  ];
+  return (
+    <Tbl caption="Revenus récurrents (gold), sept jours complets et cycle de connexion complet">
+      <thead><tr><th>Source</th><th className="n">Sans Premium</th><th className="n">Premium</th></tr></thead>
+      <tbody>
+        {rows.map(([l, v]) => <tr key={l}><td>{l}</td><td className="n">{fmtGold(v)}</td><td className="n">{fmtGold(v * m)}</td></tr>)}
+      </tbody>
+      <tfoot>
+        <tr><td>Total hebdomadaire hors autres activités</td><td className="n">{a ? fmtGold(a.recurring) : '—'}</td><td className="n">{b ? fmtGold(b.recurring) : '—'}</td></tr>
+        <tr><td className="font-normal">Boissons de la série</td><td className="n font-normal">{a ? fmtInt(a.drinksEarned) : '—'}</td><td className="n font-normal">{b ? fmtInt(b.drinksEarned) : '—'}</td></tr>
+      </tfoot>
+    </Tbl>
+  );
+}
+
+export function StreakTable() {
+  return (
+    <Tbl caption="Série de connexion (sans Premium ; Premium double)">
+      <thead><tr><th className="n">Jour</th><th>Récompense</th></tr></thead>
+      <tbody>
+        {rs.daily.streak.value.map((s) => (
+          <tr key={s.day}><td className="n">{s.day}</td><td>{s.gold ? `${fmtGold(s.gold)} gold` : `${fmtInt(s.drinks)} boissons`}</td></tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function GoldRushExamples() {
+  const energies = [100, 500, 1000, 1500];
+  return (
+    <Tbl caption="Gain Gold Rush brut sur une journée (frappes)">
+      <thead><tr><th className="n">Énergie dépensée</th><th className="n">Gain brut</th><th className="n">Coût si boissons achetées</th></tr></thead>
+      <tbody>
+        {energies.map((e) => (
+          <tr key={e}><td className="n">{fmtInt(e)}</td><td className="n">{fmtGold(goldRushGold(rs, e))} gold</td><td className="n">{fmtGold(e * rs.energy.drinkPrice.value)} gold</td></tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
+export function BankExamples() {
+  const cases = [1, 3, 5, 7, 10];
+  return (
+    <Tbl caption="Prix de rachat selon le cours moyen global (exemples, pas des cours réels)">
+      <thead><tr><th className="n">Cours moyen 7 j</th><th className="n">Prix bancaire</th><th className="n">Recette pour 1 000 unités</th></tr></thead>
+      <tbody>
+        {cases.map((p) => (
+          <tr key={p}><td className="n">{fmtNum(p, 2)} gold / 100</td><td className="n">{fmtNum(bankPrice100(rs, p), 2)} gold / 100</td><td className="n">{fmtGold(bankPayout(rs, 1000, p))} gold</td></tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
+/* ---------- Valeurs en ligne calculées (pas de chiffre recopié dans le texte) ---------- */
+
+const Num = ({ children }: { children: React.ReactNode }) => <span className="num font-semibold">{children}</span>;
+
+export function GoldenHour() {
+  const g = rs.progression.goldenHourUtc.value;
+  return <UtcRange startHour={g.startHour} endHour={g.endHour} />;
+}
+
+export function GoldRushHours() {
+  const g = rs.goldRush;
+  return <UtcRange startHour={g.hoursUtc.value.startHour} endHour={g.hoursUtc.value.endHour} days={[...g.weekdaysUtc.value]} />;
+}
+
+export function ConvoyFeeAt({ level }: { level: number }) {
+  return <Num>{fmtGold(convoyFee(rs, level))} gold</Num>;
+}
+
+export function HospitalExtraEnergy({ level }: { level: number }) {
+  const r = convoyRoi(rs, {
+    type: 'hospital', level, materialsValue: null, hospital: { capShare: 0, energyValue: null },
+    academy: { skill: 'strength', from: 0, to: 0, education: 0, reductions: NO_REDUCTIONS },
+    workshop: { units: null, industryFactor: 1, netPrice: null }, command: { damage: null, otherBonus: 0 },
+  });
+  return <Num>{r.ok ? fmtInt(r.value.result.gain[0]?.value ?? 0) : '—'} énergie</Num>;
+}
+
+export function WeeklyGold({ premium = false, what = 'gold' }: { premium?: boolean; what?: 'gold' | 'drinks' }) {
+  const d = rs.daily;
+  const r = budget(rs, { days: 7, premiumMode: premium ? 'all' : 'none', premiumDays: 0, missionsPerDay: d.missionsPerDay.value, resupply: true, streakStart: 1, missedDays: [], goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0 });
+  if (!r.ok) return <Num>—</Num>;
+  return <Num>{what === 'gold' ? `${fmtGold(r.value.result.recurring)} gold` : `${fmtInt(r.value.result.drinksEarned)} boissons`}</Num>;
+}
+
+export function GoldRushGold({ energy, days = 1 }: { energy: number; days?: number }) {
+  return <Num>{fmtGold(goldRushGold(rs, energy) * days)} gold</Num>;
+}
+
+export function BankPrice({ p100 }: { p100: number }) {
+  return <Num>{fmtNum(bankPrice100(rs, p100), 2)} gold / 100</Num>;
+}
+
+export function BankPayout({ quantity, p100 }: { quantity: number; p100: number }) {
+  return <Num>{fmtGold(bankPayout(rs, quantity, p100))} gold</Num>;
+}

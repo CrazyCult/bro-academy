@@ -1,0 +1,60 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Un convoi procure des bonus personnels qui accompagnent le joueur. Les structures sont temporaires, ont un niveau de 1 à 10 et nécessitent un chantier, une dépense en or puis la livraison de matériaux. Choisis le niveau selon l’usage prévu sur les sept jours, pas uniquement selon le bonus maximal.
+
+<ConvoyStructuresTable />
+
+Ces bonus s’ajoutent aux facteurs concernés, sans être multipliés par le classement des villes.
+
+### Emplacements et durées
+
+- Un emplacement normal se débloque aux niveaux joueur 25, 50 et 100 ; Premium en ajoute un.
+- Le chantier et la structure achevée occupent chacun leur emplacement ; une seule structure de chaque type à la fois.
+- Le chantier doit être terminé sous <R path="convoys.buildDays" decimals={0} /> jours ; le bonus dure ensuite <R path="convoys.bonusDays" decimals={0} /> jours.
+- Les dépenses ne sont pas remboursées en cas d’abandon.
+
+### Coûts U29
+
+<Formula>{`frais(L)      = 3 × L²                gold
+matériaux(L)  = base niveau 1 × L²    unités`}</Formula>
+
+Un ancien chantier peut conserver son devis antérieur à U29.
+
+<ConvoyCostTable />
+
+<ConvoyMaterialsTable level={1} />
+
+</Section>
+
+<Section id="exemples" title="Exemples calculés" kicker="Exemples">
+
+Hôpital de campagne niveau 5 : frais de <ConvoyFeeAt level={5} />, matériaux du niveau 1 multipliés par 5², soit 25. Au niveau 10 : <ConvoyFeeAt level={10} />, matériaux multipliés par 100.
+
+<ConvoyMaterialsTable level={5} />
+
+Hôpital niveau 10 en scénario sans pertes : sept jours continus à +20 % sur 1 énergie par minute donnent <HospitalExtraEnergy level={10} /> additionnelle, si la barre n’est jamais pleine et sans autre modificateur temporel. Ce scénario n’est pas une garantie : l’outil <ToolLink id="amortissement-convoi" /> permet de saisir le temps passé au plafond.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Le rendement marginal ne croît pas comme les frais : les frais et les matériaux suivent L², le bonus suit L. Un niveau inférieur peut être plus adapté, surtout si tu ne profiteras pas du bonus toute la semaine. Compare le coût par point de bonus dans <ToolLink id="convoi" /> une fois les prix saisis.
+</Advice>
+
+<Advice>
+Pour l’académie, importe ton plan d’entraînement réel : le gain ne compte que pour les étapes commencées pendant les sept jours actifs.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Puis-je avoir deux hôpitaux en même temps ?', a: 'Non : une seule structure de chaque type à la fois. L’outil Convois l’empêche dans le panier de simulation.' },
+  { q: 'Pourquoi le coût complet affiche « — » ?', a: 'Un prix de matériau nécessaire manque. Le site n’invente aucun cours et ne remplace jamais un prix manquant par zéro ; les quantités restent calculées.' },
+  { q: 'Le commandement avancé se convertit-il en gold ?', a: 'Non. L’amortissement compare des dégâts à budget égal ; la conversion en gold dépendrait d’hypothèses que le site ne pose pas.' },
+  { q: 'Coût complet ou coût de trésorerie ?', a: 'Le coût complet valorise tous les matériaux requis, y compris ceux déjà en stock. Le coût de trésorerie ne compte que les frais et l’achat des manquants.' },
+]} />
+
+</Section>

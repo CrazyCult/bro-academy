@@ -1,0 +1,413 @@
+{
+  "categories": [
+    {
+      "id": "progression",
+      "label": "Progression"
+    },
+    {
+      "id": "economie",
+      "label": "Économie"
+    },
+    {
+      "id": "militaire",
+      "label": "Militaire"
+    },
+    {
+      "id": "politique",
+      "label": "Politique"
+    },
+    {
+      "id": "diplomatie",
+      "label": "Diplomatie"
+    },
+    {
+      "id": "guides",
+      "label": "Guides pratiques"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "01",
+      "slug": "progression",
+      "title": "Progression, XP et compétences",
+      "shortTitle": "Progression et XP",
+      "category": "progression",
+      "summary": "Comprendre et planifier sa progression : XP, niveaux, entraînements et stockage.",
+      "subtitle": "Comprendre comment progresser, puis calculer son prochain objectif.",
+      "status": "published",
+      "phase": "MVP",
+      "ruleset": "u29-2026-12-06",
+      "reviewedAt": "2026-12-07",
+      "calculators": [
+        "entrainement",
+        "plan-competences",
+        "xp-niveau",
+        "stockage"
+      ],
+      "related": [
+        "02",
+        "03"
+      ],
+      "keywords": [
+        "force",
+        "education",
+        "éducation",
+        "economie",
+        "économie",
+        "xp",
+        "niveau",
+        "level",
+        "strength",
+        "training",
+        "entraînement",
+        "compétence",
+        "stockage",
+        "storage",
+        "énergie max",
+        "heure dorée",
+        "golden hour"
+      ],
+      "sourceIds": [
+        "stats",
+        "leveling",
+        "formula-reference",
+        "update-29",
+        "daily"
+      ]
+    },
+    {
+      "id": "02",
+      "slug": "convois",
+      "title": "Convois",
+      "shortTitle": "Convois",
+      "category": "progression",
+      "summary": "Structures temporaires, emplacements, matériaux, coûts U29 et amortissement.",
+      "subtitle": "Choisir le bon niveau de structure selon l’usage prévu sur sept jours.",
+      "status": "published",
+      "phase": "MVP",
+      "ruleset": "u29-2026-12-06",
+      "reviewedAt": "2026-12-07",
+      "calculators": [
+        "convoi",
+        "amortissement-convoi"
+      ],
+      "related": [
+        "01",
+        "03"
+      ],
+      "keywords": [
+        "convoi",
+        "convoy",
+        "convoys",
+        "hôpital",
+        "hopital",
+        "académie",
+        "academie",
+        "atelier",
+        "commandement",
+        "matériaux",
+        "chantier",
+        "emplacement",
+        "bonus"
+      ],
+      "sourceIds": [
+        "convoys",
+        "update-29"
+      ]
+    },
+    {
+      "id": "03",
+      "slug": "or",
+      "title": "Comment gagner de l’or",
+      "shortTitle": "Gagner de l’or",
+      "category": "economie",
+      "summary": "Budget journalier et hebdomadaire, missions, série, Gold Rush et Banque mondiale.",
+      "subtitle": "Calculer ses revenus nets plutôt que le seul gold encaissé.",
+      "status": "published",
+      "phase": "MVP",
+      "ruleset": "u29-2026-12-06",
+      "reviewedAt": "2026-12-07",
+      "calculators": [
+        "budget-or",
+        "financer-objectif",
+        "gold-rush",
+        "banque-mondiale"
+      ],
+      "related": [
+        "01",
+        "02"
+      ],
+      "keywords": [
+        "or",
+        "gold",
+        "argent",
+        "budget",
+        "missions",
+        "ravitaillement",
+        "série",
+        "streak",
+        "gold rush",
+        "banque mondiale",
+        "world bank",
+        "premium",
+        "revenus",
+        "devise",
+        "fx"
+      ],
+      "sourceIds": [
+        "daily",
+        "update-29",
+        "leveling",
+        "minor-updates"
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Entreprises",
+      "category": "economie",
+      "summary": "Création, spécialisation, tiers, niveaux et coût d'amélioration",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "05",
+      "title": "Optimiser sa production",
+      "category": "economie",
+      "summary": "Rendement, compétence, fatigue, capacité régionale, bénéfice",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "06",
+      "title": "Chaînes de production",
+      "category": "economie",
+      "summary": "Recettes, besoins en raws et composants, coût de fabrication",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "07",
+      "title": "Marchés et devises",
+      "category": "economie",
+      "summary": "Marchés local/mondial, FX, taxes, marge",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "08",
+      "title": "Énergie",
+      "category": "progression",
+      "summary": "Régénération, nourriture, boissons, planning, coût",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "09",
+      "title": "Dégâts militaires",
+      "category": "militaire",
+      "summary": "Formule U29, tiers, bonus, variance, dégâts par énergie",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "10",
+      "title": "Armes T1 à T5",
+      "category": "militaire",
+      "summary": "Prix, rendement militaire, coût par dégât",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "11",
+      "title": "Participer à une guerre",
+      "category": "militaire",
+      "summary": "Déplacement, front, camps, ravitaillement, simulation collective",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "12",
+      "title": "Guerre navale",
+      "category": "militaire",
+      "summary": "Navires, débarquement, phases, coûts",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "13",
+      "title": "Rébellions et soulèvements",
+      "category": "politique",
+      "summary": "Conditions, effets et délais, selon le type de soulèvement",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "14",
+      "title": "Bonus militaires",
+      "category": "militaire",
+      "summary": "Infrastructures, idéologies, convois, malus",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "15",
+      "title": "Préparer une guerre",
+      "category": "militaire",
+      "summary": "Besoins en armes, nourriture, énergie, budget",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "16",
+      "title": "Élections",
+      "category": "politique",
+      "summary": "Conditions, calendrier, seuils, répartition des sièges, scrutins",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "17",
+      "title": "Gouvernement",
+      "category": "politique",
+      "summary": "Président, ministres, nominations et pouvoirs exécutifs",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "18",
+      "title": "Parlement et lois",
+      "category": "politique",
+      "summary": "Majorités, votes, révocation, dissolution et élections anticipées",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "19",
+      "title": "Régimes politiques",
+      "category": "politique",
+      "summary": "Comparatif des règles et transitions du jeu",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "20",
+      "title": "Idéologies",
+      "category": "politique",
+      "summary": "Bonus en jeu, comparaison par cas d'usage",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "21",
+      "title": "Autonomie et réunification",
+      "category": "diplomatie",
+      "summary": "Fusion volontaire, autonomie, indépendance, gouverneur",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "22",
+      "title": "Organisations internationales",
+      "category": "diplomatie",
+      "summary": "Sécurité, coopération, relations commerciales",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "23",
+      "title": "Infrastructures publiques",
+      "category": "economie",
+      "summary": "Coûts, indices, électricité, capacité, effets",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "24",
+      "title": "Bien débuter : niveau 1 à 15",
+      "category": "guides",
+      "summary": "Parcours et objectifs personnalisables",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "25",
+      "title": "Devenir un combattant efficace",
+      "category": "guides",
+      "summary": "Progression, préparation et gestion de ressources",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "26",
+      "title": "Devenir un industriel rentable",
+      "category": "guides",
+      "summary": "ROI, dépenses, choix de production",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "27",
+      "title": "Routine quotidienne",
+      "category": "guides",
+      "summary": "Checklist 5/15/30 min, événements",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "28",
+      "title": "Événements et récompenses",
+      "category": "guides",
+      "summary": "Heure dorée, Gold Rush, événements collectifs",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "29",
+      "title": "Erreurs fréquentes du débutant",
+      "category": "guides",
+      "summary": "Or, énergie, prix, stockage et règles",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "30",
+      "title": "Stockage et entrepôts",
+      "category": "economie",
+      "summary": "Limites U29, location, surplus, expiration",
+      "status": "draft",
+      "phase": "P2"
+    },
+    {
+      "id": "31",
+      "title": "Voyages et citoyenneté",
+      "category": "diplomatie",
+      "summary": "Billets, durée, permis, frontières",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "32",
+      "title": "Contrats et échanges directs",
+      "category": "economie",
+      "summary": "Conditions d'accès, limites, devises, précautions",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "33",
+      "title": "Drones et industrie lourde",
+      "category": "militaire",
+      "summary": "Composants, équipement et consommation",
+      "status": "draft",
+      "phase": "P3"
+    },
+    {
+      "id": "34",
+      "title": "Presse et communication",
+      "category": "guides",
+      "summary": "Journaux, articles et bonnes pratiques",
+      "status": "draft",
+      "phase": "P3"
+    }
+  ]
+}
