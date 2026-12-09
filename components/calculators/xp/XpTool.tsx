@@ -9,6 +9,8 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { AdvancedOptions, InputSection, NumericField, Segmented } from '../shared/fields';
 import { Disclosure, MetricGrid, Notice, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
+import { applyFields } from '../shared/types';
+import { BUDGET_DEFAULTS } from '../shared-defaults';
 import { UtcRange } from '@/components/content/UtcRange';
 
 const schema: z.ZodType<XpInput> = z.object({
@@ -164,6 +166,20 @@ export const xpDef: ToolDef<XpInput, XpResult> = {
     'XP / 10 énergie = 4 (travail) ou 20 (combat), ×2 en Heure dorée',
     'énergie max = min(300 ; 100 + 5 × (niveau − 1))',
   ].join('\n'),
+  profile: (p, i) => applyFields(i, [
+    ['mode', 'mode de saisie', 'level'],
+    ['level', 'niveau actuel', p.level],
+    ['xpInLevel', 'XP dans le niveau', i.mode === 'level' && i.level === p.level ? i.xpInLevel : 0],
+    ['targetLevel', 'niveau cible', Math.max(i.targetLevel, p.level + 1)],
+  ]),
+  transfers: [
+    {
+      to: 'budget-or',
+      label: 'Compter le gold des niveaux dans mes revenus',
+      hint: 'Envoie le niveau actuel et le niveau cible comme gains ponctuels.',
+      build: (r, i) => (i.targetLevel > r.currentLevel ? { ...BUDGET_DEFAULTS, levelFrom: r.currentLevel, levelTo: i.targetLevel } : null),
+    },
+  ],
   compare: (r) => [
     { id: 'remaining', label: 'XP restante', value: r.remainingXp, format: fmtInt, unit: 'XP', kind: 'neutral' },
     { id: 'energy', label: 'Énergie théorique', value: r.energyNeeded, format: fmtInt, unit: 'énergie', kind: 'cost' },

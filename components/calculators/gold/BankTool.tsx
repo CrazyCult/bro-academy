@@ -12,6 +12,8 @@ import { BarList, ChartPanel } from '../shared/charts';
 import { AdvancedOptions, InputSection, NumericField, Segmented, SelectField } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
+import { applyFields } from '../shared/types';
+
 
 const schema: z.ZodType<BankInput> = z.object({
   material: z.string().max(20),
@@ -111,6 +113,7 @@ export const bankDef: ToolDef<BankInput, BankResult> = {
   Inputs,
   Results,
   formula: ['prix bancaire /100 = clamp(0,70 × cours moyen 7 j, 2,50, 5,00)', 'recette = floor(quantité × prix / 100 × 100) / 100   [gold]'].join('\n'),
+  profile: (p, i) => applyFields(i, [['playerLevel', 'niveau joueur', p.level]]),
   compare: (r) => [
     { id: 'price', label: 'Prix bancaire', value: r.bank100, format: (n) => fmtNum(n, 2), unit: 'gold/100', kind: 'neutral' },
     { id: 'expected', label: 'Recette banque', value: r.expectedWithEnvelope ?? r.expected, format: fmtGold, unit: 'gold', kind: 'gain' },

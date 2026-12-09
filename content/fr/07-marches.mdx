@@ -1,0 +1,43 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Le marché local se paie en monnaie locale, le marché global en gold. Chaque vente est taxée par le pays concerné, à un taux compris entre <R path="market.tax.minRate" pct decimals={0} /> et <R path="market.tax.maxRate" pct decimals={0} />.
+
+<Formula>{`taxe = ⌊ montant × taux ⌋ au centime, minimum 0,01 si le taux est positif`}</Formula>
+
+<TaxExamples />
+
+### Qui paie quoi
+
+- Marché local : le vendeur paie la taxe sur le revenu de son pays.
+- Marché global : le vendeur paie la taxe à l’export de son pays ; l’acheteur paie en plus du prix la taxe à l’import du sien.
+- Un accord commercial actif ramène la taxe à l’import à zéro.
+- Un joueur sans pays subit un prélèvement de <R path="market.frontierLevy" pct decimals={0} />.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Acheter 100 unités à 1 et les revendre 1,30 au marché local avec 10 % de taxe : la taxe prend 13 gold, il reste 17 de marge. Le prix d’équilibre et la marge exacte sont dans <ToolLink id="commerce" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Raisonne toujours sur le prix d’équilibre taxes comprises. Un petit écart de prix disparaît vite entre la taxe à l’import et la taxe à l’export.
+</Advice>
+
+<Advice title="Pas d’automatisation">
+Le site calcule, il n’achète ni ne vend rien. Aucun bot de trading n’est proposé.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le site affiche-t-il les cours ?', a: 'Non. Aucun cours en temps réel n’est récupéré : saisis les prix que tu vois en jeu.' },
+  { q: 'Et le marché FX ?', a: 'Les conversions de devises restent à documenter ; la Banque mondiale est traitée dans la fiche Comment gagner de l’or.' },
+]} />
+
+</Section>

@@ -1,0 +1,50 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Une entreprise appartient à une famille — producteur de matière première, usine, industrie légère ou industrie lourde — et monte en niveau. Chaque niveau augmente son multiplicateur de production et la taille de ses stocks.
+
+### Coût d’une amélioration
+
+Passer au niveau *n* coûte <R path="companies.upgrade.goldPerLevel" decimals={0} /> × *n* gold, l’EXP d’entreprise exigée par ce niveau, et brûle des unités : du fer pour une mine de fer… et pour toutes les autres entreprises, sauf une mine de fer qui brûle son propre produit.
+
+<Formula>{`gold vers le niveau n   = 15 × n
+unités brûlées          = round(18 × (n − 1)^1,5)`}</Formula>
+
+<UpgradeCostTable />
+
+<Caution title="EXP d’entreprise">
+Formula Reference cite l’EXP requise par chaque niveau sans la chiffrer. Elle n’est donc ni calculée ni estimée ici.
+</Caution>
+
+### Stocks
+
+<CompanyStoresTable />
+
+Le stock de produit et le stock de matière se multiplient par le niveau de l’entreprise. Un stock plein bloque la production : vends ou déplace avant de lancer de longs postes.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Monter une usine du niveau 1 au niveau 5 : <UpgradeTotal from={1} to={5} /> et <UpgradeTotal from={1} to={5} what="burn" /> de fer, hors EXP.
+- Du niveau 5 au niveau 10 : <UpgradeTotal from={5} to={10} /> et <UpgradeTotal from={5} to={10} what="burn" />. Le burn croît plus vite que le gold : au-delà de quelques niveaux, c’est le prix du fer qui domine.
+
+Vérifie avec ton prix du fer dans <ToolLink id="entreprise" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Compare le coût total (gold + fer au prix du marché) au gain de production d’un niveau, calculé dans <ToolLink id="production" /> : un niveau de plus n’ajoute qu’un faible pourcentage au multiplicateur d’entreprise.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Pourquoi le site ne donne-t-il pas l’EXP nécessaire ?', a: 'Parce qu’aucune source officielle ne la chiffre. Le site n’invente aucune valeur.' },
+  { q: 'Une mine de fer brûle-t-elle du fer ?', a: 'Elle brûle son propre produit, qui est justement du fer. Coche « mine de fer » dans le calculateur pour l’indiquer.' },
+]} />
+
+</Section>

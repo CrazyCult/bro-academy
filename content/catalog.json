@@ -36,7 +36,7 @@
       "subtitle": "Comprendre comment progresser, puis calculer son prochain objectif.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-06",
+      "ruleset": "u29-2026-12-09",
       "reviewedAt": "2026-12-07",
       "calculators": [
         "entrainement",
@@ -85,7 +85,7 @@
       "subtitle": "Choisir le bon niveau de structure selon l’usage prévu sur sept jours.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-06",
+      "ruleset": "u29-2026-12-09",
       "reviewedAt": "2026-12-07",
       "calculators": [
         "convoi",
@@ -125,7 +125,7 @@
       "subtitle": "Calculer ses revenus nets plutôt que le seul gold encaissé.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-06",
+      "ruleset": "u29-2026-12-09",
       "reviewedAt": "2026-12-07",
       "calculators": [
         "budget-or",
@@ -163,19 +163,86 @@
     },
     {
       "id": "04",
+      "slug": "entreprises",
       "title": "Entreprises",
+      "shortTitle": "Entreprises",
       "category": "economie",
       "summary": "Création, spécialisation, tiers, niveaux et coût d'amélioration",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Ce que coûte vraiment une montée de niveau, et ce qu’elle stocke.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "entreprise"
+      ],
+      "related": [
+        "05",
+        "07"
+      ],
+      "keywords": [
+        "entreprise",
+        "company",
+        "companies",
+        "usine",
+        "factory",
+        "mine",
+        "upgrade",
+        "amélioration",
+        "niveau",
+        "burn",
+        "fer",
+        "iron",
+        "stock",
+        "industrie légère",
+        "industrie lourde"
+      ],
+      "sourceIds": [
+        "formula-reference",
+        "companies",
+        "minor-updates"
+      ]
     },
     {
       "id": "05",
+      "slug": "production",
       "title": "Optimiser sa production",
+      "shortTitle": "Production",
       "category": "economie",
       "summary": "Rendement, compétence, fatigue, capacité régionale, bénéfice",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Combien produit un poste, et pourquoi.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "production"
+      ],
+      "related": [
+        "04",
+        "08"
+      ],
+      "keywords": [
+        "production",
+        "travail",
+        "work",
+        "rendement",
+        "yield",
+        "compétence",
+        "fatigue",
+        "industrie",
+        "électricité",
+        "couronne",
+        "pionnier",
+        "affluence",
+        "socialisme",
+        "atelier"
+      ],
+      "sourceIds": [
+        "formula-reference",
+        "companies",
+        "minor-updates"
+      ]
     },
     {
       "id": "06",
@@ -187,35 +254,160 @@
     },
     {
       "id": "07",
+      "slug": "marches",
       "title": "Marchés et devises",
+      "shortTitle": "Marchés",
       "category": "economie",
       "summary": "Marchés local/mondial, FX, taxes, marge",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Taxes, marge et prix d’équilibre d’un achat-revente.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "commerce"
+      ],
+      "related": [
+        "03",
+        "05"
+      ],
+      "keywords": [
+        "marché",
+        "market",
+        "taxe",
+        "tax",
+        "import",
+        "export",
+        "accord commercial",
+        "trade agreement",
+        "marge",
+        "revente",
+        "local",
+        "global"
+      ],
+      "sourceIds": [
+        "formula-reference",
+        "theory"
+      ]
     },
     {
       "id": "08",
+      "slug": "energie",
       "title": "Énergie",
+      "shortTitle": "Énergie",
       "category": "progression",
       "summary": "Régénération, nourriture, boissons, planning, coût",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Quand ta barre sera pleine et comment la remplir.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "energie"
+      ],
+      "related": [
+        "01",
+        "05",
+        "09"
+      ],
+      "keywords": [
+        "énergie",
+        "energy",
+        "régénération",
+        "regen",
+        "nourriture",
+        "food",
+        "boisson",
+        "drink",
+        "heure dorée",
+        "golden hour",
+        "hôpital",
+        "conservatisme"
+      ],
+      "sourceIds": [
+        "formula-reference",
+        "energy",
+        "daily"
+      ]
     },
     {
       "id": "09",
+      "slug": "degats",
       "title": "Dégâts militaires",
+      "shortTitle": "Dégâts",
       "category": "militaire",
       "summary": "Formule U29, tiers, bonus, variance, dégâts par énergie",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Ce que rapporte une frappe, bloc par bloc.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "degats"
+      ],
+      "related": [
+        "10",
+        "08"
+      ],
+      "keywords": [
+        "dégâts",
+        "damage",
+        "frappe",
+        "strike",
+        "combat",
+        "guerre",
+        "war",
+        "force",
+        "strength",
+        "drones",
+        "navires",
+        "ships",
+        "critique",
+        "bonus militaire",
+        "nationalisme"
+      ],
+      "sourceIds": [
+        "formula-reference",
+        "update-29",
+        "war"
+      ]
     },
     {
       "id": "10",
+      "slug": "armes",
       "title": "Armes T1 à T5",
+      "shortTitle": "Armes",
       "category": "militaire",
       "summary": "Prix, rendement militaire, coût par dégât",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Quel tier d’arme rapporte le plus pour ton gold.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "armes"
+      ],
+      "related": [
+        "09",
+        "03"
+      ],
+      "keywords": [
+        "armes",
+        "weapons",
+        "tier",
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "coût par dégât",
+        "rentabilité",
+        "prix"
+      ],
+      "sourceIds": [
+        "formula-reference",
+        "update-29"
+      ]
     },
     {
       "id": "11",
@@ -259,11 +451,44 @@
     },
     {
       "id": "16",
+      "slug": "elections",
       "title": "Élections",
+      "shortTitle": "Élections",
       "category": "politique",
       "summary": "Conditions, calendrier, seuils, répartition des sièges, scrutins",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Calendrier, électeurs et répartition des sièges.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "sieges",
+        "calendrier-electoral"
+      ],
+      "related": [
+        "18"
+      ],
+      "keywords": [
+        "élections",
+        "elections",
+        "législatives",
+        "présidentielle",
+        "sièges",
+        "seats",
+        "plus fort reste",
+        "seuil",
+        "parti",
+        "party",
+        "électeur",
+        "citoyenneté",
+        "calendrier",
+        "scrutin"
+      ],
+      "sourceIds": [
+        "politics",
+        "parliament",
+        "minor-updates"
+      ]
     },
     {
       "id": "17",
@@ -275,11 +500,41 @@
     },
     {
       "id": "18",
+      "slug": "parlement",
       "title": "Parlement et lois",
+      "shortTitle": "Parlement",
       "category": "politique",
       "summary": "Majorités, votes, révocation, dissolution et élections anticipées",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Combien de voix pour faire passer une loi.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-09",
+      "reviewedAt": "2026-12-09",
+      "calculators": [
+        "majorite"
+      ],
+      "related": [
+        "16"
+      ],
+      "keywords": [
+        "parlement",
+        "parliament",
+        "loi",
+        "law",
+        "majorité",
+        "majority",
+        "deux tiers",
+        "2/3",
+        "régime",
+        "censure",
+        "défiance",
+        "souveraineté",
+        "vote"
+      ],
+      "sourceIds": [
+        "parliament",
+        "politics"
+      ]
     },
     {
       "id": "19",

@@ -1,0 +1,32 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Le tier d’une arme multiplie ses dégâts, mais une arme de tier élevé coûte plus cher. Le bon choix dépend des prix du moment : compare le coût pour 1 000 dégâts.
+
+<Formula>{`multiplicateur de tier = 1 ; 1,5 ; 2 ; 2,5 ; 3   (T1 → T5)
+coût pour 1 000 dégâts = coût des armes de la frappe / dégâts attendus × 1 000`}</Formula>
+
+À énergie égale, une frappe utilise le même nombre d’armes quel que soit le tier : un tier plus élevé fait donc plus de dégâts par énergie.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Si une arme T3 coûte moins de deux fois le prix d’une T1, elle fait plus de dégâts pour le même gold *et* pour la même énergie. Saisis tes prix dans <ToolLink id="armes" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Quand l’énergie est rare (boissons achetées, Gold Rush), privilégie les dégâts par énergie ; quand le gold est rare, le coût pour 1 000 dégâts.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Pourquoi aucun prix par défaut ?', a: 'Les prix changent en permanence et le site ne les récupère pas : saisis ceux du marché.' },
+]} />
+
+</Section>

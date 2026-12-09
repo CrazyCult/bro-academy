@@ -497,6 +497,14 @@ a {
   }
   .panel {
     break-inside: auto;
+    overflow: visible !important;
+  }
+  /* Calculateurs : une seule colonne à l'impression, tableaux sans défilement. */
+  [data-tool] .grid {
+    grid-template-columns: 1fr !important;
+  }
+  .scroll-x {
+    overflow: visible !important;
   }
   figure,
   dl,

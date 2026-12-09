@@ -244,7 +244,8 @@ export const U29_2026_12_06 = {
   },
 } as const;
 
-export type Ruleset = typeof U29_2026_12_06;
+/** Type du référentiel actif (le dernier relevé étend celui-ci). */
+export type { Ruleset } from './u29-2026-12-09';
 
 export const MATERIAL_LABELS: Record<MaterialId, string> = {
   grain: 'Céréales',

@@ -1,0 +1,37 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Le président et les élus votent les lois pendant <R path="politics.lawHours" decimals={0} /> h. La majorité requise dépend du type de loi.
+
+<LawRulesTable />
+
+Une loi ordinaire se règle dès que l’issue est certaine, par exemple 11 Oui sur 21 votants. Les lois de délibération (guerre, territoire, élections anticipées) et celles aux deux tiers des exprimés durent toujours leur durée complète. Une élection anticipée ne peut être convoquée que <R path="politics.earlyElectionCooldownDays" decimals={0} /> jours après la clôture du dernier scrutin législatif.
+
+Changer la taille du parlement redistribue les sièges selon les voix de la dernière élection.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Parlement de 20 sièges occupés plus le président : une loi de régime demande <TwoThirdsEligible seats={20} /> Oui. Avec 40 sièges : <TwoThirdsEligible seats={40} /> Oui.
+- Deux tiers des exprimés : avec 10 Non, il faut au moins 20 Oui, quel que soit le nombre d’abstentions.
+
+Teste un vote dans <ToolLink id="majorite" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Pour une loi de régime, l’abstention et l’absence comptent comme des Non : compte tes voix sûres avant de déposer le texte.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Les sièges vacants comptent-ils ?', a: 'Non : seuls le président et les sièges occupés votent, y compris pour les deux tiers des éligibles.' },
+  { q: 'Et dans un État à parti unique ?', a: 'Les votes durent 12 h et se décident à la majorité simple des exprimés, sauf les lois de régime.' },
+]} />
+
+</Section>

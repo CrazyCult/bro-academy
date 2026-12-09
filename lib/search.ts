@@ -38,6 +38,22 @@ const ALIASES: Record<string, string[]> = {
   'budget-or': ['income', 'weekly', 'hebdo', 'semaine'],
   'gold-rush': ['weekend', 'week end'],
   'banque-mondiale': ['world bank', 'bank', 'raw', 'fx'],
+  '04': ['company', 'companies', 'upgrade', 'factory', 'mine'],
+  '05': ['production', 'work', 'yield', 'fatigue', 'pioneer', 'crowd'],
+  '07': ['market', 'trade', 'tax', 'import', 'export'],
+  '08': ['energy', 'regen', 'food', 'drinks'],
+  '09': ['damage', 'strike', 'war', 'battle', 'hit'],
+  '10': ['weapons', 'tier', 'guns'],
+  '16': ['elections', 'seats', 'ballot', 'vote', 'legislative', 'presidential'],
+  '18': ['parliament', 'laws', 'majority', 'two thirds', 'no confidence'],
+  sieges: ['seats', 'largest remainder', 'hare'],
+  majorite: ['majority', 'two thirds', '2/3'],
+  'calendrier-electoral': ['election date', 'ballot', 'schedule'],
+  degats: ['damage', 'strike'],
+  armes: ['weapons', 'weapon roi'],
+  energie: ['energy', 'regen'],
+  entreprise: ['company upgrade', 'burn'],
+  commerce: ['trade', 'margin', 'tax'],
 };
 
 export function buildIndex(locale = 'fr'): SearchDoc[] {

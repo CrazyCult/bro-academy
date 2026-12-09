@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ClearLocalData } from '@/components/content/ClearLocalData';
 
 export const metadata: Metadata = { title: 'À propos', alternates: { canonical: '/fr/a-propos/' } };
@@ -17,10 +18,10 @@ export default function About() {
         <li>Les calculs tournent dans ton navigateur, sans compte, sans IA et sans connexion au jeu.</li>
         <li>Aucun identifiant ni jeton Parlamentum n’est demandé ; rien n’est envoyé à un serveur.</li>
         <li>Aucun outil ne joue à ta place : pas d’entraînement, de vote, de message ni d’achat automatique.</li>
-        <li>Les liens partagés contiennent seulement les paramètres de calcul.</li>
+        <li>Les liens partagés contiennent seulement les paramètres de calcul, jamais le profil.</li>
       </ul>
       <h2 className="h2 mt-4">Données locales</h2>
-      <p>Seule ta préférence de thème est enregistrée dans ce navigateur.</p>
+      <p>Par défaut, seule ta préférence de thème est enregistrée dans ce navigateur. Ton profil, tes favoris et tes scénarios ne le sont que si tu les enregistres toi-même (page <Link href="/fr/profil/">Profil et données</Link>).</p>
       <ClearLocalData />
       {REPORT_URL ? (
         <>

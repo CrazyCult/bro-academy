@@ -204,7 +204,7 @@ export function SelectField<T extends string>({
   );
 }
 
-export function TextField({ name, label, help, className, value, onChange, placeholder, type = 'text' }: Common & { value: string; onChange: (v: string) => void; placeholder?: string; type?: 'text' | 'date' }) {
+export function TextField({ name, label, help, className, value, onChange, placeholder, type = 'text' }: Common & { value: string; onChange: (v: string) => void; placeholder?: string; type?: 'text' | 'date' | 'datetime-local' }) {
   const { idPrefix, errorFor } = useForm();
   const id = `${idPrefix}-${name}`;
   const error = errorFor(name);

@@ -24,6 +24,15 @@ const COMPONENTS: Record<string, ComponentType<ToolProps>> = {
   'financer-objectif': dynamic(() => import('./gold/GoalTool'), { loading: Loading }),
   'gold-rush': dynamic(() => import('./gold/GoldRushTool'), { loading: Loading }),
   'banque-mondiale': dynamic(() => import('./gold/BankTool'), { loading: Loading }),
+  entreprise: dynamic(() => import('./economy/UpgradeTool'), { loading: Loading }),
+  production: dynamic(() => import('./economy/ProductionTool'), { loading: Loading }),
+  commerce: dynamic(() => import('./economy/TradeTool'), { loading: Loading }),
+  energie: dynamic(() => import('./economy/EnergyTool'), { loading: Loading }),
+  degats: dynamic(() => import('./combat/DamageTool'), { loading: Loading }),
+  armes: dynamic(() => import('./combat/WeaponsTool'), { loading: Loading }),
+  sieges: dynamic(() => import('./politics/SeatsTool'), { loading: Loading }),
+  'calendrier-electoral': dynamic(() => import('./politics/CalendarTool'), { loading: Loading }),
+  majorite: dynamic(() => import('./politics/MajorityTool'), { loading: Loading }),
 };
 
 export function hasToolComponent(id: string): boolean {

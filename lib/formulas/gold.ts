@@ -251,8 +251,10 @@ export function goldRush(rs: Ruleset, i: GoldRushInput) {
 
   const before = goldRushGold(rs, i.spent);
   const after = goldRushGold(rs, i.spent + i.remaining);
-  const blocks = Math.floor(i.remaining / rs.combat.energyBlock.value);
-  const energyUsed = blocks * rs.combat.energyBlock.value;
+  // Formula Reference (6 décembre) : la frappe dépense toute l'énergie, par blocs de 10 arrondis au supérieur.
+  const size = rs.combat.energyBlock.value.size;
+  const blocks = i.remaining > 0 ? Math.ceil(Math.max(i.remaining, rs.combat.energyBlock.value.minEnergy) / size) : 0;
+  const energyUsed = i.remaining > 0 ? Math.max(i.remaining, rs.combat.energyBlock.value.minEnergy) : 0;
   const capEnergy = rs.goldRush.dailyCap.value * 10;
   const energyBeyondCap = Math.max(0, i.spent + energyUsed - Math.max(capEnergy, i.spent));
   const wp10 = weaponsPer10(rs, i.playerLevel);
@@ -275,7 +277,7 @@ export function goldRush(rs: Ruleset, i: GoldRushInput) {
 
   const warnings: string[] = [rs.combat.energyBlock.note ?? ''];
   if (energyBeyondCap > 0) warnings.push(`${energyBeyondCap} énergie au-delà du plafond de ${rs.goldRush.dailyCap.value} gold : aucun gain Gold Rush supplémentaire.`);
-  if (i.remaining % 10 !== 0) warnings.push('Énergie non multiple de 10 : seules les tranches entières sont comptées (hypothèse U29).');
+  if (i.remaining % size !== 0) warnings.push('Énergie non multiple de 10 : les armes sont comptées sur le bloc entamé (arrondi supérieur), le gain Gold Rush sur les tranches complètes cumulées.');
 
   return ok(
     rs,

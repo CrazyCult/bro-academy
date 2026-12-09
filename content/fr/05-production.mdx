@@ -1,0 +1,63 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Chaque bloc de 10 énergie de travail produit *u* unités. *u* dépend de ta compétence, du type et du niveau de l’entreprise, puis de l’état de la région.
+
+<Formula>{`b      = 0,02 × Économie + 0,015 × Éducation + 0,005 × (niveau − 1)
+Mskill = 1 + 99 × b / (99 + b)
+u0     = 2 × Mskill × m_entreprise × (1 + bonus de ressource)
+u      = max(1 ; u0 × m_industrie × affluence × pionnier × y_raw)
+unités = ⌊ énergie effective × u × m_capitale / 10 ⌋`}</Formula>
+
+<SkillMultiplierTable />
+
+### Entreprise
+
+Un producteur de matière première gagne <R path="production.rawCompanyPerLevel" pct decimals={0} /> par niveau après le premier et applique y_raw = <R path="production.rawYield" />. Une usine part du rendement de son tier puis gagne <R path="production.mfgPerLevel" pct decimals={0} /> par niveau.
+
+<TierYieldTable />
+
+### Région
+
+- Industrie et électricité : jusqu’à +<R path="production.industry.coef" pct decimals={0} />, multiplié par la couronne des trois premières villes.
+- Socialisme : +<R path="production.industry.socialism" pct decimals={0} /> ; atelier mobile : jusqu’à +<R path="production.industry.workshopMax" pct decimals={0} />.
+- Affluence : 1 tant que la réserve régionale est au moins à moitié pleine, jusqu’à <R path="production.crowdMin" /> sinon (forme exacte non documentée : saisis la valeur affichée).
+- Pionnier : ×<R path="production.pioneer.full" /> jusqu’à <R path="production.pioneer.fullUpTo" decimals={0} /> joueurs actifs, disparu à <R path="production.pioneer.goneAt" decimals={0} />.
+- Pays privé de sa capitale : ×<R path="production.capitalLossFactor" /> pendant 30 jours.
+
+### Fatigue
+
+Au-delà de <R path="production.fatigue.F" decimals={0} /> énergie de travail dans la journée (<R path="production.fatigue.premiumF" decimals={0} /> en Premium), l’énergie compte de moins en moins. Seule l’énergie des unités entières est facturée ; l’XP de travail (<R path="production.workXpPer10" decimals={0} /> par 10 énergie) n’est pas réduite.
+
+<FatigueTable />
+
+<Caution title="Deux descriptions de la fatigue">
+Formula Reference (6 décembre) décrit cette courbe logarithmique ; le correctif du 9 novembre décrivait des paliers. La version la plus récente est retenue et signalée en conflit.
+</Caution>
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Niveau 25, Économie et Éducation 50, producteur de matière niveau 1, région sans bonus : <ProductionUnits per10 /> unités par bloc, soit <ProductionUnits /> unités pour 100 énergie.
+- Même joueur dans une usine T3 niveau 5 : <ProductionUnits kind="factory" tier={3} companyLevel={5} /> unités pour 100 énergie.
+
+Essaie ta situation dans <ToolLink id="production" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+L’Économie pèse plus que l’Éducation dans *b*. Les gros bonus viennent pourtant de la région : industrie, électricité et couronne se multiplient entre eux.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Pourquoi saisir l’affluence et le pionnier ?', a: 'Leur forme exacte entre les bornes n’est pas publiée. Le jeu les affiche : recopie-les plutôt que de laisser le site deviner.' },
+  { q: 'La fiche Chaînes de production arrive-t-elle ?', a: 'Elle reste dans la feuille de route : la correspondance complète produit → matières n’est pas encore documentée.' },
+]} />
+
+</Section>

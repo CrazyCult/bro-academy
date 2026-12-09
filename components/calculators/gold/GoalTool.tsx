@@ -8,6 +8,8 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { InputSection, NumericField } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
+import { applyFields } from '../shared/types';
+
 import { GOAL_DEFAULTS, goalSchema, type GoalUi } from './goal-shared';
 
 function Inputs({ value: v, onChange }: { value: GoalUi; onChange: (n: GoalUi) => void }) {
@@ -65,6 +67,7 @@ export const goalDef: ToolDef<GoalUi, GoalResult> = {
   Inputs,
   Results,
   formula: ['manque = max(0, objectif + réserve conservée − réserve actuelle)', 'délai = ceil(manque / revenu net par jour)   si revenu > 0'].join('\n'),
+  profile: (p, i) => applyFields(i, [['reserve', 'réserve actuelle', p.gold]]),
   compare: (r) => [
     { id: 'shortfall', label: 'Or manquant', value: r.shortfall, format: fmtGold, unit: 'gold', kind: 'cost' },
     { id: 'days', label: 'Délai théorique', value: r.days, format: fmtInt, unit: 'jours', kind: 'time' },

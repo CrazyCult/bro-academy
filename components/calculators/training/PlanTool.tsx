@@ -11,6 +11,8 @@ import { BarList, ChartPanel } from '../shared/charts';
 import { AdvancedOptions, InputSection, NumericField, SelectField } from '../shared/fields';
 import { Disclosure, MetricGrid, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
+import { applyFields } from '../shared/types';
+import { goalFrom } from '../shared-defaults';
 import { ReductionFields, countReductions, reductionsSchema, reductionsSummary } from './reductions';
 
 type Objective = 'end' | 'strength' | 'economy' | 'education';
@@ -185,6 +187,19 @@ export const planDef: ToolDef<PlanUi, MultiResult> = {
     'durée d’une étape = f(point visé, Éducation au moment de l’étape)',
     'b (pts) = 2 × Économie + 1,5 × Éducation (+ 0,5 × (niveau − 1))',
   ].join('\n'),
+  profile: (p, i) => applyFields(i, [
+    ['current.strength', 'Force actuelle', p.strength],
+    ['current.education', 'Éducation actuelle', p.education],
+    ['current.economy', 'Économie actuelle', p.economy],
+    ['target.strength', 'Force cible', Math.max(i.target.strength, p.strength)],
+    ['target.education', 'Éducation cible', Math.max(i.target.education, p.education)],
+    ['target.economy', 'Économie cible', Math.max(i.target.economy, p.economy)],
+    ['reductions.premium', 'Premium', p.premium],
+    ['playerLevel', 'niveau joueur', p.level],
+  ]),
+  transfers: [
+    { to: 'financer-objectif', label: 'Financer ce plan', hint: 'Envoie le coût global comme objectif.', build: (r) => (r.chosen.cost > 0 ? goalFrom({ goal: r.chosen.cost }) : null) },
+  ],
   compare: (r, i) => [
     { id: 'cost', label: 'Coût global', value: r.chosen.cost, format: fmtGold, unit: 'gold', kind: 'cost' },
     { id: 'duration', label: 'Durée totale', value: r.chosen.seconds, format: fmtDuration, kind: 'time' },

@@ -1,23 +1,21 @@
 'use client';
 
-import { Scale } from 'lucide-react';
 import { z } from 'zod';
 import { fmtDateIso, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { convoy, convoyLevelTable, pricePerUnit, type ConvoyResult, type PriceUnit } from '@/lib/formulas/convoys';
-import { NO_REDUCTIONS } from '@/lib/formulas/training';
 import { Check, fail } from '@/lib/formulas/result';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import type { ConvoyStructureId, MaterialId } from '@/lib/rules/types';
 import { MATERIAL_LABELS, MATERIAL_ORDER, STRUCTURE_LABELS, STRUCTURE_ORDER } from '@/lib/rules/u29-2026-12-06';
-import { scenarioHref } from '@/lib/scenario';
-import { getTool, toolHref } from '@/lib/tools/registry';
+import { getTool } from '@/lib/tools/registry';
 import { CalculatorShell } from '../shared/CalculatorShell';
 import { BarList, ChartPanel } from '../shared/charts';
 import { AdvancedOptions, InputSection, NumericField, SelectField, Segmented, TextField, ToggleField } from '../shared/fields';
 import { Disclosure, MetricGrid, Notice, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
 import { StructureCard, bonusText } from './shared';
-import type { RoiUi } from './RoiTool';
+import { ROI_DEFAULTS, goalFrom, type RoiUi } from '../shared-defaults';
+import { applyFields } from '../shared/types';
 
 type Mat = Record<MaterialId, number | null>;
 export type ConvoyUi = {
@@ -321,36 +319,6 @@ function LevelsTable({ rows, type }: { rows: ReturnType<typeof convoyLevelTable>
   );
 }
 
-function Actions({ r, input }: { r: ConvoyResult; input: ConvoyUi }) {
-  const roi = getTool('amortissement-convoi');
-  if (!roi) return null;
-  return (
-    <>
-      {r.items.map((it) => {
-        const parts = MATERIAL_ORDER.map((m) => {
-          const p = pricePerUnit(input.prices[m], input.priceUnit);
-          return p === null ? null : it.materials[m] * p;
-        });
-        const mv = parts.some((x) => x === null) ? null : (parts as number[]).reduce((a, b) => a + b, 0);
-        const payload: RoiUi = {
-          type: it.type,
-          level: it.level,
-          materialsValue: mv === null ? null : Math.round(mv * 100) / 100,
-          hospital: { capShare: 0, energyValue: null },
-          academy: { skill: 'strength', from: 58, to: 100, education: 50, reductions: { ...NO_REDUCTIONS } },
-          workshop: { units: null, industryFactor: 1, netPrice: null },
-          command: { damage: null, otherBonus: 0 },
-        };
-        return (
-          <a key={it.type} className="btn btn-sm btn-ghost" href={scenarioHref(toolHref(roi.id), roi.id, rs.id, payload)} title="Ouvre l’outil Amortissement avec cette structure">
-            <Scale size={15} aria-hidden="true" />
-            Amortir : {STRUCTURE_LABELS[it.type].short}
-          </a>
-        );
-      })}
-    </>
-  );
-}
 
 export const convoyDef: ToolDef<ConvoyUi, ConvoyResult> = {
   meta: getTool('convoi')!,
@@ -360,8 +328,34 @@ export const convoyDef: ToolDef<ConvoyUi, ConvoyResult> = {
   compute,
   Inputs,
   Results,
-  Actions,
   formula: ['frais(L) = 3 × L²                     [gold]', 'matériaux(L) = base niveau 1 × L²   [unités]', 'emplacements = niveaux 25 / 50 / 100 atteints (+1 Premium)'].join('\n'),
+  profile: (p, i) => applyFields(i, [
+    ['playerLevel', 'niveau joueur', p.level],
+    ['premium', 'Premium', p.premium],
+  ]),
+  transfers: [
+    ...STRUCTURE_ORDER.map((t) => ({
+      to: 'amortissement-convoi',
+      label: `Amortir : ${STRUCTURE_LABELS[t].name}`,
+      hint: 'Envoie le type, le niveau et la valeur des matériaux si tous les prix sont saisis.',
+      build: (r: ConvoyResult, input: ConvoyUi): RoiUi | null => {
+        const it = r.items.find((x) => x.type === t);
+        if (!it) return null;
+        const parts = MATERIAL_ORDER.map((m) => {
+          const pu = pricePerUnit(input.prices[m], input.priceUnit);
+          return pu === null ? null : it.materials[m] * pu;
+        });
+        const mv = parts.some((x) => x === null) ? null : (parts as number[]).reduce((a, b) => a + b, 0);
+        return { ...ROI_DEFAULTS, type: it.type, level: it.level, materialsValue: mv === null ? null : Math.round(mv * 100) / 100 };
+      },
+    })),
+    {
+      to: 'financer-objectif',
+      label: 'Financer ce panier',
+      hint: 'Envoie le coût de trésorerie (frais + manquants) comme objectif ; sinon les seuls frais.',
+      build: (r: ConvoyResult) => goalFrom({ goal: Math.round(((r.cashCost ?? r.fees + r.extraFees) * 100)) / 100 }),
+    },
+  ],
   compare: (r) => [
     { id: 'fees', label: 'Frais d’ouverture', value: r.fees, format: fmtGold, unit: 'gold', kind: 'cost' },
     { id: 'units', label: 'Matériaux requis', value: r.materials.reduce((a, m) => a + m.required, 0), format: fmtInt, unit: 'unités', kind: 'cost' },

@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Calculator, ChevronRight, Compass, FlaskConical, History, Info, Library } from 'lucide-react';
+import { BookOpen, Calculator, ChevronRight, Compass, FlaskConical, History, Info, Library, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -15,6 +15,7 @@ const PRIMARY = [
 ];
 
 const SECONDARY = [
+  { href: '/fr/profil/', label: 'Profil et données', icon: UserRound },
   { href: '/fr/mises-a-jour/', label: 'Mises à jour', icon: History },
   { href: '/fr/sources/', label: 'Sources', icon: BookOpen },
   { href: '/fr/a-propos/', label: 'À propos', icon: Info },

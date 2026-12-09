@@ -1,0 +1,41 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+L’énergie sert à travailler et à combattre. Elle remonte de <R path="energy.regenPerMinute" decimals={0} /> par minute jusqu’à ton maximum, qui dépend de ton niveau.
+
+<Formula>{`régénération = 1/min × (1 + part santé + conservatisme + hôpital de campagne)
+Heure dorée (17–18 h UTC) : régénération × 2`}</Formula>
+
+Les bonus s’additionnent : part régionale de l’indice de santé, conservatisme (+<R path="energy.conservatismRegen" pct decimals={0} />), hôpital de campagne d’un convoi. L’énergie qui arrive barre pleine est perdue.
+
+<EnergyFillTable />
+
+### Nourriture et boissons
+
+<FoodTable />
+
+Une boisson coûte <R path="energy.drinkPrice" /> gold par point et remplit le déficit en une fois ; il faut ensuite attendre <R path="energy.drinkCooldownMinutes" decimals={0} /> minutes.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Pour planifier une session, saisis ton énergie actuelle et l’heure UTC dans <ToolLink id="energie" /> : il indique quand la barre sera pleine, ce que tu perdras au plafond et le coût pour la remplir.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Dépense ton énergie avant qu’elle n’atteigne le plafond, surtout avant l’Heure dorée où elle remonte deux fois plus vite.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Pourquoi saisir la part régionale de santé ?', a: 'La formule de l’indice de santé (page Theory) n’est pas reprise ici. Le jeu affiche ta part : recopie-la.' },
+  { q: 'Les rations se cumulent-elles ?', a: 'Le nombre de rations est compté par jour UTC ; le calculateur déduit celles déjà mangées.' },
+]} />
+
+</Section>

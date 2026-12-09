@@ -1,0 +1,52 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Une frappe dépense toute ton énergie, au minimum <R path="combat.energyBlock.minEnergy" decimals={0} />, par blocs de <R path="combat.energyBlock.size" decimals={0} />. Chaque bloc utilise un nombre d’armes qui dépend de ton niveau.
+
+<Formula>{`armes / bloc     = 1 + ⌊15 × (niveau / 120)^0,9⌋
+dégâts / arme    = 5 + 300 × (Force / 300)^0,9
+dégâts           = armes × dégâts/arme × tier × (1 + militaire + nationalisme + commandement) × capitale
+tirage           = ±10 %, critique ×1,5 avec 5 % de chances, arrondi inférieur, minimum 1`}</Formula>
+
+<WeaponsPerBlockTable />
+
+<DamagePerWeaponTable />
+
+### Bonus
+
+- Indice militaire : jusqu’à +<R path="combat.militaryIndexBonus.coef" pct decimals={0} />, selon l’indice militaire, l’électricité et la couronne de la région.
+- Nationalisme : +<R path="combat.nationalismBonus" pct decimals={0} /> ; commandement avancé d’un convoi : jusqu’à +<R path="combat.forwardCommandMax" pct decimals={0} />.
+- Pays privé de sa capitale : ×<R path="combat.capitalLossFactor" /> pendant 30 jours.
+
+Les drones et les navires s’utilisent par blocs entiers de <R path="combat.heavyBlock" decimals={0} /> énergie ; chacun compte pour <R path="combat.heavyWeaponEquivalent" decimals={0} /> armes de son tier.
+
+<Caution title="Arrondi des blocs">
+Formula Reference (6 décembre) arrondit au bloc supérieur ; l’annonce U29 parlait de blocs entiers. La règle la plus récente est retenue, à confirmer sur une frappe dont l’énergie n’est pas un multiple de 10.
+</Caution>
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Niveau 30, Force 100, 300 énergie en armes T1, sans bonus : <StrikeDamage what="weapons" /> armes et environ <StrikeDamage /> dégâts attendus.
+- Même frappe en T3 : environ <StrikeDamage tier={3} /> dégâts.
+
+Simule ta frappe dans <ToolLink id="degats" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Vérifie ton stock avant de frapper : s’il manque des armes, seuls les blocs entièrement couverts comptent.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le résultat est-il exact ?', a: 'La valeur attendue suit la formule officielle ; chaque frappe réelle varie de ±10 % et peut être critique.' },
+  { q: 'Le site frappe-t-il pour moi ?', a: 'Non. Aucune action de jeu n’est automatisée.' },
+]} />
+
+</Section>

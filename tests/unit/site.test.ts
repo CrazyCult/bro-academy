@@ -14,8 +14,8 @@ describe('Catalogue et registre', () => {
     expect(catalogIssues()).toEqual([]);
     expect(toolIssues()).toEqual([]);
   });
-  it('01, 02, 03 publiées ; 34 numéros au total', () => {
-    expect(PUBLISHED_SHEETS.map((s) => s.id)).toEqual(['01', '02', '03']);
+  it('fiches de phase 2 publiées, 06 en feuille de route ; 34 numéros au total', () => {
+    expect(PUBLISHED_SHEETS.map((s) => s.id)).toEqual(['01', '02', '03', '04', '05', '07', '08', '09', '10', '16', '18']);
     const all = JSON.parse(readFileSync('content/catalog.json', 'utf8')).sheets as { id: string }[];
     expect(all).toHaveLength(34);
   });
@@ -48,7 +48,8 @@ describe('Recherche locale', () => {
     expect(search(idx, 'heure dorée').tools.map((t) => t.id)).toContain('xp-niveau');
   });
   it('aucun résultat ne pointe vers une fiche non publiée', () => {
-    expect(search(idx, 'entreprises').sheets).toEqual([]);
+    expect(search(idx, 'chaînes de production').sheets.some((d) => d.id === '06')).toBe(false);
+    expect(search(idx, 'diplomatie').sheets).toEqual([]);
     expect(idx.every((d) => d.href.startsWith('/fr/'))).toBe(true);
   });
 });

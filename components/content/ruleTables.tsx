@@ -28,7 +28,11 @@ function Tbl({ children, caption }: { children: React.ReactNode; caption: string
 /** Valeur ponctuelle du référentiel : <R path="goldRush.dailyCap" /> */
 export function R({ path, pct, decimals }: { path: string; pct?: boolean; decimals?: number }) {
   let node: unknown = rs;
-  for (const k of path.split('.')) node = (node as Record<string, unknown>)?.[k];
+  for (const k of path.split('.')) {
+    // Accepte « a.b.value.c » comme « a.b.c » : on entre dans la valeur d'une règle si la clé n'est pas un champ de la règle.
+    if (isRule(node) && !(k in node)) node = node.value;
+    node = (node as Record<string, unknown>)?.[k];
+  }
   const v = isRule(node) ? node.value : node;
   if (typeof v !== 'number') throw new Error(`Référentiel : chemin non numérique ${path}`);
   const text = pct ? fmtPct(v, decimals ?? 0) : fmtNum(v, decimals ?? 2);

@@ -1,6 +1,6 @@
 import type { Source, SourceId } from './types';
 
-/** Sources de référence (Partie A §6). Consultées le 7 décembre 2026. */
+/** Sources de référence (Partie A §6). Consultées le 7 décembre 2026, relues le 9 décembre pour la phase 2. */
 export const SOURCES: Record<SourceId, Source> = {
   'update-29': {
     id: 'update-29',
@@ -18,7 +18,7 @@ export const SOURCES: Record<SourceId, Source> = {
     id: 'formula-reference',
     title: 'Formula Reference',
     url: 'https://book.parlamentum.org/docs/en/formula-reference',
-    usage: 'Équations et arrondis',
+    usage: 'Équations et arrondis (màj du 6 décembre, relue le 9)',
   },
   leveling: {
     id: 'leveling',
@@ -60,13 +60,13 @@ export const SOURCES: Record<SourceId, Source> = {
     id: 'energy',
     title: 'Energy & Work',
     url: 'https://book.parlamentum.org/docs/en/energy-work',
-    usage: 'Énergie et travail, à vérifier en détail',
+    usage: 'Énergie et travail',
   },
   politics: {
     id: 'politics',
     title: 'Politique',
     url: 'https://book.parlamentum.org/docs/fr/politics',
-    usage: 'Élections, à vérifier avant publication',
+    usage: 'Partis, élections, sièges (relu le 9 décembre)',
   },
   offices: {
     id: 'offices',
@@ -78,14 +78,14 @@ export const SOURCES: Record<SourceId, Source> = {
     id: 'parliament',
     title: 'Parliament & laws',
     url: 'https://book.parlamentum.org/docs/en/parliament-laws',
-    usage: 'Lois, à vérifier avant publication',
+    usage: 'Lois et majorités (relu le 9 décembre)',
   },
   war: {
     id: 'war',
     title: 'Guerre',
     url: 'https://book.parlamentum.org/docs/fr/war',
-    usage: 'Guerres, à vérifier avant publication',
+    usage: 'Guerres (déroulement non repris ; dégâts depuis Formula Reference)',
   },
 };
 
-export const SOURCE_CHECKED_AT = '2026-12-07';
+export const SOURCE_CHECKED_AT = '2026-12-09';

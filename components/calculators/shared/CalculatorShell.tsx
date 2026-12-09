@@ -1,17 +1,25 @@
 'use client';
 
-import { ArrowLeftRight, BookOpen, Check, Copy, ExternalLink, GitCompareArrows, Printer, RotateCcw, Share2, Trash2 } from 'lucide-react';
+import { t } from '@/messages';
+import { ArrowLeftRight, ArrowRight, BookOpen, Check, Copy, ExternalLink, GitCompareArrows, Printer, RotateCcw, Share2, Trash2, UserRound } from 'lucide-react';
+import Link from 'next/link';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { getSheetById, sheetHref } from '@/lib/catalog';
+import type { CardPanel, CardSpec } from '@/lib/export/card';
 import { fmtNum } from '@/lib/formatting';
-import { activeRuleset as rs } from '@/lib/rules/registry';
+import type { SavedScenario } from '@/lib/local/store';
+import { useProfile } from '@/lib/local/useLocal';
+import { activeRuleset as rs, SUPERSEDED } from '@/lib/rules/registry';
 import { SOURCES } from '@/lib/rules/sources';
 import type { CalcResult } from '@/lib/rules/types';
-import { SCENARIO_VERSION, decodeScenario, encodeScenario } from '@/lib/scenario';
-import { toolHref } from '@/lib/tools/registry';
+import { SCENARIO_VERSION, decodeScenario, encodeScenario, scenarioHref } from '@/lib/scenario';
+import { getTool, toolHref } from '@/lib/tools/registry';
+import { ExportPngButton } from '@/components/ui/ExportDialog';
+import { FavoriteButton } from '@/components/ui/FavoriteButton';
 import { ToolGlyph } from '@/components/ui/icons';
 import { FormContext, errorsByField } from './context';
 import { FormulaDisclosure, Notice } from './results';
+import { ScenarioMenu } from './ScenarioMenu';
 import type { CompareMetric, ToolDef } from './types';
 
 type Props<I, R> = {
@@ -22,11 +30,16 @@ type Props<I, R> = {
   syncUrl: boolean;
 };
 
+/** Langue de l'interface : le français seul est publié ; les chaînes passent déjà par le dictionnaire. */
+const L = 'fr' as const;
+
 const STATUS_LABEL: Record<CalcResult<unknown>['status'], { label: string; help: string; color: string }> = {
-  'exact-model': { label: 'Modèle exact', help: 'Exact dans le modèle documenté du référentiel ; pas une garantie du serveur de jeu.', color: 'var(--positive)' },
-  estimate: { label: 'Estimation', help: 'Résultat dépendant d’hypothèses ou de règles non confirmées.', color: 'var(--warning)' },
-  unavailable: { label: 'Indisponible', help: 'Données nécessaires inconnues.', color: 'var(--muted)' },
+  'exact-model': { label: t(L, 'status.exact'), help: t(L, 'status.exact.help'), color: 'var(--positive)' },
+  estimate: { label: t(L, 'status.estimate'), help: t(L, 'status.estimate.help'), color: 'var(--warning)' },
+  unavailable: { label: t(L, 'status.unavailable'), help: t(L, 'status.unavailable.help'), color: 'var(--muted)' },
 };
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? '';
 
 function flatten(x: unknown, prefix = '', out: Record<string, string> = {}): Record<string, string> {
   if (x && typeof x === 'object' && !Array.isArray(x)) {
@@ -62,6 +75,10 @@ function todayFr(): string {
   return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
 }
 
+function fmtMetric(m: CompareMetric): string {
+  return m.value === null ? '—' : `${m.format(m.value)}${m.unit ? ` ${m.unit}` : ''}`;
+}
+
 export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const uid = useId().replace(/[:«»]/g, '');
   const [a, setA] = useState<I>(def.defaults);
@@ -69,13 +86,16 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const [editing, setEditing] = useState<'A' | 'B'>('A');
   const [invalid, setInvalid] = useState<Record<string, boolean>>({});
   const [linkIssue, setLinkIssue] = useState<string | null>(null);
-  const [fromLink, setFromLink] = useState(false);
+  const [origin, setOrigin] = useState<'example' | 'link' | 'saved' | 'profile'>('example');
+  const [received, setReceived] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'fail'; text: string; fallback?: string } | null>(null);
   const [announce, setAnnounce] = useState('');
+  const [inputsKey, setInputsKey] = useState(0);
   const loaded = useRef(false);
   const sheet = getSheetById(def.meta.sheetId);
+  const profile = useProfile();
 
-  // Lecture du scénario partagé (?s=) au montage.
+  // Lecture du scénario partagé (?s=) au montage. Un scénario partagé l'emporte sur le profil local.
   useEffect(() => {
     if (!syncUrl || loaded.current) return;
     loaded.current = true;
@@ -85,14 +105,15 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     const res = decodeScenario<I>(s, def.meta.id, def.schema);
     /* eslint-disable react-hooks/set-state-in-effect -- import unique d'un scénario partagé depuis l'URL */
     if (!res.ok) {
-      // Un lien destiné à un autre outil de la même fiche n'est pas une erreur ici.
-      if (res.reason !== 'Ce lien concerne un autre calculateur.') setLinkIssue(res.reason);
+      if (res.reason !== t(L, 'shell.otherTool')) setLinkIssue(res.reason);
       return;
     }
     setA(res.a);
     setB(res.b);
-    setFromLink(true);
-    if (res.rulesetId && res.rulesetId !== rs.id) setLinkIssue(`Lien créé avec le référentiel ${res.rulesetId} : recalculé avec ${rs.label}.`);
+    setOrigin('link');
+    const from = params.get('de');
+    if (from) setReceived(getTool(from)?.title ?? null);
+    if (res.rulesetId && res.rulesetId !== rs.id && SUPERSEDED[res.rulesetId] !== rs.id) setLinkIssue(`Lien créé avec le référentiel ${res.rulesetId} : recalculé avec ${rs.label}.`);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [syncUrl, def.meta.id, def.schema]);
 
@@ -107,6 +128,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     const t = setTimeout(() => {
       const url = new URL(window.location.href);
       url.searchParams.set('s', encoded);
+      url.searchParams.delete('de');
       if (context === 'sheet') url.searchParams.set('outil', def.meta.id);
       window.history.replaceState(window.history.state, '', url.toString());
     }, 250);
@@ -130,7 +152,6 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     [uid, editing, fieldErrors, reportInvalid],
   );
 
-  // Annonce différée du résumé pour les lecteurs d'écran.
   useEffect(() => {
     if (!calcCurrent.ok) return;
     const t = setTimeout(() => setAnnounce(def.summary(calcCurrent.value.result, current)), 900);
@@ -139,15 +160,11 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
 
   useEffect(() => {
     if (!feedback || feedback.kind === 'fail') return;
-    const t = setTimeout(() => setFeedback(null), 2200);
+    const t = setTimeout(() => setFeedback(null), 3200);
     return () => clearTimeout(t);
   }, [feedback]);
 
-  const shareUrl = () => {
-    const base = window.location.origin + toolHref(def.meta.id);
-    return `${base}?s=${encoded}`;
-  };
-
+  const shareUrl = () => `${window.location.origin}${toolHref(def.meta.id)}?s=${encoded}`;
   const sheetLink = sheet ? `${sheetHref(sheet)}?outil=${def.meta.id}&s=${encoded}#simuler` : null;
   const toolLink = `${toolHref(def.meta.id)}?s=${encoded}`;
 
@@ -163,50 +180,111 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   }, [a, b, def.labels]);
 
   const buildCopy = () => {
-    const head = `BRO Academy · ${def.meta.title} (Fiche ${def.meta.sheetId}) · Référentiel ${rs.label} · ${todayFr()}`;
-    const lines = [head];
+    const lines = [`BRO Academy · ${def.meta.title} (Fiche ${def.meta.sheetId}) · Référentiel ${rs.label} · ${todayFr()}`];
     if (b && metricsA && metricsB) {
       lines.push('Comparaison de scénarios :');
       for (const m of metricsA) {
         const mb = metricsB.find((x) => x.id === m.id);
-        const va = m.value === null ? '—' : `${m.format(m.value)}${m.unit ? ' ' + m.unit : ''}`;
-        const vb = !mb || mb.value === null ? '—' : `${mb.format(mb.value)}${mb.unit ? ' ' + mb.unit : ''}`;
-        lines.push(`• ${m.label} : A ${va} | B ${vb}`);
+        lines.push(`• ${m.label} : A ${fmtMetric(m)} | B ${mb ? fmtMetric(mb) : '—'}`);
       }
       lines.push(`Différences d’entrée : ${diffs.join(', ') || 'aucune'}`);
     } else if (calcA.ok) {
       const c = def.copy(calcA.value.result, a);
-      lines.push(`Entrées : ${c.inputs}`, `Résultats : ${c.outputs}`);
-      lines.push(`Hypothèses : ${calcA.value.assumptions.join(' ')}`);
+      lines.push(`Entrées : ${c.inputs}`, `Résultats : ${c.outputs}`, `Hypothèses : ${calcA.value.assumptions.join(' ')}`);
     }
     lines.push(`Lien : ${shareUrl()}`);
     return lines.join('\n');
   };
 
+  const buildCard = (): CardSpec => {
+    const panels: CardPanel[] = [];
+    if (b && metricsA && metricsB) {
+      panels.push({ title: t(L, 'shell.scenarioA'), rows: metricsA.map((m) => ({ label: m.label, value: fmtMetric(m) })) });
+      panels.push({ title: t(L, 'shell.scenarioB'), rows: metricsB.map((m) => ({ label: m.label, value: fmtMetric(m) })) });
+      panels.push({ title: t(L, 'shell.inputDiff'), text: [diffs.join(', ') || 'aucune'] });
+    } else if (calcA.ok) {
+      const c = def.copy(calcA.value.result, a);
+      panels.push({ title: t(L, 'shell.inputs'), text: [c.inputs] });
+      panels.push({ title: t(L, 'shell.results'), rows: (metricsA ?? []).map((m) => ({ label: m.label, value: fmtMetric(m) })) });
+      panels.push({ title: t(L, 'shell.assumptions'), text: calcA.value.assumptions.slice(0, 4) });
+    }
+    return {
+      sheetLabel: `FICHE ${def.meta.sheetId}`,
+      version: rs.label,
+      kicker: 'Résultat de calculateur',
+      title: def.meta.title,
+      subtitle: `${STATUS_LABEL[calcA.ok ? calcA.value.status : 'unavailable'].label} · ${todayFr()}`,
+      panels,
+      sources: (calcA.ok ? calcA.value.sourceIds : []).map((id) => SOURCES[id].title).join(', ') + ' — Parlamentum Book',
+      url: (SITE || window.location.origin).replace(/^https?:\/\//, '') + toolHref(def.meta.id),
+    };
+  };
+
   const onCopy = async () => {
     const text = buildCopy();
     const ok = await copyText(text);
-    setFeedback(ok ? { kind: 'ok', text: 'Résultat copié' } : { kind: 'fail', text: 'Copie impossible : sélectionne le texte ci-dessous.', fallback: text });
+    setFeedback(ok ? { kind: 'ok', text: t(L, 'shell.copied') } : { kind: 'fail', text: t(L, 'shell.copyFailed'), fallback: text });
   };
   const onShare = async () => {
     const url = shareUrl();
     const ok = await copyText(url);
-    setFeedback(ok ? { kind: 'ok', text: 'Lien copié' } : { kind: 'fail', text: 'Copie impossible : sélectionne le lien ci-dessous.', fallback: url });
+    setFeedback(ok ? { kind: 'ok', text: t(L, 'shell.linkCopied') } : { kind: 'fail', text: t(L, 'shell.linkCopyFailed'), fallback: url });
+  };
+
+  const resetUi = () => {
+    setInvalid({});
+    setInputsKey((k) => k + 1);
   };
 
   const reset = () => {
     setA(def.defaults);
     setB(null);
     setEditing('A');
-    setInvalid({});
     setLinkIssue(null);
-    setFromLink(false);
+    setOrigin('example');
+    setReceived(null);
+    resetUi();
+  };
+
+  const applyProfile = () => {
+    if (!profile || !def.profile) return;
+    const { next, changed } = def.profile(profile, current);
+    setCurrent(next);
+    resetUi();
+    if (editing === 'A' && !b) setOrigin('profile');
+    setFeedback({ kind: 'ok', text: changed.length ? `Profil appliqué au scénario ${editing} : ${changed.join(', ')}` : t(L, 'shell.profileNoChange') });
+  };
+
+  const loadSaved = (s: SavedScenario): string | null => {
+    const pa = def.schema.safeParse(s.a);
+    const pb = s.b === undefined ? null : def.schema.safeParse(s.b);
+    if (!pa.success || (pb && !pb.success)) return 'Scénario illisible : il a été enregistré avec une version différente de l’outil.';
+    setA(pa.data);
+    setB(pb && pb.success ? pb.data : null);
+    setEditing('A');
+    setOrigin('saved');
+    setLinkIssue(s.rulesetId !== rs.id && SUPERSEDED[s.rulesetId] !== rs.id ? `Scénario enregistré avec le référentiel ${s.rulesetId} : recalculé avec ${rs.label}.` : null);
+    resetUi();
+    return null;
   };
 
   const Inputs = def.Inputs;
   const Results = def.Results;
   const Actions = def.Actions;
   const headingId = `${uid}-title`;
+  const originLabel = { example: 'Exemple', link: received ? `Reçu de ${received}` : 'Lien partagé', saved: 'Scénario enregistré', profile: 'Mon profil' }[origin];
+  const originText = {
+    example: def.exampleNote,
+    link: received ? 'Valeurs transmises par l’autre outil : vérifie-les avant de conclure.' : t(L, 'shell.loadedFromLink'),
+    saved: t(L, 'shell.loadedLocal'),
+    profile: 'Champs pertinents remplis depuis ton profil local ; les autres restent ceux de l’exemple.',
+  }[origin];
+
+  const transfers = calcA.ok
+    ? (def.transfers ?? [])
+        .map((t) => ({ t, tool: getTool(t.to), payload: t.build(calcA.value.result, a) }))
+        .filter((x): x is typeof x & { tool: NonNullable<typeof x.tool> } => Boolean(x.tool) && x.payload !== null)
+    : [];
 
   return (
     <section className="panel overflow-hidden" aria-labelledby={headingId} data-tool={def.meta.id}>
@@ -225,6 +303,20 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
           </p>
         </div>
         <div className="no-print flex flex-wrap items-center gap-1.5">
+          <FavoriteButton kind="tool" id={def.meta.id} label={def.meta.title} />
+          {def.profile ? (
+            profile ? (
+              <button type="button" className="btn btn-sm" onClick={applyProfile} title="Remplit les champs pertinents du scénario affiché avec ton profil local">
+                <UserRound size={15} aria-hidden="true" />
+                Utiliser mon profil
+              </button>
+            ) : (
+              <Link className="btn btn-sm btn-ghost" href="/fr/profil/" title="Aucun profil enregistré dans ce navigateur">
+                <UserRound size={15} aria-hidden="true" />
+                Créer mon profil
+              </Link>
+            )
+          ) : null}
           <button type="button" className="btn btn-sm" onClick={reset}>
             <RotateCcw size={15} aria-hidden="true" />
             Réinitialiser
@@ -245,8 +337,8 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
 
       {linkIssue ? (
         <div className="px-4 pt-4 md:px-6">
-          <Notice tone="warning" title="Lien partagé">
-            {linkIssue} Les valeurs d’exemple sont affichées.{' '}
+          <Notice tone="warning" title="Scénario chargé">
+            {linkIssue}{' '}
             <button type="button" className="underline" onClick={reset}>
               Repartir des valeurs initiales
             </button>
@@ -266,35 +358,37 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
                   </button>
                 ))}
               </div>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setA(b); setB(a); }} title="Échanger A et B">
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setA(b); setB(a); resetUi(); }} title="Échanger A et B">
                 <ArrowLeftRight size={15} aria-hidden="true" />
                 Échanger
               </button>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setB(null); setEditing('A'); }}>
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setB(null); setEditing('A'); resetUi(); }}>
                 <Trash2 size={15} aria-hidden="true" />
                 Supprimer B
               </button>
             </div>
           ) : (
             <p className="meta mb-4">
-              <span className="tag mr-2" style={{ color: 'var(--info)' }}>
-                {fromLink ? 'Lien partagé' : 'Exemple'}
-              </span>
-              {fromLink ? 'Valeurs chargées depuis le lien.' : def.exampleNote}
+              <span className="tag mr-2" style={{ color: 'var(--info)' }}>{originLabel}</span>
+              {originText}
             </p>
           )}
           <FormContext.Provider value={formCtx}>
-            <div key={editing} className="flex flex-col gap-5">
+            <div key={`${editing}-${inputsKey}`} className="flex flex-col gap-5">
               <Inputs value={current} onChange={setCurrent} />
             </div>
           </FormContext.Provider>
+          {calcCurrent.ok ? (
+            <p className="mt-5 mb-0 rounded-lg border border-line px-3 py-2 text-[14px] font-semibold lg:hidden" aria-hidden="true">
+              <span className="meta mr-1 font-normal">Résultat :</span>
+              {def.summary(calcCurrent.value.result, current)}
+            </p>
+          ) : null}
         </div>
 
         {/* Résultats */}
         <div className="flex min-w-0 flex-col gap-4 px-4 py-5 md:px-6" aria-label="Résultats">
-          {b ? (
-            <ComparisonTable metricsA={metricsA} metricsB={metricsB} diffs={diffs} okA={calcA.ok} okB={Boolean(calcB?.ok)} />
-          ) : null}
+          {b ? <ComparisonTable metricsA={metricsA} metricsB={metricsB} diffs={diffs} okA={calcA.ok} okB={Boolean(calcB?.ok)} /> : null}
 
           {pendingInvalid ? (
             <Notice tone="warning" title="Résultat non actualisé">
@@ -320,6 +414,30 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
             )}
           </div>
 
+          {/* Transferts explicites vers d'autres outils */}
+          {transfers.length ? (
+            <div className="no-print rounded-xl border border-line p-3" style={{ background: 'var(--surface-input)' }}>
+              <div className="label mb-2">{t(L, 'shell.transfers')}</div>
+              <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                {transfers.map(({ t, tool, payload }) => (
+                  <li key={t.to + t.label}>
+                    <a
+                      className="flex items-center gap-3 rounded-lg px-2 py-1.5 no-underline hover:bg-raised"
+                      href={`${scenarioHref(toolHref(tool.id), tool.id, rs.id, payload)}&de=${def.meta.id}`}
+                    >
+                      <ToolGlyph icon={tool.icon} size={16} className="flex-none text-muted" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[14px] font-semibold">{t.label}</span>
+                        <span className="meta block">{t.hint}</span>
+                      </span>
+                      <ArrowRight size={15} aria-hidden="true" className="flex-none text-muted" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           {/* Actions réelles */}
           <div className="no-print flex flex-wrap items-center gap-2 border-t border-line pt-4">
             {!b ? (
@@ -336,19 +454,23 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
               <Share2 size={15} aria-hidden="true" />
               Partager le lien
             </button>
+            {calcA.ok ? <ExportPngButton build={buildCard} /> : null}
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => window.print()}>
               <Printer size={15} aria-hidden="true" />
               Imprimer
             </button>
             {Actions && calcA.ok ? <Actions r={calcA.value.result} input={a} /> : null}
-            <span className="meta ml-auto inline-flex items-center gap-1" aria-live="polite">
-              {feedback?.kind === 'ok' ? (
-                <>
-                  <Check size={14} aria-hidden="true" style={{ color: 'var(--positive)' }} />
-                  {feedback.text}
-                </>
-              ) : null}
-            </span>
+          </div>
+          <div className="no-print">
+            <ScenarioMenu toolId={def.meta.id} rulesetId={rs.id} a={a} b={b} onLoad={loadSaved} />
+          </div>
+          <div className="meta inline-flex min-h-[17px] items-center gap-1" aria-live="polite">
+            {feedback?.kind === 'ok' ? (
+              <>
+                <Check size={14} aria-hidden="true" style={{ color: 'var(--positive)' }} />
+                {feedback.text}
+              </>
+            ) : null}
           </div>
           {feedback?.kind === 'fail' ? (
             <div className="flex flex-col gap-2">
@@ -368,7 +490,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
             <span className="text-muted"> — {STATUS_LABEL[calcA.value.status].help}</span>
           </span>
         ) : (
-          <span className="text-muted">Aucun résultat : entrées à corriger.</span>
+          <span className="text-muted">{t(L, 'shell.noResult')}</span>
         )}
         <span className="text-muted">
           Sources :{' '}
@@ -403,7 +525,7 @@ function ComparisonTable({
   return (
     <div className="rounded-xl border border-line" style={{ background: 'var(--surface-input)' }} data-testid="comparison">
       <div className="flex items-center justify-between gap-2 px-3 pt-3">
-        <div className="label">Comparaison des scénarios</div>
+        <div className="label">{t(L, 'shell.compareTitle')}</div>
         <div className="meta">Écart = B − A</div>
       </div>
       <div className="scroll-x">
@@ -423,7 +545,7 @@ function ComparisonTable({
               const va = okA && ma ? ma.value : null;
               const vb = okB && mb ? mb.value : null;
               const fmt = (v: number | null) => (v === null ? '—' : m.format(v));
-              let delta: string = '—';
+              let delta = '—';
               let word = '';
               let rel = '';
               if (va !== null && vb !== null) {
@@ -453,7 +575,7 @@ function ComparisonTable({
                 Hypothèses
               </th>
               <td colSpan={3} className="text-[13px]">
-                {diffs.length === 0 ? 'Scénarios identiques : modifie B pour comparer.' : `Identiques hors : ${diffs.join(', ')}.`}
+                {diffs.length === 0 ? t(L, 'shell.identical') : `Identiques hors : ${diffs.join(', ')}.`}
               </td>
             </tr>
           </tbody>

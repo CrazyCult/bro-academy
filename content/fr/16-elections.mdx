@@ -1,0 +1,48 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Un État élit son parlement tous les <R path="politics.cycleDays" decimals={0} /> jours. Le premier scrutin s’ouvre au premier minuit UTC situé au moins <R path="politics.firstBallotDelayHours" decimals={0} /> h après la création de l’État. Chaque scrutin dure <R path="politics.ballotHours" decimals={0} /> h ; la présidentielle s’ouvre <R path="politics.presidentialDelayHours" decimals={0} /> h après la clôture des législatives.
+
+<SeatRulesTable />
+
+Fonder un parti demande le niveau <R path="politics.partyFounding.minLevel" decimals={0} /> et <R path="politics.partyFounding.gold" decimals={0} /> gold.
+
+### Répartition des sièges
+
+Les sièges sont répartis au plus fort reste. Les partis sous le seuil sont écartés, sauf si aucun parti ne l’atteint. Un parti sans voix n’a aucun siège. À égalité pour le dernier siège, le parti qui a le plus de voix l’emporte, puis le plus ancien. Les sièges sont occupés par le chef, puis les secrétaires, puis les membres dans l’ordre d’adhésion ; les sièges en trop restent vacants.
+
+<Formula>{`quotient   = voix valides retenues / sièges
+sièges     = ⌊ voix / quotient ⌋, puis un siège par plus grand reste`}</Formula>
+
+<SeatExampleTable />
+
+<SeatExampleTable seats={40} />
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Saisis les voix de chaque liste dans <ToolLink id="sieges" /> : il donne les sièges, les voix nécessaires au siège suivant et les seuils de majorité.
+- Pour connaître les prochaines dates de scrutin et le jour où un nouveau citoyen pourra voter, utilise <ToolLink id="calendrier-electoral" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Un nouveau citoyen ne vote qu’après <R path="politics.voter.citizenDays" decimals={0} /> jours et à partir du niveau <R path="politics.voter.minLevel" decimals={0} /> : mobilise d’abord les joueurs déjà éligibles.
+</Advice>
+
+<Advice title="Pas d’automatisation">
+Le site ne vote pas, ne se présente pas et n’envoie aucun message. Il calcule seulement.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Que se passe-t-il si personne ne vote ?', a: 'S’il n’y a pas encore de parlement, un nouveau scrutin est retenté trois jours après la clôture.' },
+  { q: 'Les dates sont-elles garanties ?', a: 'Ce sont des estimations tirées des règles publiées ; une élection anticipée ou un changement de règle peut les décaler.' },
+]} />
+
+</Section>

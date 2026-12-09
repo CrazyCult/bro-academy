@@ -1,20 +1,19 @@
 'use client';
 
-import { Target } from 'lucide-react';
 import { z } from 'zod';
 import { fmtDateTime, fmtDuration, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { training, type TrainingResult } from '@/lib/formulas/training';
 import { TRAINING_DEFAULTS, type TrainingUi } from './defaults';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import { SKILL_LABELS } from '@/lib/rules/u29-2026-12-06';
-import { scenarioHref } from '@/lib/scenario';
-import { getTool, toolHref } from '@/lib/tools/registry';
+import { getTool } from '@/lib/tools/registry';
 import { CalculatorShell } from '../shared/CalculatorShell';
 import { BarList, ChartPanel, LineChart } from '../shared/charts';
 import { AdvancedOptions, InputSection, NumericField, Segmented, TextField, ToggleField } from '../shared/fields';
 import { Disclosure, MetricGrid, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
-import { GOAL_TOOL_ID, type GoalUi } from '../gold/goal-shared';
+import { goalFrom } from '../shared-defaults';
+import { applyFields } from '../shared/types';
 import { reductionsSchema, ReductionFields, reductionsSummary, countReductions } from './reductions';
 
 export type { TrainingUi };
@@ -210,16 +209,6 @@ function StepsTable({ r, limit }: { r: TrainingResult; limit?: number }) {
   );
 }
 
-function Actions({ r, input }: { r: TrainingResult; input: TrainingUi }) {
-  if (!getTool(GOAL_TOOL_ID) || r.cost === 0) return null;
-  const goal: GoalUi = { reserve: input.gold ?? 0, goal: r.cost, keep: 0, netPerDay: null };
-  return (
-    <a className="btn btn-sm btn-ghost" href={scenarioHref(toolHref(GOAL_TOOL_ID), GOAL_TOOL_ID, rs.id, goal)} title="Ouvre Financer un objectif avec ce coût">
-      <Target size={15} aria-hidden="true" />
-      Financer cet objectif
-    </a>
-  );
-}
 
 export const trainingDef: ToolDef<TrainingUi, TrainingResult> = {
   meta: getTool('entrainement')!,
@@ -229,12 +218,29 @@ export const trainingDef: ToolDef<TrainingUi, TrainingResult> = {
   compute: (rules, i) => training(rules, i),
   Inputs,
   Results,
-  Actions,
   formula: [
     'coût(a → z) = (z(z+1) − a(a+1)) / 2                 [gold]',
     'base(n, édu) = max(1, round(0,2894 × n^2,5 / (1 + 0,01 × édu)))   [s]',
     'final = max(1, round(base × max(0,1 ; 1 − réductions)))           [s]',
   ].join('\n'),
+  profile: (p, i) => {
+    const current = i.skill === 'strength' ? p.strength : i.skill === 'education' ? p.education : p.economy;
+    return applyFields(i, [
+      ['from', 'valeur actuelle', current],
+      ['to', 'cible', Math.max(i.to, current)],
+      ['education', 'Éducation', p.education],
+      ['reductions.premium', 'Premium', p.premium],
+      ['gold', 'réserve d’or', p.gold],
+    ]);
+  },
+  transfers: [
+    {
+      to: 'financer-objectif',
+      label: 'Financer cet entraînement',
+      hint: 'Envoie le coût total comme objectif, avec ta réserve si elle est saisie.',
+      build: (r, i) => (r.cost > 0 ? goalFrom({ goal: r.cost, reserve: i.gold ?? 0 }) : null),
+    },
+  ],
   compare: (r) => [
     { id: 'cost', label: 'Coût d’entraînement', value: r.cost, format: fmtGold, unit: 'gold', kind: 'cost' },
     { id: 'steps', label: 'Entraînements', value: r.points, format: fmtInt, kind: 'count' },

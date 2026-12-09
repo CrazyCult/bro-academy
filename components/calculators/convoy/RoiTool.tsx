@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { z } from 'zod';
 import { fmtDuration, fmtGold, fmtNum } from '@/lib/formatting';
-import { convoyRoi, type RoiInput, type RoiResult } from '@/lib/formulas/convoys';
+import { convoyRoi, type RoiResult } from '@/lib/formulas/convoys';
+import { ROI_DEFAULTS, type RoiUi } from '../shared-defaults';
+import { applyFields } from '../shared/types';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import { SKILL_LABELS, STRUCTURE_LABELS, STRUCTURE_ORDER } from '@/lib/rules/u29-2026-12-06';
 import { getTool, toolHref } from '@/lib/tools/registry';
@@ -14,7 +16,7 @@ import type { ToolDef } from '../shared/types';
 import { reductionsSchema, ReductionFields } from '../training/reductions';
 import { StructureCard, bonusText } from './shared';
 
-export type RoiUi = RoiInput;
+export type { RoiUi };
 
 const schema: z.ZodType<RoiUi> = z.object({
   type: z.enum(['hospital', 'academy', 'workshop', 'command']),
@@ -26,15 +28,7 @@ const schema: z.ZodType<RoiUi> = z.object({
   command: z.object({ damage: z.number().nullable(), otherBonus: z.number() }),
 });
 
-const DEFAULTS: RoiUi = {
-  type: 'hospital',
-  level: 10,
-  materialsValue: null,
-  hospital: { capShare: 0, energyValue: null },
-  academy: { skill: 'strength', from: 58, to: 100, education: 50, reductions: { regional: 0, liberalism: false, academyLevel: 0, premium: false } },
-  workshop: { units: null, industryFactor: 1, netPrice: null },
-  command: { damage: null, otherBonus: 0 },
-};
+const DEFAULTS: RoiUi = ROI_DEFAULTS;
 
 function fmtUnit(value: number | null, unit: string): string | null {
   if (value === null) return null;
@@ -175,6 +169,11 @@ export const roiDef: ToolDef<RoiUi, RoiResult> = {
     'Atelier : unités × bonus / facteur industriel actuel',
     'Commandement : dégâts × bonus / (1 + autres bonus)',
   ].join('\n'),
+  profile: (p, i) => applyFields(i, [
+    ['academy.from', 'valeur actuelle (académie)', i.academy.skill === 'strength' ? p.strength : i.academy.skill === 'education' ? p.education : p.economy],
+    ['academy.education', 'Éducation', p.education],
+    ['academy.reductions.premium', 'Premium', p.premium],
+  ]),
   compare: (r) => [
     { id: 'gain', label: r.gain[0]?.label ?? 'Gain', value: r.gain[0]?.value ?? null, format: (n) => fmtUnit(n, r.gain[0]?.unit ?? '') ?? '—', unit: r.gain[0]?.unit === 's' ? undefined : r.gain[0]?.unit, kind: r.gain[0]?.unit === 's' ? 'neutral' : 'gain' },
     { id: 'fee', label: 'Frais d’ouverture', value: r.fee, format: fmtGold, unit: 'gold', kind: 'cost' },

@@ -10,6 +10,7 @@ import { PUBLISHED_SHEETS, categoryLabel, getSheetBySlug, sheetHref } from '@/li
 import { fmtDateIso } from '@/lib/formatting';
 import { LOCALES } from '@/lib/i18n';
 import { activeRuleset as rs } from '@/lib/rules/registry';
+import { SOURCES } from '@/lib/rules/sources';
 import { sheetFacts } from '@/lib/sheets/facts';
 import { toolsForSheet } from '@/lib/tools/registry';
 
@@ -75,7 +76,25 @@ export default async function SheetPage({ params }: { params: Promise<{ locale: 
             <h1 className="h1 m-0">{sheet.title}</h1>
             <p className="m-0 max-w-[68ch] text-[16px] text-muted">{sheet.subtitle}</p>
           </div>
-          <SheetActions discordText={discord} path={sheetHref(sheet)} />
+          <SheetActions
+            discordText={discord}
+            path={sheetHref(sheet)}
+            sheetId={sheet.id}
+            title={sheet.title}
+            card={{
+              sheetLabel: `FICHE ${sheet.id}`,
+              version: rs.label,
+              kicker: categoryLabel(sheet.category),
+              title: sheet.title,
+              subtitle: sheet.subtitle,
+              panels: [
+                { title: 'Repères clés', rows: facts.map((f) => ({ label: f.label, value: `${f.value} ${f.unit}` })) },
+                { title: 'Calculateurs', text: tools.map((t) => `${t.title} : ${t.benefit}.`) },
+                { title: 'À retenir', text: [sheet.summary] },
+              ],
+              sources: sheet.sourceIds.map((id) => SOURCES[id].title).join(', ') + ' — Parlamentum Book',
+            }}
+          />
         </div>
         {outdated ? (
           <div className="rounded-lg border px-3 py-2 text-[14px]" style={{ borderColor: 'var(--warning)', background: 'var(--warning-bg)' }}>

@@ -1,5 +1,5 @@
 import {
-  Coins, Dumbbell, Landmark, ListOrdered, Package, Scale, Target, TrendingUp, Truck, Zap,
+  ArrowLeftRight, BatteryCharging, CalendarClock, Coins, Crosshair, Dumbbell, Factory, Gavel, Landmark, ListOrdered, Package, PieChart, Scale, Swords, Target, TrendingUp, Truck, Wrench, Zap,
   type LucideIcon,
 } from 'lucide-react';
 import type { ToolIcon } from '@/lib/tools/registry';
@@ -15,6 +15,15 @@ export const TOOL_ICONS: Record<ToolIcon, LucideIcon> = {
   target: Target,
   zap: Zap,
   landmark: Landmark,
+  wrench: Wrench,
+  factory: Factory,
+  'arrow-left-right': ArrowLeftRight,
+  'battery-charging': BatteryCharging,
+  swords: Swords,
+  crosshair: Crosshair,
+  'pie-chart': PieChart,
+  gavel: Gavel,
+  'calendar-clock': CalendarClock,
 };
 
 export function ToolGlyph({ icon, size = 20, className }: { icon: ToolIcon; size?: number; className?: string }) {

@@ -11,6 +11,8 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { InputSection, NumericField, Segmented, SelectField } from '../shared/fields';
 import { MetricGrid, Notice, ResultBreakdown, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
+import { applyFields } from '../shared/types';
+import { BUDGET_DEFAULTS } from '../shared-defaults';
 
 const schema: z.ZodType<GoldRushInput> = z.object({
   spent: z.number(),
@@ -100,6 +102,21 @@ export const goldRushDef: ToolDef<GoldRushInput, GoldRushResult> = {
   Inputs,
   Results,
   formula: ['gain(jour) = min(100, floor(énergie cumulée en frappes / 10))   [gold]', 'incrément = gain(déjà + à dépenser) − gain(déjà)', 'armes = tranches × (1 + floor(15 × (niveau / 120)^0,9))'].join('\n'),
+  profile: (p, i) => applyFields(i, [['playerLevel', 'niveau joueur', p.level]]),
+  transfers: [
+    {
+      to: 'budget-or',
+      label: 'Ajouter ce Gold Rush à mes revenus',
+      hint: 'Envoie une journée de Gold Rush avec l’énergie totale du jour, et le coût des boissons si elles sont achetées.',
+      build: (r, i) => ({
+        ...BUDGET_DEFAULTS,
+        goldRushDays: 1,
+        goldRushEnergy: i.spent + r.energyUsed,
+        drinksBought: i.source === 'drinks' ? r.energyUsed : 0,
+        consumables: r.weaponCost ?? 0,
+      }),
+    },
+  ],
   compare: (r) => [
     { id: 'gain', label: 'Gain incrémental', value: r.incremental, format: fmtGold, unit: 'gold', kind: 'gain' },
     { id: 'cost', label: 'Coût total', value: r.cost, format: (n) => fmtNum(n, 2), unit: 'gold', kind: 'cost' },

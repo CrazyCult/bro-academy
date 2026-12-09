@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const SHEETS = ['progression', 'convois', 'or'];
-const TOOLS = ['entrainement', 'plan-competences', 'xp-niveau', 'stockage', 'convoi', 'amortissement-convoi', 'budget-or', 'financer-objectif', 'gold-rush', 'banque-mondiale'];
+const SHEETS = ['progression', 'convois', 'or', 'entreprises', 'production', 'marches', 'energie', 'degats', 'armes', 'elections', 'parlement'];
+const TOOLS = [
+  'entrainement', 'plan-competences', 'xp-niveau', 'stockage', 'convoi', 'amortissement-convoi', 'budget-or', 'financer-objectif', 'gold-rush', 'banque-mondiale',
+  'entreprise', 'production', 'commerce', 'energie', 'degats', 'armes', 'sieges', 'calendrier-electoral', 'majorite',
+];
 
 /** Attendre l'hydratation : l'outil actif écrit son scénario dans l'URL une fois monté. */
 async function hydrated(page: Page) {
@@ -13,7 +16,7 @@ async function noGlobalOverflow(page: Page) {
   expect(sw).toBeLessThanOrEqual(cw);
 }
 
-test('1. Accueil, trois fiches et dix outils accessibles sans erreur', async ({ page }) => {
+test('1. Accueil, fiches publiées et outils accessibles sans erreur', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/fr/');
@@ -102,10 +105,10 @@ test('6. Impression : navigation masquée, contenu conservé', async ({ page }) 
 });
 
 test('7. Une fiche non publiée n’est pas accessible', async ({ page }) => {
-  const res = await page.goto('/fr/fiches/entreprises/');
+  const res = await page.goto('/fr/fiches/chaines-de-production/');
   expect(res?.status()).toBe(404);
   await page.goto('/fr/fiches/');
-  await expect(page.locator('#feuille-de-route')).toContainText('Entreprises');
+  await expect(page.locator('#feuille-de-route')).toContainText('Chaînes de production');
   await expect(page.locator('#feuille-de-route a')).toHaveCount(0);
 });
 
@@ -131,7 +134,7 @@ test('9. Convoi niveau 5 = 75 gold ; semaine complète = 500 gold', async ({ pag
 test('10. Envoi explicite Entraînement → Financer un objectif', async ({ page }) => {
   await page.goto('/fr/calculateurs/entrainement/');
   await hydrated(page);
-  await page.getByRole('link', { name: 'Financer cet objectif' }).click();
+  await page.getByRole('link', { name: 'Financer cet entraînement' }).click();
   await expect(page).toHaveURL(/financer-objectif/);
   await expect(page.locator('[data-tool="financer-objectif"]').getByLabel('Montant visé')).toHaveValue('3339');
 });
@@ -144,4 +147,73 @@ test('11. 320 px et thème clair sans débordement', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await noGlobalOverflow(page);
   }
+});
+
+test('12. Profil local appliqué à un calculateur', async ({ page }) => {
+  await page.goto('/fr/profil/');
+  const form = page.locator('form').first();
+  await form.getByLabel('Niveau').fill('41');
+  await form.getByLabel('Force', { exact: true }).fill('150');
+  await form.getByLabel('Éducation').fill('80');
+  await form.getByLabel('Économie').fill('90');
+  await page.getByRole('button', { name: 'Enregistrer mon profil' }).click();
+  await expect(page.getByText(/Enregistré le/)).toBeVisible();
+  await page.goto('/fr/calculateurs/degats/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="degats"]');
+  await tool.getByRole('button', { name: 'Utiliser mon profil' }).click();
+  await expect(tool.getByLabel('Niveau')).toHaveValue('41');
+  await expect(tool.getByLabel('Force')).toHaveValue('150');
+});
+
+test('13. Scénario enregistré puis rechargé, favori ajouté', async ({ page }) => {
+  await page.goto('/fr/calculateurs/sieges/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="sieges"]');
+  await expect(tool.getByTestId('seats-lead')).toContainText('12 / 20');
+  await tool.getByRole('button', { name: '40 sièges' }).click();
+  await expect(tool.getByTestId('seats-lead')).toContainText('/ 40');
+  await tool.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await tool.getByLabel('Nom du scénario').fill('Parlement à 40');
+  await tool.locator('form').getByRole('button', { name: 'Enregistrer' }).click();
+  await tool.getByRole('button', { name: /Réinitialiser/ }).click();
+  await expect(tool.getByTestId('seats-lead')).toContainText('/ 20');
+  await tool.getByRole('button', { name: /Mes scénarios/ }).click();
+  await tool.getByText('Parlement à 40').click();
+  await expect(tool.getByTestId('seats-lead')).toContainText('/ 40');
+  await tool.getByRole('button', { name: /aux favoris/ }).click();
+  await page.goto('/fr/profil/');
+  await expect(page.getByText('Parlement à 40')).toBeVisible();
+  await expect(page.getByRole('button', { name: /des favoris/ }).first()).toBeVisible();
+});
+
+test('14. Transfert Dégâts → Rentabilité des armes', async ({ page }) => {
+  await page.goto('/fr/calculateurs/degats/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="degats"]');
+  await expect(tool.getByTestId('damage-total')).not.toContainText('—');
+  await tool.getByRole('link', { name: /Comparer le coût par dégât/ }).click();
+  await page.waitForURL(/\/calculateurs\/armes\/.*de=degats/);
+  await expect(page.locator('[data-tool="armes"]')).toBeVisible();
+  await expect(page.getByText(/Reçu de/)).toBeVisible();
+});
+
+test('15. Majorités et calendrier électoral', async ({ page }) => {
+  await page.goto('/fr/calculateurs/majorite/');
+  await hydrated(page);
+  await expect(page.getByTestId('majority-outcome')).toBeVisible();
+  await page.goto('/fr/calculateurs/calendrier-electoral/');
+  await hydrated(page);
+  await expect(page.getByTestId('calendar-next')).toBeVisible();
+});
+
+test('16. Export PNG d’une fiche et d’un résultat', async ({ page }) => {
+  await page.goto('/fr/fiches/elections/');
+  await page.getByRole('button', { name: 'Image PNG' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Export PNG pour Discord' });
+  await expect(dialog.locator('img').first()).toBeVisible({ timeout: 15000 });
+  const src = await dialog.locator('img').first().getAttribute('src');
+  expect(src).toMatch(/^(blob:|data:image\/png)/);
+  await dialog.getByRole('button', { name: 'Fermer' }).click();
+  await expect(dialog).toHaveCount(0);
 });

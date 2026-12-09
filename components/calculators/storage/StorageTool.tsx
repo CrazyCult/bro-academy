@@ -11,6 +11,8 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { AdvancedOptions, InputSection, NumericField, SelectField } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
+import { applyFields } from '../shared/types';
+
 
 const schema: z.ZodType<StorageInput> = z.object({
   level: z.number(),
@@ -124,6 +126,11 @@ export const storageDef: ToolDef<StorageInput, StorageResult> = {
   Inputs,
   Results,
   formula: 'capacité = floor(base × (1 + 0,15 × (niveau − 1) + 0,03 × Force + 0,02 × Économie))   [par article]',
+  profile: (p, i) => applyFields(i, [
+    ['level', 'niveau', p.level],
+    ['strength', 'Force', p.strength],
+    ['economy', 'Économie', p.economy],
+  ]),
   compare: (r) => [
     { id: 'mult', label: 'Multiplicateur', value: r.multiplier, format: (n) => fmtNum(n, 2), kind: 'neutral' },
     { id: 'raw', label: 'Par matière première', value: r.rows.find((x) => x.family === 'raw')?.tiers[0]?.capacity ?? null, format: fmtInt, unit: 'unités', kind: 'gain' },

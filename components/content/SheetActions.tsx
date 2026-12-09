@@ -2,9 +2,12 @@
 
 import { Check, Copy, Link2, Printer } from 'lucide-react';
 import { useState } from 'react';
+import type { CardSpec } from '@/lib/export/card';
+import { ExportPngButton } from '@/components/ui/ExportDialog';
+import { FavoriteButton } from '@/components/ui/FavoriteButton';
 
 /** Actions secondaires d'une fiche : copier le résumé Discord, copier le lien, imprimer. Aucune n'envoie de message. */
-export function SheetActions({ discordText, path }: { discordText: string; path: string }) {
+export function SheetActions({ discordText, path, sheetId, title, card }: { discordText: string; path: string; sheetId: string; title: string; card: Omit<CardSpec, 'url'> }) {
   const [done, setDone] = useState<string | null>(null);
   const [fallback, setFallback] = useState<string | null>(null);
 
@@ -24,6 +27,8 @@ export function SheetActions({ discordText, path }: { discordText: string; path:
   return (
     <div className="no-print flex flex-col items-start gap-2 md:items-end">
       <div className="flex flex-wrap gap-1.5">
+        <FavoriteButton kind="sheet" id={sheetId} label={`la fiche ${sheetId}, ${title},`} />
+        <ExportPngButton build={() => ({ ...card, url: fullUrl().replace(/^https?:\/\//, '') })} />
         <button type="button" className="btn btn-sm" onClick={() => copy(discordText.replace('{URL}', fullUrl()), 'Résumé Discord copié')}>
           <Copy size={15} aria-hidden="true" />
           Résumé Discord

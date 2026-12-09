@@ -1,22 +1,21 @@
 'use client';
 
-import { Target } from 'lucide-react';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtSigned } from '@/lib/formatting';
-import { budget, type BudgetInput, type BudgetResult } from '@/lib/formulas/gold';
+import { budget, type BudgetResult } from '@/lib/formulas/gold';
 import { fail } from '@/lib/formulas/result';
 import { activeRuleset as rs } from '@/lib/rules/registry';
-import { scenarioHref } from '@/lib/scenario';
-import { getTool, toolHref } from '@/lib/tools/registry';
+import { getTool } from '@/lib/tools/registry';
 import { UtcRange } from '@/components/content/UtcRange';
 import { CalculatorShell } from '../shared/CalculatorShell';
 import { BarList, ChartPanel } from '../shared/charts';
 import { AdvancedOptions, InputSection, NumericField, Segmented, TextField, ToggleField } from '../shared/fields';
 import { Disclosure, MetricGrid, ResultBreakdown, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
-import { GOAL_TOOL_ID, type GoalUi } from './goal-shared';
+import { BUDGET_DEFAULTS, goalFrom, type BudgetUi } from '../shared-defaults';
+import { applyFields } from '../shared/types';
 
-export type BudgetUi = Omit<BudgetInput, 'missedDays'> & { missedDaysText: string };
+export type { BudgetUi };
 
 const schema: z.ZodType<BudgetUi> = z.object({
   days: z.number(),
@@ -37,11 +36,7 @@ const schema: z.ZodType<BudgetUi> = z.object({
   otherOneOff: z.number(),
 });
 
-const DEFAULTS: BudgetUi = {
-  days: 7, premiumMode: 'none', premiumDays: 0, missionsPerDay: 3, resupply: true, streakStart: 1, missedDaysText: '',
-  goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0,
-  levelFrom: null, levelTo: null, otherOneOff: 0,
-};
+const DEFAULTS: BudgetUi = BUDGET_DEFAULTS;
 
 function parseDays(text: string): number[] | null {
   const t = text.trim();
@@ -196,16 +191,6 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
   );
 }
 
-function Actions({ r }: { r: BudgetResult; input: BudgetUi }) {
-  if (!getTool(GOAL_TOOL_ID) || r.netPerDay <= 0) return null;
-  const payload: GoalUi = { reserve: 0, goal: 0, keep: 0, netPerDay: Math.round(r.netPerDay * 100) / 100 };
-  return (
-    <a className="btn btn-sm btn-ghost" href={scenarioHref(toolHref(GOAL_TOOL_ID), GOAL_TOOL_ID, rs.id, payload)} title="Ouvre Financer un objectif avec ce revenu net quotidien">
-      <Target size={15} aria-hidden="true" />
-      Utiliser ce revenu net
-    </a>
-  );
-}
 
 export const budgetDef: ToolDef<BudgetUi, BudgetResult> = {
   meta: getTool('budget-or')!,
@@ -215,13 +200,21 @@ export const budgetDef: ToolDef<BudgetUi, BudgetResult> = {
   compute,
   Inputs,
   Results,
-  Actions,
   formula: [
     'journée complète = ravitaillement 10 + 3 missions × 10 + bonus 10 = 50 gold',
     'série : jours 1–5 boissons, jour 6 : 50 gold, jour 7 : 100 gold',
     'Premium : ×2 sur ces récompenses',
     'Gold Rush = min(100, floor(énergie / 10)) gold par jour',
   ].join('\n'),
+  profile: (p, i) => applyFields(i, [['premiumMode', 'Premium', p.premium ? (i.premiumMode === 'first' ? 'first' : 'all') : 'none']]),
+  transfers: [
+    {
+      to: 'financer-objectif',
+      label: 'Utiliser ce revenu net pour un objectif',
+      hint: 'Envoie le gold net moyen par jour comme revenu quotidien.',
+      build: (r) => (r.netPerDay > 0 ? goalFrom({ netPerDay: Math.round(r.netPerDay * 100) / 100 }) : null),
+    },
+  ],
   compare: (r) => [
     { id: 'net', label: 'Gold net', value: r.net, format: fmtGold, unit: 'gold', kind: 'gain' },
     { id: 'recurring', label: 'Récurrent brut', value: r.recurring, format: fmtGold, unit: 'gold', kind: 'gain' },
