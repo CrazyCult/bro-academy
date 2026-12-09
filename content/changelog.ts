@@ -6,6 +6,20 @@ export type ChangeEntry = { date: string; ruleset: string; title: string; items:
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-10',
+    ruleset: 'u29-2026-12-10',
+    title: 'Phase 3 : collection complète, version anglaise',
+    items: [
+      'Les 34 fiches sont publiées : politique et diplomatie (13, 17, 19–22, 31), économie (06, 23, 26, 30, 32), militaire (11, 12, 14, 15, 25, 33) et guides pratiques (24, 27–29, 34).',
+      'Neuf nouveaux calculateurs (28 au total) : chaîne de fabrication, rentabilité industrielle, guerre collective, guerre navale, budget militaire, idéologies, infrastructures, entrepôt, voyages.',
+      'Book relu en entier le 10 décembre : recettes complètes, EXP d’entreprise (tableau), salaire, bâtiments publics, lois et régimes, organisations, contrats, presse, événements.',
+      'Incertitudes levées : blocs partiels comptés entiers (War & the Front), courbe de fatigue (Energy & Work), pionnier linéaire, parrainage.',
+      'Reste provisoire : forme exacte de l’affluence sous la moitié de la réserve ; formule d’EXP déduite du tableau du Book.',
+      'Version anglaise du site : interface, calculateurs, fiches et métadonnées.',
+    ],
+    sheets: ['06', '11', '12', '13', '17', '19', '20', '21', '22', '23', '26', '30', '31', '32', '33'],
+  },
+  {
     date: '2026-12-09',
     ruleset: 'u29-2026-12-09',
     title: 'Phase 2 : économie, combat, élections et parlement',

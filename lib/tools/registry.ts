@@ -1,5 +1,6 @@
 import { PUBLISHED_SHEETS, type CategoryId } from '@/lib/catalog';
 import { ACTIVE_RULESET_ID } from '@/lib/rules/registry';
+import { getRenderLocale } from '@/lib/i18n';
 
 /**
  * Registre typé des calculateurs (Partie B §10 `ToolMeta`).
@@ -177,7 +178,7 @@ export function getTool(id: string): ToolMeta | undefined {
   return PUBLISHED_TOOLS.find((t) => t.id === id);
 }
 
-export function toolHref(id: string, locale = 'fr'): string {
+export function toolHref(id: string, locale: string = getRenderLocale()): string {
   return `/${locale}/calculateurs/${id}/`;
 }
 

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import Link from 'next/link';
 import { getTool, toolHref } from '@/lib/tools/registry';
 
@@ -5,5 +6,5 @@ import { getTool, toolHref } from '@/lib/tools/registry';
 export function ToolLink({ id, children }: { id: string; children?: React.ReactNode }) {
   const t = getTool(id);
   if (!t) throw new Error(`ToolLink : outil inconnu ou non publié « ${id} »`);
-  return <Link href={toolHref(t.id)}>{children ?? t.title}</Link>;
+  return <Link href={toolHref(t.id)}>{children ?? tr(t.title)}</Link>;
 }

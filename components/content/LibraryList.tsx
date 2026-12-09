@@ -62,7 +62,7 @@ export function LibraryList() {
             <button key={c.id} type="button" className="btn btn-sm flex-none" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} disabled={counts[c.id] === 0}
               style={cat === c.id ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}>
               <CategoryDot id={c.id} />
-              {c.label} <span className="num text-muted">{counts[c.id]}</span>
+              {tr(c.label)} <span className="num text-muted">{counts[c.id]}</span>
             </button>
           ))}
         </div>

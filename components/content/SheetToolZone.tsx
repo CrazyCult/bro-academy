@@ -68,7 +68,7 @@ export function SheetToolZone({ tools }: { tools: ToolMeta[] }) {
               }
             >
               <ToolGlyph icon={t.icon} size={16} />
-              {t.title}
+              {tr(t.title)}
             </button>
           ))}
         </div>

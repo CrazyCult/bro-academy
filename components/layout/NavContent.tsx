@@ -97,7 +97,7 @@ export function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                   <ul className="m-0 list-none p-0">
                     {sheets.map((s) => (
                       <li key={s.id}>
-                        <NavItem href={sheetHref(s, locale)} label={s.shortTitle} active={path.startsWith(sheetHref(s, locale))} onNavigate={onNavigate} indent>
+                        <NavItem href={sheetHref(s, locale)} label={tr(s.shortTitle)} active={path.startsWith(sheetHref(s, locale))} onNavigate={onNavigate} indent>
                           <span className="num text-[12px] font-semibold" style={{ color: 'var(--accent)' }}>
                             {s.id}
                           </span>

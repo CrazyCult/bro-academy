@@ -35,7 +35,7 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: Lo
             <strong className="text-text">{tr("BRO Academy")}</strong> — {t('Guide communautaire non officiel pour Parlamentum. Le savoir fait notre force.')}
           </p>
           <p className="m-0 flex flex-wrap gap-x-4 gap-y-1">
-            <span>{t('Référentiel')} {activeRuleset.label} · {t(activeRuleset.gameVersion)}</span>
+            <span>{t('Référentiel')} {tr(activeRuleset.label)} · {t(activeRuleset.gameVersion)}</span>
             <Link href={`/${locale}/sources/`} className="underline underline-offset-2">{t('Sources')}</Link>
             <Link href={`/${locale}/a-propos/`} className="underline underline-offset-2">{t('À propos')}</Link>
             {REPORT_URL ? (

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import raw from '@/content/catalog.json';
+import { getRenderLocale } from '@/lib/i18n';
 
 /**
  * Catalogue éditorial (Partie A §4). Validé au chargement : une erreur
@@ -71,7 +72,7 @@ export function getSheetById(id: string): PublishedSheet | undefined {
   return PUBLISHED_SHEETS.find((s) => s.id === id);
 }
 
-export function sheetHref(s: Pick<PublishedSheet, 'slug'>, locale = 'fr'): string {
+export function sheetHref(s: Pick<PublishedSheet, 'slug'>, locale: string = getRenderLocale()): string {
   return `/${locale}/fiches/${s.slug}/`;
 }
 

@@ -110,7 +110,7 @@ export function TopBar() {
             <SearchButton variant="icon" />
           </span>
           <span className="tag num hidden sm:inline-flex" title={activeRuleset.gameVersion}>
-            {activeRuleset.label}
+            {tr(activeRuleset.label)}
           </span>
           <LanguageSwitch pathname={pathname ?? '/'} />
           <span className="hidden md:inline-flex">
@@ -137,7 +137,7 @@ export function TopBar() {
             <div className="mt-auto border-t border-line p-3">
               <ThemeToggle withLabel />
               <p className="meta mt-3 px-1">
-                Référentiel {activeRuleset.label} · {activeRuleset.gameVersion}
+                Référentiel {tr(activeRuleset.label)} · {activeRuleset.gameVersion}
               </p>
             </div>
           </nav>

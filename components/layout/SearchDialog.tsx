@@ -119,10 +119,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
               <div className="min-w-0">
                 <div className="text-[14px] font-semibold">
                   {d.kind === 'sheet' ? <span className="num mr-2 text-accent">{d.number}</span> : null}
-                  {d.title}
+                  {tr(d.title)}
                   {d.kind === 'tool' ? <span className="meta ml-2">Fiche {d.number}</span> : null}
                 </div>
-                <div className="meta truncate">{d.summary}</div>
+                <div className="meta truncate">{tr(d.summary)}</div>
               </div>
             </div>
           );

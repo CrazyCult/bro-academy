@@ -65,7 +65,7 @@ export function storage(rs: Ruleset, i: StorageInput) {
       assumptions: [
         'Capacité par article (par matière, par type, par tier), pas une capacité totale commune.',
         'Capacité = floor(base × (1 + 0,15 × (niveau − 1) + 0,03 × Force + 0,02 × Économie)).',
-        'Entrepôts non inclus (fiche 30, en préparation).',
+        'Entrepôts non inclus : voir la fiche 30.',
       ],
       warnings: [rs.storage.base.note ?? ''].filter(Boolean),
     },

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { categoryLabel, getSheetById, sheetHref, type PublishedSheet } from '@/lib/catalog';
@@ -15,8 +16,8 @@ export function ToolCard({ tool }: { tool: ToolMeta }) {
           <ToolGlyph icon={tool.icon} size={22} />
         </span>
         <div className="min-w-0">
-          <h3 className="h3 m-0">{tool.title}</h3>
-          <p className="m-0 mt-0.5 text-[13.5px] leading-5 text-muted">{tool.benefit}</p>
+          <h3 className="h3 m-0">{tr(tool.title)}</h3>
+          <p className="m-0 mt-0.5 text-[13.5px] leading-5 text-muted">{tr(tool.benefit)}</p>
         </div>
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
@@ -25,7 +26,7 @@ export function ToolCard({ tool }: { tool: ToolMeta }) {
             Fiche {sheet.id} · {categoryLabel(sheet.category)}
           </Link>
         ) : <span />}
-        <Link href={toolHref(tool.id)} className="btn btn-sm btn-primary" aria-label={`Simuler : ${tool.title}`}>
+        <Link href={toolHref(tool.id)} className="btn btn-sm btn-primary" aria-label={`Simuler : ${tr(tool.title)}`}>
           Simuler
           <ArrowRight size={15} aria-hidden="true" />
         </Link>
@@ -45,9 +46,9 @@ export function SheetListItem({ sheet }: { sheet: PublishedSheet }) {
       <span className="min-w-0">
         <span className="flex items-center gap-2">
           <CategoryDot id={sheet.category} />
-          <span className="text-[15.5px] font-semibold">{sheet.title}</span>
+          <span className="text-[15.5px] font-semibold">{tr(sheet.title)}</span>
         </span>
-        <span className="meta mt-0.5 block truncate md:whitespace-normal">{sheet.summary}</span>
+        <span className="meta mt-0.5 block truncate md:whitespace-normal">{tr(sheet.summary)}</span>
       </span>
       <span className="tag hidden md:inline-flex">{categoryLabel(sheet.category)}</span>
       <span className="flex items-center gap-2 text-[13px] whitespace-nowrap text-muted">

@@ -86,7 +86,7 @@ export function ProfilePage() {
         >
           {FIELDS.map((f) => (
             <label key={f.k} className="flex flex-col gap-1.5">
-              <span className="label">{f.label}</span>
+              <span className="label">{tr(f.label)}</span>
               <input
                 className="field"
                 inputMode={f.integer ? 'numeric' : 'decimal'}
@@ -130,7 +130,7 @@ export function ProfilePage() {
               const sheet = f.kind === 'sheet' ? getSheetById(f.id) : undefined;
               const tool = f.kind === 'tool' ? getTool(f.id) : undefined;
               const href = sheet ? sheetHref(sheet) : tool ? toolHref(tool.id) : null;
-              const title = sheet ? `Fiche ${sheet.id} — ${sheet.title}` : tool?.title ?? `${f.id} (plus disponible)`;
+              const title = sheet ? `Fiche ${sheet.id} — ${tr(sheet.title)}` : tool?.title ?? `${f.id} (plus disponible)`;
               return (
                 <li key={f.kind + f.id} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2">
                   {f.kind === 'sheet' ? <BookOpen size={16} aria-hidden="true" className="text-muted" /> : <Calculator size={16} aria-hidden="true" className="text-muted" />}

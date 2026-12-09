@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { AlertTriangle, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -15,12 +16,12 @@ export function KeyFacts({ facts }: { facts: Fact[] }) {
   return (
     <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line lg:grid-cols-4" style={{ background: 'var(--border)' }}>
       {facts.map((f) => (
-        <div key={f.label} className="bg-surface px-4 py-3">
-          <dt className="sr-only">{f.label}</dt>
+        <div key={tr(f.label)} className="bg-surface px-4 py-3">
+          <dt className="sr-only">{tr(f.label)}</dt>
           <dd className="m-0">
             <span className="num text-[22px] leading-7 font-bold" style={{ color: 'var(--accent)' }}>{f.value}</span>
-            <span className="ml-1.5 text-[13px] font-semibold text-muted">{f.unit}</span>
-            <span className="meta mt-0.5 block">{f.label}</span>
+            <span className="ml-1.5 text-[13px] font-semibold text-muted">{tr(f.unit)}</span>
+            <span className="meta mt-0.5 block">{tr(f.label)}</span>
           </dd>
         </div>
       ))}
@@ -144,8 +145,8 @@ export function RelatedSheets({ ids }: { ids: string[] }) {
             <span className="num text-[15px] font-bold" style={{ color: 'var(--accent)' }}>{s.id}</span>
             <CategoryDot id={s.category} />
             <span className="min-w-0">
-              <span className="block text-[14.5px] font-semibold">{s.title}</span>
-              <span className="meta block truncate">{s.summary}</span>
+              <span className="block text-[14.5px] font-semibold">{tr(s.title)}</span>
+              <span className="meta block truncate">{tr(s.summary)}</span>
             </span>
           </Link>
         </li>
