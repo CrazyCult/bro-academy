@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtNum } from '@/lib/formatting';
 import { COMPANY_LABELS, production, type CompanyKind, type ProductionInput, type ProductionResult } from '@/lib/formulas/economy-u29';
@@ -23,35 +24,35 @@ function Inputs({ value: v, onChange }: { value: ProductionInput; onChange: (n: 
   const region = (v.industry > 0 ? 1 : 0) + (v.socialism ? 1 : 0) + (v.workshopLevel > 0 ? 1 : 0) + (v.crowd < 1 ? 1 : 0) + (v.pioneer > 1 ? 1 : 0) + (v.capitalLost ? 1 : 0) + (v.ownResource ? 1 : 0);
   return (
     <>
-      <InputSection title="Travailleur" cols={3}>
-        <NumericField name="level" label="Niveau" integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} />
-        <NumericField name="economy" label="Économie" integer value={v.economy} onChange={(x) => set({ economy: x ?? 0 })} />
-        <NumericField name="education" label="Éducation" integer value={v.education} onChange={(x) => set({ education: x ?? 0 })} />
+      <InputSection title={tr("Travailleur")} cols={3}>
+        <NumericField name="level" label={tr("Niveau")} integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} />
+        <NumericField name="economy" label={tr("Économie")} integer value={v.economy} onChange={(x) => set({ economy: x ?? 0 })} />
+        <NumericField name="education" label={tr("Éducation")} integer value={v.education} onChange={(x) => set({ education: x ?? 0 })} />
       </InputSection>
-      <InputSection title="Entreprise et poste">
-        <SelectField name="kind" label="Type" value={v.kind} options={KINDS.map((k) => ({ value: k, label: COMPANY_LABELS[k] }))} onChange={(kind) => set({ kind })} className="sm:col-span-2" />
-        <NumericField name="companyLevel" label="Niveau d’entreprise" integer value={v.companyLevel} onChange={(x) => set({ companyLevel: x ?? 1 })} />
-        {v.kind === 'factory' || v.kind === 'heavy' ? <SelectField name="tier" label="Tier" value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} /> : <div />}
-        <NumericField name="shiftEnergy" label="Énergie du poste" unit="énergie" integer value={v.shiftEnergy} onChange={(x) => set({ shiftEnergy: x ?? 0 })} />
-        <NumericField name="energyBefore" label="Énergie de travail déjà dépensée aujourd’hui" integer value={v.energyBefore} onChange={(x) => set({ energyBefore: x ?? 0 })} help="Fatigue au-delà de 10 000 (12 500 Premium)." />
-        <ToggleField name="premium" label="Premium" checked={v.premium} onChange={(premium) => set({ premium })} />
-        <NumericField name="unitPrice" label="Prix d’une unité produite" unit="gold" optional value={v.unitPrice} onChange={(unitPrice) => set({ unitPrice })} />
+      <InputSection title={tr("Entreprise et poste")}>
+        <SelectField name="kind" label={tr("Type")} value={v.kind} options={KINDS.map((k) => ({ value: k, label: COMPANY_LABELS[k] }))} onChange={(kind) => set({ kind })} className="sm:col-span-2" />
+        <NumericField name="companyLevel" label={tr("Niveau d’entreprise")} integer value={v.companyLevel} onChange={(x) => set({ companyLevel: x ?? 1 })} />
+        {v.kind === 'factory' || v.kind === 'heavy' ? <SelectField name="tier" label={tr("Tier")} value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} /> : <div />}
+        <NumericField name="shiftEnergy" label={tr("Énergie du poste")} unit="énergie" integer value={v.shiftEnergy} onChange={(x) => set({ shiftEnergy: x ?? 0 })} />
+        <NumericField name="energyBefore" label={tr("Énergie de travail déjà dépensée aujourd’hui")} integer value={v.energyBefore} onChange={(x) => set({ energyBefore: x ?? 0 })} help="Fatigue au-delà de 10 000 (12 500 Premium)." />
+        <ToggleField name="premium" label={tr("Premium")} checked={v.premium} onChange={(premium) => set({ premium })} />
+        <NumericField name="unitPrice" label={tr("Prix d’une unité produite")} unit="gold" optional value={v.unitPrice} onChange={(unitPrice) => set({ unitPrice })} />
       </InputSection>
-      <AdvancedOptions title="Région de l’entreprise" active={region}>
+      <AdvancedOptions title={tr("Région de l’entreprise")} active={region}>
         {v.kind === 'raw' ? (
           <>
-            <ToggleField name="ownResource" label="Produit la ressource propre à la région" checked={v.ownResource} onChange={(ownResource) => set({ ownResource })} />
-            <NumericField name="resourceBonus" label="Bonus de ressource de la région" unit="%" value={v.resourceBonus} onChange={(x) => set({ resourceBonus: x ?? 0 })} />
+            <ToggleField name="ownResource" label={tr("Produit la ressource propre à la région")} checked={v.ownResource} onChange={(ownResource) => set({ ownResource })} />
+            <NumericField name="resourceBonus" label={tr("Bonus de ressource de la région")} unit="%" value={v.resourceBonus} onChange={(x) => set({ resourceBonus: x ?? 0 })} />
           </>
         ) : null}
-        <NumericField name="industry" label="Indice industrie" value={v.industry} onChange={(x) => set({ industry: x ?? 0 })} help="0 à 10" />
-        <NumericField name="electricity" label="Indice électricité" value={v.electricity} onChange={(x) => set({ electricity: x ?? 0 })} help="0 à 10" />
-        <SelectField name="crown" label="Couronne" value={String(v.crown)} options={[{ value: '1', label: 'Aucune' }, { value: '1.3', label: '1re ville ×1,3' }, { value: '1.2', label: '2e ville ×1,2' }, { value: '1.1', label: '3e ville ×1,1' }]} onChange={(c) => set({ crown: Number(c) })} />
-        <NumericField name="workshopLevel" label="Atelier mobile (convoi)" unit="niveau" integer value={v.workshopLevel} onChange={(x) => set({ workshopLevel: x ?? 0 })} />
-        <ToggleField name="socialism" label="État socialiste (+0,15)" checked={v.socialism} onChange={(socialism) => set({ socialism })} />
-        <NumericField name="crowd" label="Facteur d’affluence" value={v.crowd} onChange={(x) => set({ crowd: x ?? 1 })} help="1 si la réserve régionale est au moins à moitié pleine ; jusqu’à 0,5." />
-        <NumericField name="pioneer" label="Facteur pionnier" value={v.pioneer} onChange={(x) => set({ pioneer: x ?? 1 })} help="1,10 jusqu’à 10 actifs ; 1 à partir de 20." />
-        <ToggleField name="capitalLost" label="Pays de l’entreprise privé de capitale (<30 j, ×0,9)" checked={v.capitalLost} onChange={(capitalLost) => set({ capitalLost })} />
+        <NumericField name="industry" label={tr("Indice industrie")} value={v.industry} onChange={(x) => set({ industry: x ?? 0 })} help="0 à 10" />
+        <NumericField name="electricity" label={tr("Indice électricité")} value={v.electricity} onChange={(x) => set({ electricity: x ?? 0 })} help="0 à 10" />
+        <SelectField name="crown" label={tr("Couronne")} value={String(v.crown)} options={[{ value: '1', label: 'Aucune' }, { value: '1.3', label: '1re ville ×1,3' }, { value: '1.2', label: '2e ville ×1,2' }, { value: '1.1', label: '3e ville ×1,1' }]} onChange={(c) => set({ crown: Number(c) })} />
+        <NumericField name="workshopLevel" label={tr("Atelier mobile (convoi)")} unit="niveau" integer value={v.workshopLevel} onChange={(x) => set({ workshopLevel: x ?? 0 })} />
+        <ToggleField name="socialism" label={tr("État socialiste (+0,15)")} checked={v.socialism} onChange={(socialism) => set({ socialism })} />
+        <NumericField name="crowd" label={tr("Facteur d’affluence")} value={v.crowd} onChange={(x) => set({ crowd: x ?? 1 })} help="1 si la réserve régionale est au moins à moitié pleine ; jusqu’à 0,5." />
+        <NumericField name="pioneer" label={tr("Facteur pionnier")} value={v.pioneer} onChange={(x) => set({ pioneer: x ?? 1 })} help="1,10 jusqu’à 10 actifs ; 1 à partir de 20." />
+        <ToggleField name="capitalLost" label={tr("Pays de l’entreprise privé de capitale (<30 j, ×0,9)")} checked={v.capitalLost} onChange={(capitalLost) => set({ capitalLost })} />
       </AdvancedOptions>
     </>
   );
@@ -63,11 +64,11 @@ function Results({ r: calc }: { r: { result: ProductionResult }; input: Producti
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Unités produites" value={fmtInt(r.units)} unit="unités" testId="production-units" sub={`${fmtNum(r.u, 3)} unités par bloc de 10 énergie`} />
+          <ResultMetric size="primary" tone="accent" label={tr("Unités produites")} value={fmtInt(r.units)} unit="unités" testId="production-units" sub={`${fmtNum(r.u, 3)} unités par bloc de 10 énergie`} />
         </div>
-        <ResultMetric label="Énergie facturée" value={fmtInt(r.energyCharged)} unit="énergie" sub="seule l’énergie des unités entières" />
-        <ResultMetric label="Perte de fatigue" value={fmtNum(r.fatigueLoss, 1)} unit="énergie" tone={r.fatigueLoss > 0 ? 'warning' : 'neutral'} />
-        <ResultMetric label="Valeur" value={r.value === null ? null : fmtGold(r.value)} unit="gold" sub={r.value === null ? 'prix à saisir' : 'brute, avant parts et taxes'} />
+        <ResultMetric label={tr("Énergie facturée")} value={fmtInt(r.energyCharged)} unit="énergie" sub="seule l’énergie des unités entières" />
+        <ResultMetric label={tr("Perte de fatigue")} value={fmtNum(r.fatigueLoss, 1)} unit="énergie" tone={r.fatigueLoss > 0 ? 'warning' : 'neutral'} />
+        <ResultMetric label={tr("Valeur")} value={r.value === null ? null : fmtGold(r.value)} unit="gold" sub={r.value === null ? 'prix à saisir' : 'brute, avant parts et taxes'} />
       </MetricGrid>
       <ResultBreakdown
         rows={[

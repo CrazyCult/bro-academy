@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, trNode } from '@/lib/tr';
 import { AlertTriangle, ChevronRight, Info, OctagonAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -30,14 +31,14 @@ export function ResultMetric({
   const cls = size === 'primary' ? 'result-primary' : size === 'secondary' ? 'result-secondary' : 'text-[17px] font-[680] num leading-6';
   return (
     <div className="min-w-0" data-testid={testId}>
-      <div className="label text-muted">{label}</div>
+      <div className="label text-muted">{tr(label)}</div>
       <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
         <span className={cls} style={{ color: value === null ? 'var(--muted)' : TONE[tone] }}>
-          {value ?? '—'}
+          {value === null ? '—' : tr(value)}
         </span>
-        {unit && value !== null ? <span className="text-[14px] font-semibold text-muted">{unit}</span> : null}
+        {unit && value !== null ? <span className="text-[14px] font-semibold text-muted">{tr(unit)}</span> : null}
       </div>
-      {sub ? <div className="meta mt-0.5">{sub}</div> : null}
+      {sub ? <div className="meta mt-0.5">{trNode(sub)}</div> : null}
     </div>
   );
 }
@@ -61,8 +62,8 @@ export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'wa
     >
       <Icon size={16} aria-hidden="true" className="mt-0.5 flex-none" style={{ color }} />
       <div className="min-w-0">
-        {title ? <div className="font-semibold">{title}</div> : null}
-        <div>{children}</div>
+        {title ? <div className="font-semibold">{tr(title)}</div> : null}
+        <div>{trNode(children)}</div>
       </div>
     </div>
   );
@@ -75,8 +76,8 @@ export function Disclosure({ title, children, open = false, meta }: { title: str
     <details className="disclosure border-t border-line" open={open || undefined}>
       <summary>
         <ChevronRight size={16} aria-hidden="true" className="chev text-muted" />
-        <span className="flex-1">{title}</span>
-        {meta ? <span className="meta">{meta}</span> : null}
+        <span className="flex-1">{tr(title)}</span>
+        {meta ? <span className="meta">{trNode(meta)}</span> : null}
       </summary>
       <div className="pb-4">{children}</div>
     </details>
@@ -91,13 +92,13 @@ export function ResultBreakdown({ rows, caption }: { rows: BreakdownRow[]; capti
   return (
     <div className="scroll-x">
       <table className="tbl">
-        {caption ? <caption className="sr-only">{caption}</caption> : null}
+        {caption ? <caption className="sr-only">{tr(caption)}</caption> : null}
         <tbody>
           {rows.map((r, k) => (
             <tr key={k}>
               <td style={{ fontWeight: r.strong ? 650 : undefined }}>
-                {r.label}
-                {r.note ? <div className="meta">{r.note}</div> : null}
+                {trNode(r.label)}
+                {r.note ? <div className="meta">{trNode(r.note)}</div> : null}
               </td>
               <td className="n" style={{ fontWeight: r.strong ? 680 : 560, color: r.value === null ? 'var(--muted)' : r.tone ? TONE[r.tone] : undefined }}>
                 {r.value ?? '—'}
@@ -115,18 +116,18 @@ export function ResultBreakdown({ rows, caption }: { rows: BreakdownRow[]; capti
 
 export function FormulaDisclosure({ formula, assumptions, warnings }: { formula?: string; assumptions: string[]; warnings?: string[] }) {
   return (
-    <Disclosure title="Formules et hypothèses" meta={`${assumptions.length} hypothèse${assumptions.length > 1 ? 's' : ''}`}>
-      {formula ? <pre className="formula mb-3">{formula}</pre> : null}
+    <Disclosure title={tr("Formules et hypothèses")} meta={`${assumptions.length} hypothèse${assumptions.length > 1 ? 's' : ''}`}>
+      {formula ? <pre className="formula mb-3">{formula.split('\n').map((l) => tr(l)).join('\n')}</pre> : null}
       <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[13.5px]">
         {assumptions.map((a) => (
-          <li key={a}>{a}</li>
+          <li key={a}>{tr(a)}</li>
         ))}
       </ul>
       {warnings && warnings.length ? (
         <ul className="mt-3 flex list-none flex-col gap-2 p-0">
           {warnings.map((w) => (
             <li key={w}>
-              <Notice tone="warning">{w}</Notice>
+              <Notice tone="warning">{tr(w)}</Notice>
             </li>
           ))}
         </ul>

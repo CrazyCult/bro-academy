@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt } from '@/lib/formatting';
 import { travelPlan, type TravelInput, type TravelResult } from '@/lib/formulas/logistics';
@@ -29,17 +30,17 @@ function Inputs({ value: v, onChange }: { value: Ui; onChange: (n: Ui) => void }
   const priced = v.ticketPrices.filter((x) => x !== null).length;
   return (
     <>
-      <InputSection title="Trajet">
-        <NumericField name="distanceKm" label="Distance" unit="km" integer value={v.distanceKm} onChange={(x) => set({ distanceKm: x ?? 0 })} help="Distance réelle entre les deux régions (panneau Travel)." />
-        <SelectField name="tier" label="Billet" value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} />
-        <TextField name="departUtc" label="Départ (UTC)" type="datetime-local" value={v.departUtc} onChange={(departUtc) => set({ departUtc })} />
+      <InputSection title={tr("Trajet")}>
+        <NumericField name="distanceKm" label={tr("Distance")} unit="km" integer value={v.distanceKm} onChange={(x) => set({ distanceKm: x ?? 0 })} help="Distance réelle entre les deux régions (panneau Travel)." />
+        <SelectField name="tier" label={tr("Billet")} value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} />
+        <TextField name="departUtc" label={tr("Départ (UTC)")} type="datetime-local" value={v.departUtc} onChange={(departUtc) => set({ departUtc })} />
       </InputSection>
-      <InputSection title="Droit d’entrer">
-        <ToggleField name="destinationIndependent" label="Destination indépendante" checked={v.destinationIndependent} onChange={(destinationIndependent) => set({ destinationIndependent })} />
-        {!v.destinationIndependent ? <ToggleField name="bordersOpen" label="Frontières ouvertes" checked={v.bordersOpen} onChange={(bordersOpen) => set({ bordersOpen })} /> : null}
-        {!v.destinationIndependent && !v.bordersOpen ? <ToggleField name="hasRight" label="Citoyen ou permis de travail approuvé" checked={v.hasRight} onChange={(hasRight) => set({ hasRight })} /> : null}
+      <InputSection title={tr("Droit d’entrer")}>
+        <ToggleField name="destinationIndependent" label={tr("Destination indépendante")} checked={v.destinationIndependent} onChange={(destinationIndependent) => set({ destinationIndependent })} />
+        {!v.destinationIndependent ? <ToggleField name="bordersOpen" label={tr("Frontières ouvertes")} checked={v.bordersOpen} onChange={(bordersOpen) => set({ bordersOpen })} /> : null}
+        {!v.destinationIndependent && !v.bordersOpen ? <ToggleField name="hasRight" label={tr("Citoyen ou permis de travail approuvé")} checked={v.hasRight} onChange={(hasRight) => set({ hasRight })} /> : null}
       </InputSection>
-      <AdvancedOptions title="Prix des billets" active={priced}>
+      <AdvancedOptions title={tr("Prix des billets")} active={priced}>
         {v.ticketPrices.map((p, k) => (
           <NumericField key={k} name={`ticketPrices.${k}`} label={`Billet T${k + 1}`} optional value={p} onChange={(x) => set({ ticketPrices: v.ticketPrices.map((y, j) => (j === k ? x : y)) })} />
         ))}
@@ -56,15 +57,15 @@ function Results({ r: calc, input: i }: { r: { result: TravelResult }; input: Ui
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone={r.allowed ? 'accent' : 'danger'} label={`Durée du vol en T${i.tier}`} value={fmtMin(r.minutes)} testId="travel-minutes" sub={r.arrivalUtc ? `Arrivée ${fmtUtc(r.arrivalUtc)}` : 'Saisis l’heure de départ pour l’arrivée'} />
         </div>
-        <ResultMetric label="Coût du billet" value={r.rows[i.tier - 1]?.price == null ? null : fmtGold(r.rows[i.tier - 1]!.price!)} />
-        <ResultMetric label="Billet de coursier (contrat)" value={`T${r.courierTier}`} sub="à cette distance, pour chaque côté" />
-        <ResultMetric label="Entrée" value={r.allowed ? 'autorisée' : 'refusée'} tone={r.allowed ? 'positive' : 'danger'} />
+        <ResultMetric label={tr("Coût du billet")} value={r.rows[i.tier - 1]?.price == null ? null : fmtGold(r.rows[i.tier - 1]!.price!)} />
+        <ResultMetric label={tr("Billet de coursier (contrat)")} value={`T${r.courierTier}`} sub="à cette distance, pour chaque côté" />
+        <ResultMetric label={tr("Entrée")} value={r.allowed ? 'autorisée' : 'refusée'} tone={r.allowed ? 'positive' : 'danger'} />
       </MetricGrid>
       <Notice tone={r.allowed ? 'info' : 'warning'}>{r.allowedReason}</Notice>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
           <caption className="meta px-3 pt-2 text-left">Tous les billets pour {fmtInt(i.distanceKm)} km</caption>
-          <thead><tr><th>Billet</th><th className="n">Durée</th><th className="n">Gain vs T1</th><th className="n">Prix</th></tr></thead>
+          <thead><tr><th>{tr("Billet")}</th><th className="n">{tr("Durée")}</th><th className="n">{tr("Gain vs T1")}</th><th className="n">{tr("Prix")}</th></tr></thead>
           <tbody>
             {r.rows.map((x) => (
               <tr key={x.tier} className={x.tier === i.tier ? 'font-bold' : undefined}>

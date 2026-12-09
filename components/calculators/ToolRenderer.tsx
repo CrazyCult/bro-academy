@@ -1,12 +1,13 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 
 type ToolProps = { context: 'sheet' | 'standalone'; syncUrl: boolean };
 
 function Loading() {
-  return <div className="panel panel-pad meta" role="status">Chargement du calculateur…</div>;
+  return <div className="panel panel-pad meta" role="status">{tr("Chargement du calculateur…")}</div>;
 }
 
 /**

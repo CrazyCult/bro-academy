@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtNum } from '@/lib/formatting';
 import type { Reductions } from '@/lib/formulas/training';
@@ -36,7 +37,7 @@ export function ReductionFields({ value: v, onChange, withPremium = false }: { v
     <>
       <NumericField
         name="regional"
-        label="Bonus Éducation régional effectif"
+        label={tr("Bonus Éducation régional effectif")}
         unit="%"
         scale={100}
         value={v.regional}
@@ -45,7 +46,7 @@ export function ReductionFields({ value: v, onChange, withPremium = false }: { v
       />
       <NumericField
         name="academyLevel"
-        label="Académie de campagne (convoi)"
+        label={tr("Académie de campagne (convoi)")}
         unit="niveau"
         integer
         value={v.academyLevel}

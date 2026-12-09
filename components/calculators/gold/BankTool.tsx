@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtNum } from '@/lib/formatting';
@@ -36,18 +37,18 @@ function Inputs({ value: v, onChange }: { value: BankInput; onChange: (n: BankIn
   const b = rs.worldBank;
   return (
     <>
-      <InputSection title="Vente">
-        <SelectField name="material" label="Matière première" value={v.material} options={[...MATERIAL_ORDER.map((m) => ({ value: m, label: MATERIAL_LABELS[m] })), { value: 'other', label: 'Autre matière première' }]} onChange={(material) => set({ material })} help="N’influence pas le calcul : seul le cours compte." />
-        <NumericField name="quantity" label="Quantité" unit="unités" integer value={v.quantity} onChange={(x) => set({ quantity: x ?? 0 })} help={`Minimum ${b.minQuantity.value} unités.`} />
-        <NumericField name="avgPrice" label="Cours moyen global sur 7 jours" unit={v.avgUnit === 'hundred' ? 'gold/100' : 'gold/u'} value={v.avgPrice} onChange={(avgPrice) => set({ avgPrice })} help="Relevé par toi dans le jeu : le site ne connaît aucun cours." />
-        <Segmented name="avgUnit" label="Unité du cours" value={v.avgUnit} options={[{ value: 'hundred', label: '/ 100 unités' }, { value: 'unit', label: '/ unité' }]} onChange={(avgUnit) => set({ avgUnit })} />
-        <NumericField name="playerLevel" label="Niveau joueur" integer optional value={v.playerLevel} onChange={(playerLevel) => set({ playerLevel })} help={`Niveau ${b.minLevel.value} requis.`} />
-        <NumericField name="envelope" label="Enveloppe collective restante" unit="gold" optional value={v.envelope} onChange={(envelope) => set({ envelope })} help={`${fmtInt(b.dailyEnvelope.value)} gold par jour pour tous ; si tu la connais.`} />
+      <InputSection title={tr("Vente")}>
+        <SelectField name="material" label={tr("Matière première")} value={v.material} options={[...MATERIAL_ORDER.map((m) => ({ value: m, label: MATERIAL_LABELS[m] })), { value: 'other', label: 'Autre matière première' }]} onChange={(material) => set({ material })} help="N’influence pas le calcul : seul le cours compte." />
+        <NumericField name="quantity" label={tr("Quantité")} unit="unités" integer value={v.quantity} onChange={(x) => set({ quantity: x ?? 0 })} help={`Minimum ${b.minQuantity.value} unités.`} />
+        <NumericField name="avgPrice" label={tr("Cours moyen global sur 7 jours")} unit={v.avgUnit === 'hundred' ? 'gold/100' : 'gold/u'} value={v.avgPrice} onChange={(avgPrice) => set({ avgPrice })} help="Relevé par toi dans le jeu : le site ne connaît aucun cours." />
+        <Segmented name="avgUnit" label={tr("Unité du cours")} value={v.avgUnit} options={[{ value: 'hundred', label: '/ 100 unités' }, { value: 'unit', label: '/ unité' }]} onChange={(avgUnit) => set({ avgUnit })} />
+        <NumericField name="playerLevel" label={tr("Niveau joueur")} integer optional value={v.playerLevel} onChange={(playerLevel) => set({ playerLevel })} help={`Niveau ${b.minLevel.value} requis.`} />
+        <NumericField name="envelope" label={tr("Enveloppe collective restante")} unit="gold" optional value={v.envelope} onChange={(envelope) => set({ envelope })} help={`${fmtInt(b.dailyEnvelope.value)} gold par jour pour tous ; si tu la connais.`} />
       </InputSection>
-      <AdvancedOptions title="Comparer avec une vente au marché" active={v.marketPrice !== null ? 1 : 0} defaultOpen={v.marketPrice !== null}>
-        <NumericField name="marketPrice" label="Prix de vente au marché" unit={v.marketUnit === 'hundred' ? 'gold/100' : 'gold/u'} optional value={v.marketPrice} onChange={(marketPrice) => set({ marketPrice })} />
-        <Segmented name="marketUnit" label="Unité" value={v.marketUnit} options={[{ value: 'hundred', label: '/ 100' }, { value: 'unit', label: '/ unité' }]} onChange={(marketUnit) => set({ marketUnit })} />
-        <NumericField name="marketFees" label="Taxes et frais de marché" unit="%" value={v.marketFees} onChange={(x) => set({ marketFees: x ?? 0 })} className="sm:col-span-2" />
+      <AdvancedOptions title={tr("Comparer avec une vente au marché")} active={v.marketPrice !== null ? 1 : 0} defaultOpen={v.marketPrice !== null}>
+        <NumericField name="marketPrice" label={tr("Prix de vente au marché")} unit={v.marketUnit === 'hundred' ? 'gold/100' : 'gold/u'} optional value={v.marketPrice} onChange={(marketPrice) => set({ marketPrice })} />
+        <Segmented name="marketUnit" label={tr("Unité")} value={v.marketUnit} options={[{ value: 'hundred', label: '/ 100' }, { value: 'unit', label: '/ unité' }]} onChange={(marketUnit) => set({ marketUnit })} />
+        <NumericField name="marketFees" label={tr("Taxes et frais de marché")} unit="%" value={v.marketFees} onChange={(x) => set({ marketFees: x ?? 0 })} className="sm:col-span-2" />
       </AdvancedOptions>
     </>
   );
@@ -61,13 +62,13 @@ function Results({ r: calc, input: i }: { r: { result: BankResult }; input: Bank
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Recette attendue" value={fmtGold(bankGold)} unit="gold" testId="bank-expected"
+          <ResultMetric size="primary" tone="accent" label={tr("Recette attendue")} value={fmtGold(bankGold)} unit="gold" testId="bank-expected"
             sub={r.expectedWithEnvelope !== null ? `${fmtInt(r.sellable)} unités achetables avec l’enveloppe saisie` : 'si l’enveloppe du jour est disponible'} />
         </div>
-        <ResultMetric label="Prix bancaire" value={fmtNum(r.bank100, 2)} unit="gold / 100" testId="bank-price"
+        <ResultMetric label={tr("Prix bancaire")} value={fmtNum(r.bank100, 2)} unit="gold / 100" testId="bank-price"
           sub={r.clamped === 'min' ? `plancher ${fmtNum(b.minPrice100.value, 2)} appliqué` : r.clamped === 'max' ? `plafond ${fmtNum(b.maxPrice100.value, 2)} appliqué` : `${fmtNum(b.ratioOfGlobalAverage.value * 100, 0)} % du cours ${fmtNum(r.avg100, 2)}`} />
-        <ResultMetric label="Vente au marché (nette)" value={r.market ? fmtGold(r.market.net) : null} unit="gold" sub={r.market ? `brut ${fmtGold(r.market.gross)}, frais ${fmtGold(r.market.fees)}` : 'prix de marché à saisir'} />
-        <ResultMetric label="Écart marché − banque" value={r.difference === null ? null : (r.difference >= 0 ? '+' : '−') + fmtGold(Math.abs(r.difference))} unit="gold" />
+        <ResultMetric label={tr("Vente au marché (nette)")} value={r.market ? fmtGold(r.market.net) : null} unit="gold" sub={r.market ? `brut ${fmtGold(r.market.gross)}, frais ${fmtGold(r.market.fees)}` : 'prix de marché à saisir'} />
+        <ResultMetric label={tr("Écart marché − banque")} value={r.difference === null ? null : (r.difference >= 0 ? '+' : '−') + fmtGold(Math.abs(r.difference))} unit="gold" />
       </MetricGrid>
 
       <ul className="m-0 grid list-none gap-1.5 p-0 sm:grid-cols-3">
@@ -87,10 +88,10 @@ function Results({ r: calc, input: i }: { r: { result: BankResult }; input: Bank
       </ul>
 
       {r.market ? (
-        <ChartPanel title="Recette selon le canal de vente" unit="gold" table={
+        <ChartPanel title={tr("Recette selon le canal de vente")} unit="gold" table={
           <table className="tbl"><tbody>
-            <tr><td>Banque mondiale</td><td className="n">{fmtGold(bankGold)}</td></tr>
-            <tr><td>Marché (net)</td><td className="n">{fmtGold(r.market.net)}</td></tr>
+            <tr><td>{tr("Banque mondiale")}</td><td className="n">{fmtGold(bankGold)}</td></tr>
+            <tr><td>{tr("Marché (net)")}</td><td className="n">{fmtGold(r.market.net)}</td></tr>
           </tbody></table>
         }>
           <BarList bars={[
@@ -99,7 +100,7 @@ function Results({ r: calc, input: i }: { r: { result: BankResult }; input: Bank
           ]} />
         </ChartPanel>
       ) : null}
-      <Notice tone="info">Acheteur de dernier recours : la Banque mondiale ne garantit pas un bénéfice. Compare avec ton coût réel de production.</Notice>
+      <Notice tone="info">{tr("Acheteur de dernier recours : la Banque mondiale ne garantit pas un bénéfice. Compare avec ton coût réel de production.")}</Notice>
     </>
   );
 }

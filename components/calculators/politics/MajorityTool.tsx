@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { z } from 'zod';
 import { fmtInt } from '@/lib/formatting';
@@ -21,18 +22,18 @@ function Inputs({ value: v, onChange }: { value: MajorityInput; onChange: (n: Ma
   const set = (p: Partial<MajorityInput>) => onChange({ ...v, ...p });
   return (
     <>
-      <InputSection title="Type de loi" cols={1}>
-        <SelectField name="rule" label="Seuil applicable" value={v.rule} options={(Object.keys(LAW_RULES) as LawRule[]).map((k) => ({ value: k, label: LAW_RULES[k].label }))} onChange={(rule) => set({ rule })} help={LAW_RULES[v.rule].detail} />
+      <InputSection title={tr("Type de loi")} cols={1}>
+        <SelectField name="rule" label={tr("Seuil applicable")} value={v.rule} options={(Object.keys(LAW_RULES) as LawRule[]).map((k) => ({ value: k, label: LAW_RULES[k].label }))} onChange={(rule) => set({ rule })} help={LAW_RULES[v.rule].detail} />
       </InputSection>
-      <InputSection title="Votants">
-        <NumericField name="seats" label="Sièges" integer value={v.seats} onChange={(x) => set({ seats: x ?? 20 })} help="20, 40 ou 60 selon la loi de taille." />
-        <NumericField name="vacant" label="Sièges vacants" integer value={v.vacant} onChange={(x) => set({ vacant: x ?? 0 })} />
-        <ToggleField name="president" label="Le président vote" checked={v.president} onChange={(president) => set({ president })} className="sm:col-span-2" help="En monarchie constitutionnelle, le monarque vote aussi : compte-le comme un siège." />
+      <InputSection title={tr("Votants")}>
+        <NumericField name="seats" label={tr("Sièges")} integer value={v.seats} onChange={(x) => set({ seats: x ?? 20 })} help="20, 40 ou 60 selon la loi de taille." />
+        <NumericField name="vacant" label={tr("Sièges vacants")} integer value={v.vacant} onChange={(x) => set({ vacant: x ?? 0 })} />
+        <ToggleField name="president" label={tr("Le président vote")} checked={v.president} onChange={(president) => set({ president })} className="sm:col-span-2" help="En monarchie constitutionnelle, le monarque vote aussi : compte-le comme un siège." />
       </InputSection>
-      <InputSection title="Votes (hypothèse ou décompte en cours)" cols={3}>
-        <NumericField name="yes" label="Oui" integer value={v.yes} onChange={(x) => set({ yes: x ?? 0 })} />
-        <NumericField name="no" label="Non" integer value={v.no} onChange={(x) => set({ no: x ?? 0 })} />
-        <NumericField name="abstain" label="Abstentions" integer value={v.abstain} onChange={(x) => set({ abstain: x ?? 0 })} />
+      <InputSection title={tr("Votes (hypothèse ou décompte en cours)")} cols={3}>
+        <NumericField name="yes" label={tr("Oui")} integer value={v.yes} onChange={(x) => set({ yes: x ?? 0 })} />
+        <NumericField name="no" label={tr("Non")} integer value={v.no} onChange={(x) => set({ no: x ?? 0 })} />
+        <NumericField name="abstain" label={tr("Abstentions")} integer value={v.abstain} onChange={(x) => set({ abstain: x ?? 0 })} />
       </InputSection>
     </>
   );
@@ -51,14 +52,14 @@ function Results({ r: calc, input: i }: { r: { result: MajorityResult }; input: 
         </div>
       </div>
       <MetricGrid cols={3}>
-        <ResultMetric label="Oui nécessaires" value={fmtInt(r.yesNeeded)} sub={`${r.margin >= 0 ? '+' : '−'}${fmtInt(Math.abs(r.margin))} par rapport aux Oui saisis`} tone={r.margin >= 0 ? 'positive' : 'danger'} />
-        <ResultMetric label="Votants éligibles" value={fmtInt(r.voters)} sub={`${i.seats - i.vacant} sièges occupés${i.president ? ' + président' : ''}`} />
-        <ResultMetric label="N’ont pas voté" value={fmtInt(r.notVoted)} />
+        <ResultMetric label={tr("Oui nécessaires")} value={fmtInt(r.yesNeeded)} sub={`${r.margin >= 0 ? '+' : '−'}${fmtInt(Math.abs(r.margin))} par rapport aux Oui saisis`} tone={r.margin >= 0 ? 'positive' : 'danger'} />
+        <ResultMetric label={tr("Votants éligibles")} value={fmtInt(r.voters)} sub={`${i.seats - i.vacant} sièges occupés${i.president ? ' + président' : ''}`} />
+        <ResultMetric label={tr("N’ont pas voté")} value={fmtInt(r.notVoted)} />
       </MetricGrid>
       {r.certain ? (
-        <Notice tone="info" title="Issue déjà certaine">Les votants restants ne peuvent plus changer le résultat : {r.certain === 'pass' ? 'adoption' : 'rejet'} acquis{i.rule === 'simple' ? ' ; une loi ordinaire se règle alors sans attendre (sauf lois de délibération).' : '.'}</Notice>
+        <Notice tone="info" title={tr("Issue déjà certaine")}>Les votants restants ne peuvent plus changer le résultat : {r.certain === 'pass' ? 'adoption' : 'rejet'} acquis{i.rule === 'simple' ? ' ; une loi ordinaire se règle alors sans attendre (sauf lois de délibération).' : '.'}</Notice>
       ) : i.rule === 'two-thirds-cast' ? (
-        <Notice tone="info">Ces lois durent toujours 24 h complètes, même si tout le monde a voté.</Notice>
+        <Notice tone="info">{tr("Ces lois durent toujours 24 h complètes, même si tout le monde a voté.")}</Notice>
       ) : null}
     </>
   );

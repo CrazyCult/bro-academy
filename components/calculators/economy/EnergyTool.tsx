@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtDuration, fmtGold, fmtInt, fmtNum } from '@/lib/formatting';
 import { energyPlan, type EnergyInput, type EnergyResult } from '@/lib/formulas/economy-u29';
@@ -22,22 +23,22 @@ function Inputs({ value: v, onChange }: { value: EnergyInput; onChange: (n: Ener
   const regenCount = (v.regenBonus > 0 ? 1 : 0) + (v.conservatism ? 1 : 0) + (v.hospitalLevel > 0 ? 1 : 0) + (v.startUtcHour !== null ? 1 : 0);
   return (
     <>
-      <InputSection title="Barre d’énergie" cols={3}>
-        <NumericField name="level" label="Niveau" integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} />
-        <NumericField name="current" label="Énergie actuelle" integer value={v.current} onChange={(x) => set({ current: x ?? 0 })} />
-        <NumericField name="horizonHours" label="Dans combien de temps ?" unit="h" value={v.horizonHours} onChange={(x) => set({ horizonHours: x ?? 1 })} />
+      <InputSection title={tr("Barre d’énergie")} cols={3}>
+        <NumericField name="level" label={tr("Niveau")} integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} />
+        <NumericField name="current" label={tr("Énergie actuelle")} integer value={v.current} onChange={(x) => set({ current: x ?? 0 })} />
+        <NumericField name="horizonHours" label={tr("Dans combien de temps ?")} unit="h" value={v.horizonHours} onChange={(x) => set({ horizonHours: x ?? 1 })} />
       </InputSection>
-      <AdvancedOptions title="Vitesse de régénération" active={regenCount}>
-        <NumericField name="regenBonus" label="Part régionale (indice de santé)" unit="%" value={v.regenBonus} onChange={(x) => set({ regenBonus: x ?? 0 })} help="Bonus affiché en jeu pour la région où tu te trouves." />
-        <NumericField name="hospitalLevel" label="Hôpital de campagne (convoi)" unit="niveau" integer value={v.hospitalLevel} onChange={(x) => set({ hospitalLevel: x ?? 0 })} />
-        <ToggleField name="conservatism" label="État conservateur (+25 %)" checked={v.conservatism} onChange={(conservatism) => set({ conservatism })} />
-        <NumericField name="startUtcHour" label="Heure UTC actuelle" unit="h" optional value={v.startUtcHour} onChange={(startUtcHour) => set({ startUtcHour })} help="Pour compter l’Heure dorée (17–18 h UTC, régénération ×2)." />
+      <AdvancedOptions title={tr("Vitesse de régénération")} active={regenCount}>
+        <NumericField name="regenBonus" label={tr("Part régionale (indice de santé)")} unit="%" value={v.regenBonus} onChange={(x) => set({ regenBonus: x ?? 0 })} help="Bonus affiché en jeu pour la région où tu te trouves." />
+        <NumericField name="hospitalLevel" label={tr("Hôpital de campagne (convoi)")} unit="niveau" integer value={v.hospitalLevel} onChange={(x) => set({ hospitalLevel: x ?? 0 })} />
+        <ToggleField name="conservatism" label={tr("État conservateur (+25 %)")} checked={v.conservatism} onChange={(conservatism) => set({ conservatism })} />
+        <NumericField name="startUtcHour" label={tr("Heure UTC actuelle")} unit="h" optional value={v.startUtcHour} onChange={(startUtcHour) => set({ startUtcHour })} help="Pour compter l’Heure dorée (17–18 h UTC, régénération ×2)." />
       </AdvancedOptions>
-      <InputSection title="Remplir plus vite">
-        <SelectField name="foodTier" label="Nourriture" value={String(v.foodTier)} options={rs.energy.foodEnergy.value.map((e, k) => ({ value: String(k + 1), label: `T${k + 1} · ${e} énergie` }))} onChange={(t) => set({ foodTier: Number(t) })} />
-        <NumericField name="foodUsedToday" label="Unités déjà mangées aujourd’hui" integer value={v.foodUsedToday} onChange={(x) => set({ foodUsedToday: x ?? 0 })} />
-        <NumericField name="drinkStock" label="Boissons en stock" integer optional value={v.drinkStock} onChange={(drinkStock) => set({ drinkStock })} />
-        <ToggleField name="premium" label="Premium (20 rations / jour)" checked={v.premium} onChange={(premium) => set({ premium })} className="self-end" />
+      <InputSection title={tr("Remplir plus vite")}>
+        <SelectField name="foodTier" label={tr("Nourriture")} value={String(v.foodTier)} options={rs.energy.foodEnergy.value.map((e, k) => ({ value: String(k + 1), label: `T${k + 1} · ${e} énergie` }))} onChange={(t) => set({ foodTier: Number(t) })} />
+        <NumericField name="foodUsedToday" label={tr("Unités déjà mangées aujourd’hui")} integer value={v.foodUsedToday} onChange={(x) => set({ foodUsedToday: x ?? 0 })} />
+        <NumericField name="drinkStock" label={tr("Boissons en stock")} integer optional value={v.drinkStock} onChange={(drinkStock) => set({ drinkStock })} />
+        <ToggleField name="premium" label={tr("Premium (20 rations / jour)")} checked={v.premium} onChange={(premium) => set({ premium })} className="self-end" />
       </InputSection>
     </>
   );
@@ -49,12 +50,12 @@ function Results({ r: calc, input: i }: { r: { result: EnergyResult }; input: En
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Barre pleine dans" value={r.minutesToFull === null ? null : r.minutesToFull === 0 ? 'déjà pleine' : fmtDuration(r.minutesToFull * 60)} testId="energy-full"
+          <ResultMetric size="primary" tone="accent" label={tr("Barre pleine dans")} value={r.minutesToFull === null ? null : r.minutesToFull === 0 ? 'déjà pleine' : fmtDuration(r.minutesToFull * 60)} testId="energy-full"
             sub={`${fmtInt(i.current)} / ${fmtInt(r.max)} · ${fmtNum(r.regenPerMinute, 2)} énergie par minute`} />
         </div>
         <ResultMetric label={`Énergie dans ${fmtNum(i.horizonHours, 2)} h`} value={fmtInt(Math.floor(r.energyAtHorizon))} sub={r.lostAtCap > 0 ? `${fmtInt(r.lostAtCap)} perdue(s) au plafond` : 'rien de perdu'} tone={r.lostAtCap > 0 ? 'warning' : 'neutral'} />
-        <ResultMetric label="Remplir aux boissons" value={fmtGold(r.drinksCost)} unit="gold" sub={`${fmtInt(r.drinksToFull)} boissons${i.drinkStock !== null && r.drinksToFull < r.deficit ? ' (stock insuffisant)' : ''}`} />
-        <ResultMetric label="Nourriture possible aujourd’hui" value={fmtInt(r.foodEnergyAllowed)} unit="énergie" sub={`${fmtInt(r.foodUnitsAllowed)} rations restantes ; ${fmtInt(r.foodUnitsToFull)} pour remplir`} />
+        <ResultMetric label={tr("Remplir aux boissons")} value={fmtGold(r.drinksCost)} unit="gold" sub={`${fmtInt(r.drinksToFull)} boissons${i.drinkStock !== null && r.drinksToFull < r.deficit ? ' (stock insuffisant)' : ''}`} />
+        <ResultMetric label={tr("Nourriture possible aujourd’hui")} value={fmtInt(r.foodEnergyAllowed)} unit="énergie" sub={`${fmtInt(r.foodUnitsAllowed)} rations restantes ; ${fmtInt(r.foodUnitsToFull)} pour remplir`} />
       </MetricGrid>
       <ResultBreakdown
         rows={[

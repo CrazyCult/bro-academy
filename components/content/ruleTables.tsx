@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { fmtDuration, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { convoyFee, convoyMaterials, convoyRoi } from '@/lib/formulas/convoys';
 import { UtcRange } from './UtcRange';
@@ -44,12 +45,12 @@ export function SkillEffectsTable() {
   const pts = (x: number) => fmtNum(x * 100, 1);
   return (
     <Tbl caption="Effets des compétences et du niveau (référentiel U29)">
-      <thead><tr><th>Indicateur</th><th>Effet principal</th><th>Autres effets</th></tr></thead>
+      <thead><tr><th>{tr("Indicateur")}</th><th>{tr("Effet principal")}</th><th>{tr("Autres effets")}</th></tr></thead>
       <tbody>
-        <tr><td><strong>Force</strong></td><td>Dégâts par arme</td><td>Stockage : +{pts(s.storagePerStrength.value)} % de capacité de base par point</td></tr>
-        <tr><td><strong>Éducation</strong></td><td>Durée des entraînements</td><td>+{pts(s.productiveBonusPerEducation.value)} point de pourcentage au bonus de compétence productive par point</td></tr>
-        <tr><td><strong>Économie</strong></td><td>Production et salaire</td><td>+{pts(s.productiveBonusPerEconomy.value)} points au bonus productif, +{pts(s.storagePerEconomy.value)} % de stockage de base par point</td></tr>
-        <tr><td><strong>Niveau</strong></td><td>Énergie maximale et armes par frappe</td><td>+{pts(s.productiveBonusPerLevel.value)} point au bonus productif, +{pts(s.storagePerLevel.value)} % de stockage de base par niveau après le premier</td></tr>
+        <tr><td><strong>{tr("Force")}</strong></td><td>{tr("Dégâts par arme")}</td><td>Stockage : +{pts(s.storagePerStrength.value)} % de capacité de base par point</td></tr>
+        <tr><td><strong>{tr("Éducation")}</strong></td><td>{tr("Durée des entraînements")}</td><td>+{pts(s.productiveBonusPerEducation.value)} point de pourcentage au bonus de compétence productive par point</td></tr>
+        <tr><td><strong>{tr("Économie")}</strong></td><td>{tr("Production et salaire")}</td><td>+{pts(s.productiveBonusPerEconomy.value)} points au bonus productif, +{pts(s.storagePerEconomy.value)} % de stockage de base par point</td></tr>
+        <tr><td><strong>{tr("Niveau")}</strong></td><td>{tr("Énergie maximale et armes par frappe")}</td><td>+{pts(s.productiveBonusPerLevel.value)} point au bonus productif, +{pts(s.storagePerLevel.value)} % de stockage de base par niveau après le premier</td></tr>
       </tbody>
     </Tbl>
   );
@@ -58,7 +59,7 @@ export function SkillEffectsTable() {
 export function LevelUnlocksTable() {
   return (
     <Tbl caption="Déblocages par niveau">
-      <thead><tr><th className="n">Niveau</th><th>Déblocage</th><th className="n">Énergie max</th></tr></thead>
+      <thead><tr><th className="n">{tr("Niveau")}</th><th>{tr("Déblocage")}</th><th className="n">{tr("Énergie max")}</th></tr></thead>
       <tbody>
         {rs.progression.unlocks.value.map((u) => (
           <tr key={u.level}><td className="n">{u.level}</td><td>{u.label}</td><td className="n">{energyMax(rs, u.level)}</td></tr>
@@ -71,7 +72,7 @@ export function LevelUnlocksTable() {
 export function XpThresholdTable({ levels = [2, 5, 10, 15, 20, 25, 30, 41, 50, 100] }: { levels?: number[] }) {
   return (
     <Tbl caption="Seuils d’XP cumulée, énergie maximale et gold de niveaux depuis le niveau 1">
-      <thead><tr><th className="n">Niveau</th><th className="n">XP cumulée</th><th className="n">Énergie max</th><th className="n">Gold de niveaux cumulés</th></tr></thead>
+      <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("XP cumulée")}</th><th className="n">{tr("Énergie max")}</th><th className="n">{tr("Gold de niveaux cumulés")}</th></tr></thead>
       <tbody>
         {levels.map((l) => (
           <tr key={l}><td className="n">{l}</td><td className="n">{fmtInt(xpThreshold(rs, l))}</td><td className="n">{energyMax(rs, l)}</td><td className="n">{fmtGold(levelRewardsGold(rs, 1, l))}</td></tr>
@@ -85,7 +86,7 @@ export function EducationFactorTable({ values = [25, 50, 75, 100] }: { values?: 
   const f = rs.training.baseTime.value.eduFactor;
   return (
     <Tbl caption="Effet de l’Éducation sur la durée (hors autres bonus)">
-      <thead><tr><th className="n">Éducation</th><th className="n">Facteur de durée</th><th className="n">Diminution</th><th className="n">Contribution au paramètre b</th></tr></thead>
+      <thead><tr><th className="n">{tr("Éducation")}</th><th className="n">{tr("Facteur de durée")}</th><th className="n">{tr("Diminution")}</th><th className="n">{tr("Contribution au paramètre b")}</th></tr></thead>
       <tbody>
         {values.map((e) => {
           const factor = 1 / (1 + f * e);
@@ -112,7 +113,7 @@ export function TrainingExamplesTable() {
   ];
   return (
     <Tbl caption="Exemples calculés par le moteur (Force, aucun autre bonus)">
-      <thead><tr><th>Entraînement</th><th className="n">Points</th><th className="n">Coût</th><th className="n">Durée théorique</th></tr></thead>
+      <thead><tr><th>{tr("Entraînement")}</th><th className="n">{tr("Points")}</th><th className="n">{tr("Coût")}</th><th className="n">{tr("Durée théorique")}</th></tr></thead>
       <tbody>
         {cases.map((c) => {
           const r = training(rs, { skill: 'strength', from: c.from, to: c.to, education: c.education, reductions: { ...NO_REDUCTIONS, premium: c.premium }, gold: null, planning: { enabled: false, startHour: 0, windowStart: 0, windowEnd: 24 } });
@@ -135,7 +136,7 @@ export function StorageBaseTable() {
   const base = rs.storage.base.value;
   return (
     <Tbl caption="Capacité de base par article (niveau 1, compétences à 0)">
-      <thead><tr><th>Famille</th><th className="n">T1</th><th className="n">T2</th><th className="n">T3</th><th className="n">T4</th><th className="n">T5</th></tr></thead>
+      <thead><tr><th>{tr("Famille")}</th><th className="n">{tr("T1")}</th><th className="n">{tr("T2")}</th><th className="n">{tr("T3")}</th><th className="n">{tr("T4")}</th><th className="n">{tr("T5")}</th></tr></thead>
       <tbody>
         {STORAGE_FAMILIES.map((f) => (
           <tr key={f}>
@@ -153,7 +154,7 @@ export function StorageBaseTable() {
 export function ConvoyStructuresTable() {
   return (
     <Tbl caption="Structures de convoi et bonus">
-      <thead><tr><th>Structure</th><th className="n">Par niveau</th><th className="n">Niveau 5</th><th className="n">Niveau 10</th></tr></thead>
+      <thead><tr><th>{tr("Structure")}</th><th className="n">{tr("Par niveau")}</th><th className="n">{tr("Niveau 5")}</th><th className="n">{tr("Niveau 10")}</th></tr></thead>
       <tbody>
         {STRUCTURE_ORDER.map((t) => {
           const b = rs.convoys.structures.value[t].bonusPerLevel;
@@ -175,7 +176,7 @@ export function ConvoyStructuresTable() {
 export function ConvoyCostTable() {
   return (
     <Tbl caption="Coûts U29 par niveau de structure">
-      <thead><tr><th className="n">Niveau</th><th className="n">Frais</th><th className="n">Multiplicateur matériaux</th></tr></thead>
+      <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Frais")}</th><th className="n">{tr("Multiplicateur matériaux")}</th></tr></thead>
       <tbody>
         {Array.from({ length: rs.convoys.maxLevel.value }, (_, k) => k + 1).map((L) => (
           <tr key={L}><td className="n">{L}</td><td className="n">{fmtGold(convoyFee(rs, L))} gold</td><td className="n">×{L * L}</td></tr>
@@ -188,7 +189,7 @@ export function ConvoyCostTable() {
 export function ConvoyMaterialsTable({ level = 1 }: { level?: number }) {
   return (
     <Tbl caption={`Matériaux requis au niveau ${level}`}>
-      <thead><tr><th>Structure</th>{MATERIAL_ORDER.map((m) => <th key={m} className="n">{MATERIAL_LABELS[m]}</th>)}</tr></thead>
+      <thead><tr><th>{tr("Structure")}</th>{MATERIAL_ORDER.map((m) => <th key={m} className="n">{MATERIAL_LABELS[m]}</th>)}</tr></thead>
       <tbody>
         {STRUCTURE_ORDER.map((t) => {
           const mats = convoyMaterials(rs, t, level);
@@ -224,13 +225,13 @@ export function DailyRewardsTable() {
   ];
   return (
     <Tbl caption="Revenus récurrents (gold), sept jours complets et cycle de connexion complet">
-      <thead><tr><th>Source</th><th className="n">Sans Premium</th><th className="n">Premium</th></tr></thead>
+      <thead><tr><th>{tr("Source")}</th><th className="n">{tr("Sans Premium")}</th><th className="n">{tr("Premium")}</th></tr></thead>
       <tbody>
         {rows.map(([l, v]) => <tr key={l}><td>{l}</td><td className="n">{fmtGold(v)}</td><td className="n">{fmtGold(v * m)}</td></tr>)}
       </tbody>
       <tfoot>
-        <tr><td>Total hebdomadaire hors autres activités</td><td className="n">{a ? fmtGold(a.recurring) : '—'}</td><td className="n">{b ? fmtGold(b.recurring) : '—'}</td></tr>
-        <tr><td className="font-normal">Boissons de la série</td><td className="n font-normal">{a ? fmtInt(a.drinksEarned) : '—'}</td><td className="n font-normal">{b ? fmtInt(b.drinksEarned) : '—'}</td></tr>
+        <tr><td>{tr("Total hebdomadaire hors autres activités")}</td><td className="n">{a ? fmtGold(a.recurring) : '—'}</td><td className="n">{b ? fmtGold(b.recurring) : '—'}</td></tr>
+        <tr><td className="font-normal">{tr("Boissons de la série")}</td><td className="n font-normal">{a ? fmtInt(a.drinksEarned) : '—'}</td><td className="n font-normal">{b ? fmtInt(b.drinksEarned) : '—'}</td></tr>
       </tfoot>
     </Tbl>
   );
@@ -239,7 +240,7 @@ export function DailyRewardsTable() {
 export function StreakTable() {
   return (
     <Tbl caption="Série de connexion (sans Premium ; Premium double)">
-      <thead><tr><th className="n">Jour</th><th>Récompense</th></tr></thead>
+      <thead><tr><th className="n">{tr("Jour")}</th><th>{tr("Récompense")}</th></tr></thead>
       <tbody>
         {rs.daily.streak.value.map((s) => (
           <tr key={s.day}><td className="n">{s.day}</td><td>{s.gold ? `${fmtGold(s.gold)} gold` : `${fmtInt(s.drinks)} boissons`}</td></tr>
@@ -253,7 +254,7 @@ export function GoldRushExamples() {
   const energies = [100, 500, 1000, 1500];
   return (
     <Tbl caption="Gain Gold Rush brut sur une journée (frappes)">
-      <thead><tr><th className="n">Énergie dépensée</th><th className="n">Gain brut</th><th className="n">Coût si boissons achetées</th></tr></thead>
+      <thead><tr><th className="n">{tr("Énergie dépensée")}</th><th className="n">{tr("Gain brut")}</th><th className="n">{tr("Coût si boissons achetées")}</th></tr></thead>
       <tbody>
         {energies.map((e) => (
           <tr key={e}><td className="n">{fmtInt(e)}</td><td className="n">{fmtGold(goldRushGold(rs, e))} gold</td><td className="n">{fmtGold(e * rs.energy.drinkPrice.value)} gold</td></tr>
@@ -267,7 +268,7 @@ export function BankExamples() {
   const cases = [1, 3, 5, 7, 10];
   return (
     <Tbl caption="Prix de rachat selon le cours moyen global (exemples, pas des cours réels)">
-      <thead><tr><th className="n">Cours moyen 7 j</th><th className="n">Prix bancaire</th><th className="n">Recette pour 1 000 unités</th></tr></thead>
+      <thead><tr><th className="n">{tr("Cours moyen 7 j")}</th><th className="n">{tr("Prix bancaire")}</th><th className="n">{tr("Recette pour 1 000 unités")}</th></tr></thead>
       <tbody>
         {cases.map((p) => (
           <tr key={p}><td className="n">{fmtNum(p, 2)} gold / 100</td><td className="n">{fmtNum(bankPrice100(rs, p), 2)} gold / 100</td><td className="n">{fmtGold(bankPayout(rs, 1000, p))} gold</td></tr>

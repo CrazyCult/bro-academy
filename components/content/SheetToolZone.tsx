@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { useEffect, useState } from 'react';
 import type { ToolMeta } from '@/lib/tools/registry';
 import { ToolGlyph } from '@/components/ui/icons';
@@ -47,7 +48,7 @@ export function SheetToolZone({ tools }: { tools: ToolMeta[] }) {
   return (
     <div className="flex flex-col gap-3">
       {tools.length > 1 ? (
-        <div role="tablist" aria-label="Outils de la fiche" className="scroll-x flex gap-1.5 pb-1">
+        <div role="tablist" aria-label={tr("Outils de la fiche")} className="scroll-x flex gap-1.5 pb-1">
           {tools.map((t, k) => (
             <button
               key={t.id}

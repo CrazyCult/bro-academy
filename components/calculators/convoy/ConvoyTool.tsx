@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtDateIso, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { convoy, convoyLevelTable, pricePerUnit, type ConvoyResult, type PriceUnit } from '@/lib/formulas/convoys';
@@ -103,7 +104,7 @@ function Inputs({ value: v, onChange }: { value: ConvoyUi; onChange: (x: ConvoyU
   return (
     <>
       <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="micro mb-3 p-0 text-muted">Panier de simulation</legend>
+        <legend className="micro mb-3 p-0 text-muted">{tr("Panier de simulation")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {STRUCTURE_ORDER.map((t) => (
             <StructureCard
@@ -115,7 +116,7 @@ function Inputs({ value: v, onChange }: { value: ConvoyUi; onChange: (x: ConvoyU
             />
           ))}
         </div>
-        <p className="meta mt-2">Une seule structure de chaque type à la fois. Le site ne construit rien : il simule.</p>
+        <p className="meta mt-2">{tr("Une seule structure de chaque type à la fois. Le site ne construit rien : il simule.")}</p>
         {STRUCTURE_ORDER.some((t) => v.basket[t].on) ? (
           <div className="mt-3 grid grid-cols-2 gap-3">
             {STRUCTURE_ORDER.filter((t) => v.basket[t].on).map((t) => (
@@ -133,45 +134,45 @@ function Inputs({ value: v, onChange }: { value: ConvoyUi; onChange: (x: ConvoyU
         ) : null}
       </fieldset>
 
-      <InputSection title="Profil et emplacements" cols={3}>
-        <NumericField name="playerLevel" label="Niveau joueur" integer value={v.playerLevel} onChange={(x) => set({ playerLevel: x ?? 1 })} />
-        <NumericField name="occupied" label="Déjà occupés" unit="empl." integer value={v.occupied} onChange={(x) => set({ occupied: x ?? 0 })} help="Chantiers ou structures hors panier." />
-        <ToggleField name="premium" label="Premium (+1 emplacement)" checked={v.premium} onChange={(premium) => set({ premium })} className="self-center" />
+      <InputSection title={tr("Profil et emplacements")} cols={3}>
+        <NumericField name="playerLevel" label={tr("Niveau joueur")} integer value={v.playerLevel} onChange={(x) => set({ playerLevel: x ?? 1 })} />
+        <NumericField name="occupied" label={tr("Déjà occupés")} unit="empl." integer value={v.occupied} onChange={(x) => set({ occupied: x ?? 0 })} help="Chantiers ou structures hors panier." />
+        <ToggleField name="premium" label={tr("Premium (+1 emplacement)")} checked={v.premium} onChange={(premium) => set({ premium })} className="self-center" />
       </InputSection>
 
-      <AdvancedOptions title="Stock et prix des matériaux" active={(priced > 0 ? 1 : 0) + (stocked > 0 ? 1 : 0)} summary={`${priced} prix, ${stocked} stocks saisis`} defaultOpen>
+      <AdvancedOptions title={tr("Stock et prix des matériaux")} active={(priced > 0 ? 1 : 0) + (stocked > 0 ? 1 : 0)} summary={`${priced} prix, ${stocked} stocks saisis`} defaultOpen>
         <Segmented
           name="priceUnit"
-          label="Unité des prix"
+          label={tr("Unité des prix")}
           value={v.priceUnit}
           options={[{ value: 'hundred', label: 'gold / 100 unités' }, { value: 'unit', label: 'gold / unité' }]}
           onChange={(priceUnit) => set({ priceUnit })}
         />
         <SelectField
           name="priceKind"
-          label="Type de prix"
+          label={tr("Type de prix")}
           value={v.priceKind}
           options={(['global', 'local', 'personal'] as const).map((k) => ({ value: k, label: PRICE_KIND[k] }))}
           onChange={(priceKind) => set({ priceKind })}
           help="Coûts exprimés en gold : convertis toi-même un prix local avec ton taux de change."
         />
         <div className="sm:col-span-2">
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-2" role="group" aria-label="Stock et prix par matériau">
-            <span className="label text-muted">Matériau</span>
-            <span className="label text-muted">Stock</span>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-2" role="group" aria-label={tr("Stock et prix par matériau")}>
+            <span className="label text-muted">{tr("Matériau")}</span>
+            <span className="label text-muted">{tr("Stock")}</span>
             <span className="label text-muted">Prix ({v.priceUnit === 'hundred' ? '/100' : '/u'})</span>
             {MATERIAL_ORDER.map((m) => (
               <MaterialRow key={m} m={m} v={v} set={set} />
             ))}
           </div>
-          <p className="meta mt-2">Champs vides : quantités calculées, mais coût inconnu (jamais remplacé par zéro).</p>
+          <p className="meta mt-2">{tr("Champs vides : quantités calculées, mais coût inconnu (jamais remplacé par zéro).")}</p>
         </div>
       </AdvancedOptions>
 
-      <AdvancedOptions title="Frais et dates" active={(v.extraFees !== null ? 1 : 0) + (v.openDate ? 1 : 0) + (v.completionDate ? 1 : 0)}>
-        <NumericField name="extraFees" label="Frais éventuels" unit="gold" optional value={v.extraFees} onChange={(extraFees) => set({ extraFees })} help="Ex. transport, achat ponctuel." className="sm:col-span-2" />
-        <TextField name="openDate" type="date" label="Date d’ouverture du chantier" value={v.openDate} onChange={(openDate) => set({ openDate })} />
-        <TextField name="completionDate" type="date" label="Date d’achèvement (facultative)" value={v.completionDate} onChange={(completionDate) => set({ completionDate })} />
+      <AdvancedOptions title={tr("Frais et dates")} active={(v.extraFees !== null ? 1 : 0) + (v.openDate ? 1 : 0) + (v.completionDate ? 1 : 0)}>
+        <NumericField name="extraFees" label={tr("Frais éventuels")} unit="gold" optional value={v.extraFees} onChange={(extraFees) => set({ extraFees })} help="Ex. transport, achat ponctuel." className="sm:col-span-2" />
+        <TextField name="openDate" type="date" label={tr("Date d’ouverture du chantier")} value={v.openDate} onChange={(openDate) => set({ openDate })} />
+        <TextField name="completionDate" type="date" label={tr("Date d’achèvement (facultative)")} value={v.completionDate} onChange={(completionDate) => set({ completionDate })} />
       </AdvancedOptions>
     </>
   );
@@ -195,13 +196,13 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Frais d’ouverture" value={fmtGold(r.fees)} unit="gold" testId="convoy-fees"
+          <ResultMetric size="primary" tone="accent" label={tr("Frais d’ouverture")} value={fmtGold(r.fees)} unit="gold" testId="convoy-fees"
             sub={r.items.map((x) => `${STRUCTURE_LABELS[x.type].short} niv. ${x.level}`).join(' + ') + ' · avant matériaux'} />
         </div>
-        <ResultMetric label="Coût complet" value={r.fullCost === null ? null : fmtGold(r.fullCost)} unit="gold" sub={r.fullCost === null ? 'Prix manquants' : 'frais + valeur des matériaux'} />
-        <ResultMetric label="Achat des manquants" value={r.missingCost === null ? null : fmtGold(r.missingCost)} unit="gold" sub={r.cashCost === null ? undefined : `trésorerie : ${fmtGold(r.cashCost)} gold`} />
+        <ResultMetric label={tr("Coût complet")} value={r.fullCost === null ? null : fmtGold(r.fullCost)} unit="gold" sub={r.fullCost === null ? 'Prix manquants' : 'frais + valeur des matériaux'} />
+        <ResultMetric label={tr("Achat des manquants")} value={r.missingCost === null ? null : fmtGold(r.missingCost)} unit="gold" sub={r.cashCost === null ? undefined : `trésorerie : ${fmtGold(r.cashCost)} gold`} />
         <ResultMetric
-          label="Emplacements"
+          label={tr("Emplacements")}
           value={`${fmtInt(r.slots.needed)} / ${fmtInt(r.slots.total - r.slots.occupied)}`}
           tone={r.slots.feasible ? 'positive' : 'danger'}
           sub={r.slots.feasible ? `${r.slots.free} libre${r.slots.free > 1 ? 's' : ''} après le panier` : 'insuffisants'}
@@ -217,22 +218,22 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
       </ul>
 
       {!r.slots.feasible ? (
-        <Notice tone="warning" title="Scénario non réalisable pour ce profil">
+        <Notice tone="warning" title={tr("Scénario non réalisable pour ce profil")}>
           {r.slots.total} emplacement{r.slots.total > 1 ? 's' : ''} au niveau {i.playerLevel}{i.premium ? ' avec Premium' : ''} ({rs.convoys.slotLevels.value.join(', ')} débloquent les emplacements normaux). Les coûts restent affichés.
         </Notice>
       ) : null}
 
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="sr-only">Matériaux requis</caption>
+          <caption className="sr-only">{tr("Matériaux requis")}</caption>
           <thead>
             <tr>
-              <th>Matériau</th>
-              <th className="n">Requis</th>
-              <th className="n">Stock</th>
-              <th className="n">Manquants</th>
-              <th className="n">Prix / u</th>
-              <th className="n">Coût manquants</th>
+              <th>{tr("Matériau")}</th>
+              <th className="n">{tr("Requis")}</th>
+              <th className="n">{tr("Stock")}</th>
+              <th className="n">{tr("Manquants")}</th>
+              <th className="n">{tr("Prix / u")}</th>
+              <th className="n">{tr("Coût manquants")}</th>
             </tr>
           </thead>
           <tbody>
@@ -243,13 +244,13 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
                 <td className="n">{fmtInt(m.stock)}</td>
                 <td className="n" style={{ color: m.missing > 0 ? 'var(--warning)' : undefined, fontWeight: 600 }}>{fmtInt(m.missing)}</td>
                 <td className="n">{m.unitPrice === null ? '—' : fmtNum(m.unitPrice, 4)}</td>
-                <td className="n">{m.missingCost === null ? <span className="meta">prix manquant</span> : fmtGold(m.missingCost)}</td>
+                <td className="n">{m.missingCost === null ? <span className="meta">{tr("prix manquant")}</span> : fmtGold(m.missingCost)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <td>Total</td>
+              <td>{tr("Total")}</td>
               <td className="n">{fmtInt(r.materials.reduce((a, m) => a + m.required, 0))}</td>
               <td className="n" />
               <td className="n">{fmtInt(r.materials.reduce((a, m) => a + m.missing, 0))}</td>
@@ -262,12 +263,12 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-line px-3 py-2">
-          <div className="label text-muted">Échéance du chantier</div>
+          <div className="label text-muted">{tr("Échéance du chantier")}</div>
           <div className="text-[15px] font-semibold">{r.dates.buildDeadline ? fmtDateIso(r.dates.buildDeadline) : '—'}</div>
           <div className="meta">ouverture + {rs.convoys.buildDays.value} jours{r.dates.buildDeadline ? '' : ' (date d’ouverture à saisir)'}</div>
         </div>
         <div className="rounded-lg border border-line px-3 py-2">
-          <div className="label text-muted">Fin du bonus</div>
+          <div className="label text-muted">{tr("Fin du bonus")}</div>
           <div className="text-[15px] font-semibold">{r.dates.bonusEnd ? fmtDateIso(r.dates.bonusEnd) : '—'}</div>
           <div className="meta">achèvement + {rs.convoys.bonusDays.value} jours{r.dates.bonusEnd ? '' : ' (date d’achèvement à saisir)'}</div>
         </div>
@@ -283,11 +284,11 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
         ) : (
           <>
             <BarList bars={rows.map((x) => ({ label: `Niveau ${x.level} · ${fmtPct(x.bonus, 1)}`, value: x.fee, display: `${fmtGold(x.fee)} gold`, highlight: r.items.some((it) => it.type === tableType && it.level === x.level) }))} />
-            <p className="meta mt-2">Saisis les prix des matériaux pour comparer le coût complet par point de bonus.</p>
+            <p className="meta mt-2">{tr("Saisis les prix des matériaux pour comparer le coût complet par point de bonus.")}</p>
           </>
         )}
       </ChartPanel>
-      <Disclosure title="Tableau des niveaux 1 à 10" meta={STRUCTURE_LABELS[tableType].name}>
+      <Disclosure title={tr("Tableau des niveaux 1 à 10")} meta={STRUCTURE_LABELS[tableType].name}>
         <LevelsTable rows={rows} type={tableType} />
       </Disclosure>
     </>
@@ -299,7 +300,7 @@ function LevelsTable({ rows, type }: { rows: ReturnType<typeof convoyLevelTable>
     <div className="scroll-x">
       <table className="tbl">
         <thead>
-          <tr><th className="n">Niv.</th><th className="n">Bonus</th><th className="n">Frais</th><th className="n">× matériaux</th><th className="n">Unités</th><th className="n">Coût complet</th><th className="n">Gold / point</th></tr>
+          <tr><th className="n">{tr("Niv.")}</th><th className="n">{tr("Bonus")}</th><th className="n">{tr("Frais")}</th><th className="n">{tr("× matériaux")}</th><th className="n">{tr("Unités")}</th><th className="n">{tr("Coût complet")}</th><th className="n">{tr("Gold / point")}</th></tr>
         </thead>
         <tbody>
           {rows.map((x) => (

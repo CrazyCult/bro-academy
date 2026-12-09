@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt } from '@/lib/formatting';
 import { COMPANY_LABELS, companyUpgrade, type CompanyKind, type UpgradeInput, type UpgradeResult } from '@/lib/formulas/economy-u29';
@@ -20,15 +21,15 @@ function Inputs({ value: v, onChange }: { value: UpgradeInput; onChange: (n: Upg
   const set = (p: Partial<UpgradeInput>) => onChange({ ...v, ...p });
   return (
     <>
-      <InputSection title="Entreprise">
-        <SelectField name="kind" label="Type" value={v.kind} options={KINDS.map((k) => ({ value: k, label: COMPANY_LABELS[k] }))} onChange={(kind) => set({ kind })} className="sm:col-span-2" />
-        {v.kind === 'raw' ? <ToggleField name="ironMine" label="C’est une mine de fer" checked={v.ironMine} onChange={(ironMine) => set({ ironMine })} /> : null}
-        {v.kind === 'factory' ? <SelectField name="tier" label="Tier de l’usine" value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} /> : null}
+      <InputSection title={tr("Entreprise")}>
+        <SelectField name="kind" label={tr("Type")} value={v.kind} options={KINDS.map((k) => ({ value: k, label: COMPANY_LABELS[k] }))} onChange={(kind) => set({ kind })} className="sm:col-span-2" />
+        {v.kind === 'raw' ? <ToggleField name="ironMine" label={tr("C’est une mine de fer")} checked={v.ironMine} onChange={(ironMine) => set({ ironMine })} /> : null}
+        {v.kind === 'factory' ? <SelectField name="tier" label={tr("Tier de l’usine")} value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} /> : null}
       </InputSection>
-      <InputSection title="Niveaux">
-        <NumericField name="from" label="Niveau actuel" integer value={v.from} onChange={(x) => set({ from: x ?? 1 })} />
-        <NumericField name="to" label="Niveau visé" integer value={v.to} onChange={(x) => set({ to: x ?? 1 })} slider={{ min: 1, max: 30 }} />
-        <NumericField name="materialPrice" label="Prix d’une unité du matériau brûlé" unit="gold" optional value={v.materialPrice} onChange={(materialPrice) => set({ materialPrice })} className="sm:col-span-2" />
+      <InputSection title={tr("Niveaux")}>
+        <NumericField name="from" label={tr("Niveau actuel")} integer value={v.from} onChange={(x) => set({ from: x ?? 1 })} />
+        <NumericField name="to" label={tr("Niveau visé")} integer value={v.to} onChange={(x) => set({ to: x ?? 1 })} slider={{ min: 1, max: 30 }} />
+        <NumericField name="materialPrice" label={tr("Prix d’une unité du matériau brûlé")} unit="gold" optional value={v.materialPrice} onChange={(materialPrice) => set({ materialPrice })} className="sm:col-span-2" />
       </InputSection>
     </>
   );
@@ -47,17 +48,17 @@ function Results({ r: calc, input: i }: { r: { result: UpgradeResult }; input: U
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Coût total" value={r.total === null ? null : fmtGold(r.total)} unit="gold" testId="upgrade-total" sub={r.total === null ? 'Prix du matériau à saisir' : `niveau ${i.from} → ${i.to}`} />
+          <ResultMetric size="primary" tone="accent" label={tr("Coût total")} value={r.total === null ? null : fmtGold(r.total)} unit="gold" testId="upgrade-total" sub={r.total === null ? 'Prix du matériau à saisir' : `niveau ${i.from} → ${i.to}`} />
         </div>
-        <ResultMetric label="Gold" value={fmtGold(r.gold)} unit="gold" />
-        <ResultMetric label="Matériau brûlé" value={fmtInt(r.burn)} unit="unités" sub={r.material} />
-        <ResultMetric label="EXP d’entreprise" value={fmtInt(expTotal(i))} sub="1 EXP par unité produite ; formule déduite du tableau du Book" />
+        <ResultMetric label={tr("Gold")} value={fmtGold(r.gold)} unit="gold" />
+        <ResultMetric label={tr("Matériau brûlé")} value={fmtInt(r.burn)} unit="unités" sub={r.material} />
+        <ResultMetric label={tr("EXP d’entreprise")} value={fmtInt(expTotal(i))} sub="1 EXP par unité produite ; formule déduite du tableau du Book" />
       </MetricGrid>
       <Notice tone="info">EXP requise : tableau du Book (niveaux 2, 5, 10, 50), dont la formule {i.kind === 'raw' ? '200' : '275'} × (n − 1)^1,5{i.kind === 'factory' || i.kind === 'heavy' ? ' × rendement du tier' : ''} retombe exactement ; statut provisoire. Une entreprise gagne 1 EXP par unité produite.</Notice>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="meta px-3 pt-2 text-left">Stocks de l’entreprise (correctif du 6 décembre)</caption>
-          <thead><tr><th className="n">Niveau</th><th className="n">Stock de produit</th>{i.kind === 'factory' ? <th className="n">Stock de matière T{i.tier}</th> : null}{i.kind === 'light' || i.kind === 'heavy' ? <th className="n">Ligne d’input</th> : null}</tr></thead>
+          <caption className="meta px-3 pt-2 text-left">{tr("Stocks de l’entreprise (correctif du 6 décembre)")}</caption>
+          <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Stock de produit")}</th>{i.kind === 'factory' ? <th className="n">Stock de matière T{i.tier}</th> : null}{i.kind === 'light' || i.kind === 'heavy' ? <th className="n">{tr("Ligne d’input")}</th> : null}</tr></thead>
           <tbody>
             {r.stores.map((s) => (
               <tr key={s.level}><td className="n">{s.level}</td><td className="n">{fmtInt(s.product)}</td>{s.rawStore !== null ? <td className="n">{fmtInt(s.rawStore)}</td> : null}{s.inputLine !== null ? <td className="n">{fmtInt(s.inputLine)}</td> : null}</tr>
@@ -68,7 +69,7 @@ function Results({ r: calc, input: i }: { r: { result: UpgradeResult }; input: U
       {r.steps.length ? (
         <Disclosure title={`Détail des ${r.steps.length} améliorations`}>
           <table className="tbl">
-            <thead><tr><th className="n">Vers le niveau</th><th className="n">Gold</th><th className="n">Burn</th></tr></thead>
+            <thead><tr><th className="n">{tr("Vers le niveau")}</th><th className="n">{tr("Gold")}</th><th className="n">{tr("Burn")}</th></tr></thead>
             <tbody>{r.steps.map((s) => <tr key={s.level}><td className="n">{s.level}</td><td className="n">{fmtGold(s.gold)}</td><td className="n">{fmtInt(s.burn)}</td></tr>)}</tbody>
           </table>
         </Disclosure>

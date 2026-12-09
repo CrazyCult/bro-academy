@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtInt, fmtNum } from '@/lib/formatting';
 import { weaponRoi, type WeaponRoiInput, type WeaponRoiRow } from '@/lib/formulas/combat-u29';
@@ -19,7 +20,7 @@ const DEFAULTS: WeaponRoiInput = { ...STRIKE_BASE_DEFAULTS, prices: [null, null,
 function Inputs({ value: v, onChange }: { value: WeaponRoiInput; onChange: (n: WeaponRoiInput) => void }) {
   return (
     <StrikeFields value={v} onChange={onChange}>
-      <InputSection title="Prix d’une arme (gold), relevés au marché" cols={3}>
+      <InputSection title={tr("Prix d’une arme (gold), relevés au marché")} cols={3}>
         {v.prices.map((p, k) => (
           <NumericField key={k} name={`prices.${k}`} label={`T${k + 1}`} unit="gold" optional value={p} onChange={(x) => onChange({ ...v, prices: v.prices.map((q, j) => (j === k ? x : q)) })} />
         ))}
@@ -36,15 +37,15 @@ function Results({ r: calc }: { r: { result: R }; input: WeaponRoiInput }) {
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Tier le moins cher par dégât" value={best ? `T${best.tier}` : null} testId="weapons-best"
+          <ResultMetric size="primary" tone="accent" label={tr("Tier le moins cher par dégât")} value={best ? `T${best.tier}` : null} testId="weapons-best"
             sub={best ? `${fmtNum(best.costPer1000!, 2)} gold pour 1 000 dégâts` : 'Saisis au moins un prix'} />
         </div>
-        <ResultMetric label="Armes brûlées (tous tiers)" value={fmtInt(r.rows[0]?.weapons ?? 0)} sub="ne dépend pas du tier" />
-        <ResultMetric label="XP (tous tiers)" value={fmtInt(r.xp)} unit="XP" sub="identique quel que soit le tier" />
+        <ResultMetric label={tr("Armes brûlées (tous tiers)")} value={fmtInt(r.rows[0]?.weapons ?? 0)} sub="ne dépend pas du tier" />
+        <ResultMetric label={tr("XP (tous tiers)")} value={fmtInt(r.xp)} unit="XP" sub="identique quel que soit le tier" />
       </MetricGrid>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <thead><tr><th>Tier</th><th className="n">Dégâts</th><th className="n">Dégâts / énergie</th><th className="n">Coût</th><th className="n">Gold / 1 000 dégâts</th></tr></thead>
+          <thead><tr><th>{tr("Tier")}</th><th className="n">{tr("Dégâts")}</th><th className="n">{tr("Dégâts / énergie")}</th><th className="n">{tr("Coût")}</th><th className="n">{tr("Gold / 1 000 dégâts")}</th></tr></thead>
           <tbody>
             {r.rows.map((x) => (
               <tr key={x.tier} style={{ fontWeight: x.tier === r.best ? 700 : undefined }}>
@@ -59,11 +60,11 @@ function Results({ r: calc }: { r: { result: R }; input: WeaponRoiInput }) {
         </table>
       </div>
       {priced.length ? (
-        <ChartPanel title="Coût pour 1 000 dégâts" unit="gold" table={<p className="meta m-0">Voir le tableau ci-dessus.</p>}>
+        <ChartPanel title={tr("Coût pour 1 000 dégâts")} unit="gold" table={<p className="meta m-0">{tr("Voir le tableau ci-dessus.")}</p>}>
           <BarList bars={priced.map((x) => ({ label: `T${x.tier}`, value: x.costPer1000!, display: fmtNum(x.costPer1000!, 2), highlight: x.tier === r.best }))} />
         </ChartPanel>
       ) : (
-        <Notice tone="info">Le site ne connaît aucun cours : saisis les prix observés au marché pour comparer les tiers.</Notice>
+        <Notice tone="info">{tr("Le site ne connaît aucun cours : saisis les prix observés au marché pour comparer les tiers.")}</Notice>
       )}
     </>
   );

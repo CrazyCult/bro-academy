@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtSigned } from '@/lib/formatting';
 import { budget, type BudgetResult } from '@/lib/formulas/gold';
@@ -71,38 +72,38 @@ function Inputs({ value: v, onChange }: { value: BudgetUi; onChange: (n: BudgetU
   const events = (v.goldRushDays > 0 ? 1 : 0) + (v.tradeNet !== 0 ? 1 : 0) + (v.levelFrom !== null ? 1 : 0) + (v.otherOneOff > 0 ? 1 : 0);
   return (
     <>
-      <InputSection title="Récompenses quotidiennes">
-        <NumericField name="days" label="Période" unit="jours" integer value={v.days} onChange={(x) => set({ days: x ?? 1 })} slider={{ min: 1, max: 30 }} />
-        <NumericField name="streakStart" label="Série de connexion au départ" unit="jour" integer value={v.streakStart} onChange={(x) => set({ streakStart: x ?? 1 })} help="1 à 7 ; repart à 1 après le jour 7." />
+      <InputSection title={tr("Récompenses quotidiennes")}>
+        <NumericField name="days" label={tr("Période")} unit="jours" integer value={v.days} onChange={(x) => set({ days: x ?? 1 })} slider={{ min: 1, max: 30 }} />
+        <NumericField name="streakStart" label={tr("Série de connexion au départ")} unit="jour" integer value={v.streakStart} onChange={(x) => set({ streakStart: x ?? 1 })} help="1 à 7 ; repart à 1 après le jour 7." />
         <Segmented
           name="premiumMode"
-          label="Premium"
+          label={tr("Premium")}
           className="sm:col-span-2"
           value={v.premiumMode}
           options={[{ value: 'none', label: 'Non' }, { value: 'all', label: 'Toute la période' }, { value: 'first', label: 'Premiers jours' }]}
           onChange={(premiumMode) => set({ premiumMode })}
         />
         {v.premiumMode === 'first' ? (
-          <NumericField name="premiumDays" label="Jours Premium (au début)" unit="jours" integer value={v.premiumDays} onChange={(x) => set({ premiumDays: x ?? 0 })} />
+          <NumericField name="premiumDays" label={tr("Jours Premium (au début)")} unit="jours" integer value={v.premiumDays} onChange={(x) => set({ premiumDays: x ?? 0 })} />
         ) : null}
-        <NumericField name="missionsPerDay" label="Missions réclamées par jour" integer value={v.missionsPerDay} onChange={(x) => set({ missionsPerDay: x ?? 0 })} help={`Bonus seulement avec ${rs.daily.missionsPerDay.value} missions.`} />
-        <ToggleField name="resupply" label="Ravitaillement chaque jour" checked={v.resupply} onChange={(resupply) => set({ resupply })} className="self-end" />
-        <TextField name="missedDaysText" label="Jours manqués (numéros)" placeholder="ex. 3, 10" value={v.missedDaysText} onChange={(missedDaysText) => set({ missedDaysText })} help="Aucun gain ce jour-là ; la série repart au jour 1." className="sm:col-span-2" />
+        <NumericField name="missionsPerDay" label={tr("Missions réclamées par jour")} integer value={v.missionsPerDay} onChange={(x) => set({ missionsPerDay: x ?? 0 })} help={`Bonus seulement avec ${rs.daily.missionsPerDay.value} missions.`} />
+        <ToggleField name="resupply" label={tr("Ravitaillement chaque jour")} checked={v.resupply} onChange={(resupply) => set({ resupply })} className="self-end" />
+        <TextField name="missedDaysText" label={tr("Jours manqués (numéros)")} placeholder={tr("ex. 3, 10")} value={v.missedDaysText} onChange={(missedDaysText) => set({ missedDaysText })} help="Aucun gain ce jour-là ; la série repart au jour 1." className="sm:col-span-2" />
       </InputSection>
 
-      <AdvancedOptions title="Activité et événements" active={events}>
-        <NumericField name="goldRushDays" label="Jours de Gold Rush joués" unit="jours" integer value={v.goldRushDays} onChange={(x) => set({ goldRushDays: x ?? 0 })} help={<UtcRange startHour={gr.hoursUtc.value.startHour} endHour={gr.hoursUtc.value.endHour} days={[...gr.weekdaysUtc.value]} />} />
-        <NumericField name="goldRushEnergy" label="Énergie en frappes par jour de Gold Rush" unit="énergie" integer value={v.goldRushEnergy} onChange={(x) => set({ goldRushEnergy: x ?? 0 })} help={`Plafond ${gr.dailyCap.value} gold / jour.`} />
-        <NumericField name="tradeNet" label="Gains commerciaux nets" unit="gold" value={v.tradeNet} onChange={(x) => set({ tradeNet: x ?? 0 })} help="Déjà nets de taxes et frais : non soustraits une seconde fois." className="sm:col-span-2" />
-        <NumericField name="levelFrom" label="Niveau au début" integer optional value={v.levelFrom} onChange={(levelFrom) => set({ levelFrom })} />
-        <NumericField name="levelTo" label="Niveau atteint" integer optional value={v.levelTo} onChange={(levelTo) => set({ levelTo })} />
-        <NumericField name="otherOneOff" label="Autres gains ponctuels" unit="gold" value={v.otherOneOff} onChange={(x) => set({ otherOneOff: x ?? 0 })} help="Succès, parrainage (saisie manuelle)…" className="sm:col-span-2" />
+      <AdvancedOptions title={tr("Activité et événements")} active={events}>
+        <NumericField name="goldRushDays" label={tr("Jours de Gold Rush joués")} unit="jours" integer value={v.goldRushDays} onChange={(x) => set({ goldRushDays: x ?? 0 })} help={<UtcRange startHour={gr.hoursUtc.value.startHour} endHour={gr.hoursUtc.value.endHour} days={[...gr.weekdaysUtc.value]} />} />
+        <NumericField name="goldRushEnergy" label={tr("Énergie en frappes par jour de Gold Rush")} unit="énergie" integer value={v.goldRushEnergy} onChange={(x) => set({ goldRushEnergy: x ?? 0 })} help={`Plafond ${gr.dailyCap.value} gold / jour.`} />
+        <NumericField name="tradeNet" label={tr("Gains commerciaux nets")} unit="gold" value={v.tradeNet} onChange={(x) => set({ tradeNet: x ?? 0 })} help="Déjà nets de taxes et frais : non soustraits une seconde fois." className="sm:col-span-2" />
+        <NumericField name="levelFrom" label={tr("Niveau au début")} integer optional value={v.levelFrom} onChange={(levelFrom) => set({ levelFrom })} />
+        <NumericField name="levelTo" label={tr("Niveau atteint")} integer optional value={v.levelTo} onChange={(levelTo) => set({ levelTo })} />
+        <NumericField name="otherOneOff" label={tr("Autres gains ponctuels")} unit="gold" value={v.otherOneOff} onChange={(x) => set({ otherOneOff: x ?? 0 })} help="Succès, parrainage (saisie manuelle)…" className="sm:col-span-2" />
       </AdvancedOptions>
 
-      <AdvancedOptions title="Dépenses et consommables" active={expenses}>
-        <NumericField name="drinksBought" label="Boissons achetées" unit="boissons" integer value={v.drinksBought} onChange={(x) => set({ drinksBought: x ?? 0 })} help={`${rs.energy.drinkPrice.value.toString().replace('.', ',')} gold l’unité.`} />
-        <NumericField name="consumables" label="Autres consommables" unit="gold" value={v.consumables} onChange={(x) => set({ consumables: x ?? 0 })} help="Armes, nourriture…" />
-        <NumericField name="otherExpenses" label="Autres dépenses" unit="gold" value={v.otherExpenses} onChange={(x) => set({ otherExpenses: x ?? 0 })} className="sm:col-span-2" />
+      <AdvancedOptions title={tr("Dépenses et consommables")} active={expenses}>
+        <NumericField name="drinksBought" label={tr("Boissons achetées")} unit="boissons" integer value={v.drinksBought} onChange={(x) => set({ drinksBought: x ?? 0 })} help={`${rs.energy.drinkPrice.value.toString().replace('.', ',')} gold l’unité.`} />
+        <NumericField name="consumables" label={tr("Autres consommables")} unit="gold" value={v.consumables} onChange={(x) => set({ consumables: x ?? 0 })} help="Armes, nourriture…" />
+        <NumericField name="otherExpenses" label={tr("Autres dépenses")} unit="gold" value={v.otherExpenses} onChange={(x) => set({ otherExpenses: x ?? 0 })} className="sm:col-span-2" />
       </AdvancedOptions>
     </>
   );
@@ -115,16 +116,16 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone={r.net >= 0 ? 'accent' : 'danger'} label="Gold net" value={(r.net < 0 ? '−' : '') + fmtGold(Math.abs(r.net))} unit="gold" testId="budget-net"
+          <ResultMetric size="primary" tone={r.net >= 0 ? 'accent' : 'danger'} label={tr("Gold net")} value={(r.net < 0 ? '−' : '') + fmtGold(Math.abs(r.net))} unit="gold" testId="budget-net"
             sub={`sur ${i.days} jour${i.days > 1 ? 's' : ''} · ${fmtGold(r.netPerDay)} gold / jour en moyenne`} />
         </div>
-        <ResultMetric label="Récompenses récurrentes (brut)" value={fmtGold(r.recurring)} unit="gold" testId="budget-recurring" />
-        <ResultMetric label="Dépenses" value={fmtGold(r.expensesTotal)} unit="gold" tone={r.expensesTotal > 0 ? 'danger' : 'neutral'} />
-        <ResultMetric label="Boissons gagnées" value={fmtInt(r.drinksEarned)} unit="boissons" sub="non comptées comme du gold" />
+        <ResultMetric label={tr("Récompenses récurrentes (brut)")} value={fmtGold(r.recurring)} unit="gold" testId="budget-recurring" />
+        <ResultMetric label={tr("Dépenses")} value={fmtGold(r.expensesTotal)} unit="gold" tone={r.expensesTotal > 0 ? 'danger' : 'neutral'} />
+        <ResultMetric label={tr("Boissons gagnées")} value={fmtInt(r.drinksEarned)} unit="boissons" sub="non comptées comme du gold" />
       </MetricGrid>
 
       <ChartPanel
-        title="Gold par source"
+        title={tr("Gold par source")}
         unit="gold"
         table={
           <ResultBreakdown
@@ -139,7 +140,7 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
         {nonZero.length ? (
           <BarList bars={nonZero.map((s) => ({ label: s.label, value: s.gold, display: `${fmtGold(s.gold)}`, segments: [{ value: 1, color: KIND_COLOR[s.kind], label: KIND_LABEL[s.kind] }] }))} />
         ) : (
-          <p className="meta m-0">Aucun gain avec ces entrées.</p>
+          <p className="meta m-0">{tr("Aucun gain avec ces entrées.")}</p>
         )}
         <p className="meta mt-2 flex flex-wrap gap-x-4">
           {(Object.keys(KIND_LABEL) as (keyof typeof KIND_LABEL)[]).map((k) => (
@@ -153,7 +154,7 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-line p-3">
-          <div className="label mb-2">Premium ou non, mêmes entrées</div>
+          <div className="label mb-2">{tr("Premium ou non, mêmes entrées")}</div>
           <ResultBreakdown
             rows={[
               { label: 'Sans Premium', value: fmtGold(r.premiumCompare.withoutPremium), unit: 'gold', note: `dont ${fmtGold(r.premiumCompare.recurringWithout)} récurrents` },
@@ -163,16 +164,16 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
           />
         </div>
         <div className="rounded-xl border border-line p-3">
-          <div className="label mb-2">Projection récurrente</div>
+          <div className="label mb-2">{tr("Projection récurrente")}</div>
           <ResultBreakdown rows={r.projection.map((p) => ({ label: `${p.days} jours`, value: fmtGold(p.recurring), unit: 'gold', note: `${fmtInt(p.drinks)} boissons` }))} />
-          <p className="meta mt-1 mb-0">Sans jour manqué ; Gold Rush, commerce et gains ponctuels exclus.</p>
+          <p className="meta mt-1 mb-0">{tr("Sans jour manqué ; Gold Rush, commerce et gains ponctuels exclus.")}</p>
         </div>
       </div>
 
-      <Disclosure title="Détail jour par jour" meta={`${r.days.length} jours`}>
+      <Disclosure title={tr("Détail jour par jour")} meta={`${r.days.length} jours`}>
         <div className="scroll-x max-h-[360px] overflow-y-auto">
           <table className="tbl">
-            <thead><tr><th className="n">Jour</th><th>Statut</th><th className="n">Série</th><th className="n">Gold</th><th className="n">Boissons</th></tr></thead>
+            <thead><tr><th className="n">{tr("Jour")}</th><th>{tr("Statut")}</th><th className="n">{tr("Série")}</th><th className="n">{tr("Gold")}</th><th className="n">{tr("Boissons")}</th></tr></thead>
             <tbody>
               {r.days.map((d) => (
                 <tr key={d.day}>

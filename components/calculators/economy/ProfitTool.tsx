@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtNum } from '@/lib/formatting';
 import { profit, type ProfitInput, type ProfitResult } from '@/lib/formulas/industry';
@@ -47,44 +48,44 @@ function Inputs({ value: v, onChange }: { value: ProfitInput; onChange: (n: Prof
   const keys = inputKeys(v);
   return (
     <>
-      <InputSection title="Production du poste" cols={3}>
-        <SelectField name="kind" label="Produit" value={v.kind} options={KINDS.map((k) => ({ value: k, label: PRODUCT_LABELS[k] }))} onChange={(kind) => set({ kind })} />
+      <InputSection title={tr("Production du poste")} cols={3}>
+        <SelectField name="kind" label={tr("Produit")} value={v.kind} options={KINDS.map((k) => ({ value: k, label: PRODUCT_LABELS[k] }))} onChange={(kind) => set({ kind })} />
         {v.kind === 'raw' ? (
-          <SelectField name="raw" label="Matière" value={v.raw} options={MATERIAL_ORDER.map((m) => ({ value: m, label: MATERIAL_LABELS[m] }))} onChange={(raw) => set({ raw })} />
+          <SelectField name="raw" label={tr("Matière")} value={v.raw} options={MATERIAL_ORDER.map((m) => ({ value: m, label: MATERIAL_LABELS[m] }))} onChange={(raw) => set({ raw })} />
         ) : v.kind === 'component' ? (
-          <SelectField name="component" label="Composant" value={v.component} options={COMPONENT_ORDER.map((c) => ({ value: c, label: COMPONENT_LABELS[c] }))} onChange={(component) => set({ component })} />
+          <SelectField name="component" label={tr("Composant")} value={v.component} options={COMPONENT_ORDER.map((c) => ({ value: c, label: COMPONENT_LABELS[c] }))} onChange={(component) => set({ component })} />
         ) : (
-          <SelectField name="tier" label="Tier" value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} />
+          <SelectField name="tier" label={tr("Tier")} value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} />
         )}
-        <NumericField name="units" label="Unités produites" value={v.units} onChange={(x) => set({ units: x ?? 0 })} help="Sortie totale du poste : à reprendre du calculateur de production." />
-        <NumericField name="energy" label="Énergie du poste" integer value={v.energy} onChange={(x) => set({ energy: x ?? 0 })} />
+        <NumericField name="units" label={tr("Unités produites")} value={v.units} onChange={(x) => set({ units: x ?? 0 })} help="Sortie totale du poste : à reprendre du calculateur de production." />
+        <NumericField name="energy" label={tr("Énergie du poste")} integer value={v.energy} onChange={(x) => set({ energy: x ?? 0 })} />
       </InputSection>
-      <InputSection title="Paie du travailleur">
-        <Segmented name="pay" label="Mode" value={v.pay} options={[{ value: 'self', label: 'Je travaille moi-même' }, { value: 'wage', label: 'Salaire' }, { value: 'share', label: 'Part de production' }]} onChange={(pay) => set({ pay })} className="sm:col-span-2" />
+      <InputSection title={tr("Paie du travailleur")}>
+        <Segmented name="pay" label={tr("Mode")} value={v.pay} options={[{ value: 'self', label: 'Je travaille moi-même' }, { value: 'wage', label: 'Salaire' }, { value: 'share', label: 'Part de production' }]} onChange={(pay) => set({ pay })} className="sm:col-span-2" />
         {v.pay === 'wage' ? (
           <>
-            <NumericField name="wageBase" label="Salaire de base / 10 énergie" value={v.wageBase} onChange={(x) => set({ wageBase: x ?? 0 })} />
-            <NumericField name="wageMultiplier" label="Multiplicateur d’Économie" value={v.wageMultiplier} onChange={(x) => set({ wageMultiplier: x ?? 0 })} help="0 à 50, fixé dans l’offre d’emploi." />
-            <NumericField name="workerEconomy" label="Économie du travailleur" integer value={v.workerEconomy} onChange={(x) => set({ workerEconomy: x ?? 0 })} />
+            <NumericField name="wageBase" label={tr("Salaire de base / 10 énergie")} value={v.wageBase} onChange={(x) => set({ wageBase: x ?? 0 })} />
+            <NumericField name="wageMultiplier" label={tr("Multiplicateur d’Économie")} value={v.wageMultiplier} onChange={(x) => set({ wageMultiplier: x ?? 0 })} help="0 à 50, fixé dans l’offre d’emploi." />
+            <NumericField name="workerEconomy" label={tr("Économie du travailleur")} integer value={v.workerEconomy} onChange={(x) => set({ workerEconomy: x ?? 0 })} />
           </>
         ) : null}
-        {v.pay === 'share' ? <NumericField name="share" label="Part du travailleur" unit="%" scale={100} value={v.share} onChange={(x) => set({ share: x ?? 0.1 })} help="10 à 100 %." /> : null}
+        {v.pay === 'share' ? <NumericField name="share" label={tr("Part du travailleur")} unit="%" scale={100} value={v.share} onChange={(x) => set({ share: x ?? 0.1 })} help="10 à 100 %." /> : null}
       </InputSection>
-      <InputSection title="Vente">
-        <NumericField name="sellPrice" label="Prix de vente unitaire" optional value={v.sellPrice} onChange={(sellPrice) => set({ sellPrice })} />
-        <NumericField name="sellTax" label="Taxe sur la vente" unit="%" scale={100} value={v.sellTax} onChange={(x) => set({ sellTax: x ?? 0 })} help="Taxe sur le revenu (marché local) ou à l’export (global)." />
-        {v.kind === 'raw' ? <NumericField name="productionTax" label="Taxe de production (en nature)" unit="%" scale={100} value={v.productionTax} onChange={(x) => set({ productionTax: x ?? 0 })} help="10 % par défaut ; Resource Plants seulement." /> : null}
+      <InputSection title={tr("Vente")}>
+        <NumericField name="sellPrice" label={tr("Prix de vente unitaire")} optional value={v.sellPrice} onChange={(sellPrice) => set({ sellPrice })} />
+        <NumericField name="sellTax" label={tr("Taxe sur la vente")} unit="%" scale={100} value={v.sellTax} onChange={(x) => set({ sellTax: x ?? 0 })} help="Taxe sur le revenu (marché local) ou à l’export (global)." />
+        {v.kind === 'raw' ? <NumericField name="productionTax" label={tr("Taxe de production (en nature)")} unit="%" scale={100} value={v.productionTax} onChange={(x) => set({ productionTax: x ?? 0 })} help="10 % par défaut ; Resource Plants seulement." /> : null}
       </InputSection>
       {keys.length ? (
-        <InputSection title="Prix des intrants">
+        <InputSection title={tr("Prix des intrants")}>
           {keys.map((k) => (
             <NumericField key={k} name={`inputPrices.${k}`} label={itemLabel(k as never)} optional value={v.inputPrices[k as never] ?? null} onChange={(x) => set({ inputPrices: { ...v.inputPrices, [k]: x } })} />
           ))}
         </InputSection>
       ) : null}
-      <AdvancedOptions title="Amortissement" active={v.investment !== null ? 1 : 0}>
-        <NumericField name="investment" label="Investissement à amortir" unit="gold" optional value={v.investment} onChange={(investment) => set({ investment })} help="Fondation + améliorations, dans la même monnaie que les prix." />
-        <NumericField name="shiftsPerDay" label="Postes par jour" value={v.shiftsPerDay} onChange={(x) => set({ shiftsPerDay: x ?? 0 })} />
+      <AdvancedOptions title={tr("Amortissement")} active={v.investment !== null ? 1 : 0}>
+        <NumericField name="investment" label={tr("Investissement à amortir")} unit="gold" optional value={v.investment} onChange={(investment) => set({ investment })} help="Fondation + améliorations, dans la même monnaie que les prix." />
+        <NumericField name="shiftsPerDay" label={tr("Postes par jour")} value={v.shiftsPerDay} onChange={(x) => set({ shiftsPerDay: x ?? 0 })} />
       </AdvancedOptions>
     </>
   );
@@ -97,12 +98,12 @@ function Results({ r: calc, input: i }: { r: { result: ProfitResult }; input: Pr
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone={neg ? 'danger' : 'accent'} label="Marge nette du poste" value={r.net === null ? null : (neg ? '−' : '') + fmtGold(Math.abs(r.net))} testId="profit-net"
+          <ResultMetric size="primary" tone={neg ? 'danger' : 'accent'} label={tr("Marge nette du poste")} value={r.net === null ? null : (neg ? '−' : '') + fmtGold(Math.abs(r.net))} testId="profit-net"
             sub={r.net === null ? 'Prix de vente et d’intrants à saisir' : `${fmtNum(r.ownerUnits, 2)} unités pour le propriétaire`} />
         </div>
-        <ResultMetric label="Par unité vendue" value={r.perUnit === null ? null : fmtNum(r.perUnit, 4)} />
-        <ResultMetric label="Pour 100 énergie" value={r.per100Energy === null ? null : fmtNum(r.per100Energy, 2)} />
-        <ResultMetric label="Amortissement" value={r.paybackShifts === null ? null : fmtInt(r.paybackShifts)} unit="postes" sub={r.paybackDays === null ? 'investissement à saisir' : `≈ ${fmtNum(r.paybackDays, 1)} jours`} />
+        <ResultMetric label={tr("Par unité vendue")} value={r.perUnit === null ? null : fmtNum(r.perUnit, 4)} />
+        <ResultMetric label={tr("Pour 100 énergie")} value={r.per100Energy === null ? null : fmtNum(r.per100Energy, 2)} />
+        <ResultMetric label={tr("Amortissement")} value={r.paybackShifts === null ? null : fmtInt(r.paybackShifts)} unit="postes" sub={r.paybackDays === null ? 'investissement à saisir' : `≈ ${fmtNum(r.paybackDays, 1)} jours`} />
       </MetricGrid>
       <ResultBreakdown
         rows={[
@@ -116,7 +117,7 @@ function Results({ r: calc, input: i }: { r: { result: ProfitResult }; input: Pr
           { label: 'Marge nette', value: r.net === null ? null : fmtGold(r.net), strong: true },
         ]}
       />
-      {i.kind === 'raw' ? <Notice tone="info">Une Resource Plant n’a pas d’intrant ; la taxe de production prélève une part de la sortie en nature.</Notice> : null}
+      {i.kind === 'raw' ? <Notice tone="info">{tr("Une Resource Plant n’a pas d’intrant ; la taxe de production prélève une part de la sortie en nature.")}</Notice> : null}
     </>
   );
 }

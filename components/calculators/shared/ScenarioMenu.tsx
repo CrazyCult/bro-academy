@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { Bookmark, FolderOpen, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { deleteScenario, saveScenario, type SavedScenario } from '@/lib/local/store';
@@ -59,11 +60,11 @@ export function ScenarioMenu({
           }}
         >
           <label className="flex min-w-[14rem] flex-1 flex-col gap-1">
-            <span className="label">Nom du scénario</span>
-            <input className="field" value={name} maxLength={80} autoFocus onChange={(e) => setName(e.target.value)} placeholder="ex. Force 120 avant la guerre" />
+            <span className="label">{tr("Nom du scénario")}</span>
+            <input className="field" value={name} maxLength={80} autoFocus onChange={(e) => setName(e.target.value)} placeholder={tr("ex. Force 120 avant la guerre")} />
           </label>
-          <button type="submit" className="btn btn-sm btn-primary">Enregistrer</button>
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setMode('idle')} aria-label="Annuler">
+          <button type="submit" className="btn btn-sm btn-primary">{tr("Enregistrer")}</button>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setMode('idle')} aria-label={tr("Annuler")}>
             <X size={15} aria-hidden="true" />
           </button>
         </form>

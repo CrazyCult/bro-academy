@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CATEGORIES, PUBLISHED_SHEETS, type CategoryId } from '@/lib/catalog';
@@ -50,10 +51,10 @@ export function LibraryList() {
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <div className="relative w-full md:max-w-[360px]">
           <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-          <label htmlFor="lib-q" className="sr-only">Filtrer les fiches</label>
-          <input id="lib-q" className="field pl-9" placeholder="Filtrer : numéro, sujet, mot-clé…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <label htmlFor="lib-q" className="sr-only">{tr("Filtrer les fiches")}</label>
+          <input id="lib-q" className="field pl-9" placeholder={tr("Filtrer : numéro, sujet, mot-clé…")} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <div className="scroll-x flex gap-1.5" role="group" aria-label="Catégories">
+        <div className="scroll-x flex gap-1.5" role="group" aria-label={tr("Catégories")}>
           <button type="button" className="btn btn-sm flex-none" aria-pressed={cat === 'all'} onClick={() => setCat('all')} style={cat === 'all' ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}>
             Toutes <span className="num text-muted">{PUBLISHED_SHEETS.length}</span>
           </button>
@@ -85,9 +86,9 @@ export function LibraryList() {
         </ul>
       ) : (
         <div className="panel panel-pad">
-          <p className="m-0 font-semibold">Aucune fiche publiée ne correspond.</p>
-          <p className="meta mt-1 mb-3">Essaie « force », « convoi », « élections », « entrepôt » ou un numéro de fiche (01 à 34).</p>
-          <button type="button" className="btn btn-sm" onClick={() => { setCat('all'); setQ(''); }}>Effacer les filtres</button>
+          <p className="m-0 font-semibold">{tr("Aucune fiche publiée ne correspond.")}</p>
+          <p className="meta mt-1 mb-3">{tr("Essaie « force », « convoi », « élections », « entrepôt » ou un numéro de fiche (01 à 34).")}</p>
+          <button type="button" className="btn btn-sm" onClick={() => { setCat('all'); setQ(''); }}>{tr("Effacer les filtres")}</button>
         </div>
       )}
     </div>

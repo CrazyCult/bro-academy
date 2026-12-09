@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtDuration, fmtGold, fmtNum } from '@/lib/formatting';
 import { ALL_ORDERS, NO_REDUCTIONS, multiPlan, orderKey, orderLabel, type MultiInput, type MultiResult, type OrderResult } from '@/lib/formulas/training';
@@ -60,7 +61,7 @@ function Inputs({ value: v, onChange }: { value: PlanUi; onChange: (n: PlanUi) =
   const set = (p: Partial<PlanUi>) => onChange({ ...v, ...p });
   return (
     <>
-      <InputSection title="Compétences : actuelles → cibles" cols={1}>
+      <InputSection title={tr("Compétences : actuelles → cibles")} cols={1}>
         {SKILLS.map((s) => (
           <div key={s} className="grid grid-cols-2 gap-3">
             <NumericField name={`current.${s}`} label={`${SKILL_LABELS[s]} actuelle`} unit="pts" integer value={v.current[s]} onChange={(x) => set({ current: { ...v.current, [s]: x ?? 0 } })} />
@@ -68,19 +69,19 @@ function Inputs({ value: v, onChange }: { value: PlanUi; onChange: (n: PlanUi) =
           </div>
         ))}
       </InputSection>
-      <InputSection title="Ordre et objectif" cols={1}>
+      <InputSection title={tr("Ordre et objectif")} cols={1}>
         <SelectField
           name="order"
-          label="Ordre étudié"
+          label={tr("Ordre étudié")}
           value={orderKey(v.order)}
           options={ALL_ORDERS.map((o) => ({ value: orderKey(o), label: orderLabel(o) }))}
           onChange={(k) => set({ order: k.split('>') as SkillId[] })}
         />
-        <SelectField name="objective" label="Objectif pour classer les ordres" value={v.objective} options={OBJECTIVES} onChange={(objective) => set({ objective })} help="Aucun ordre n’est « optimal » sans objectif : le classement dépend de celui-ci." />
+        <SelectField name="objective" label={tr("Objectif pour classer les ordres")} value={v.objective} options={OBJECTIVES} onChange={(objective) => set({ objective })} help="Aucun ordre n’est « optimal » sans objectif : le classement dépend de celui-ci." />
       </InputSection>
-      <AdvancedOptions title="Réductions de durée et niveau" active={countReductions(v.reductions) + (v.playerLevel !== null ? 1 : 0)} summary={reductionsSummary(v.reductions)}>
+      <AdvancedOptions title={tr("Réductions de durée et niveau")} active={countReductions(v.reductions) + (v.playerLevel !== null ? 1 : 0)} summary={reductionsSummary(v.reductions)}>
         <ReductionFields value={v.reductions} onChange={(reductions) => set({ reductions })} withPremium />
-        <NumericField name="playerLevel" label="Niveau joueur" integer optional value={v.playerLevel} onChange={(playerLevel) => set({ playerLevel })} help="Ajoute la part du niveau au paramètre b." />
+        <NumericField name="playerLevel" label={tr("Niveau joueur")} integer optional value={v.playerLevel} onChange={(playerLevel) => set({ playerLevel })} help="Ajoute la part du niveau au paramètre b." />
       </AdvancedOptions>
     </>
   );
@@ -96,24 +97,24 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Coût global" value={fmtGold(r.chosen.cost)} unit="gold" sub="Identique quel que soit l’ordre" />
+          <ResultMetric size="primary" tone="accent" label={tr("Coût global")} value={fmtGold(r.chosen.cost)} unit="gold" sub="Identique quel que soit l’ordre" />
         </div>
-        <ResultMetric label="Durée totale (ordre étudié)" value={fmtDuration(c.seconds)} sub={orderLabel(c.order)} />
+        <ResultMetric label={tr("Durée totale (ordre étudié)")} value={fmtDuration(c.seconds)} sub={orderLabel(c.order)} />
         <ResultMetric
-          label="Écart avec l’ordre le plus favorable"
+          label={tr("Écart avec l’ordre le plus favorable")}
           value={objectiveTime(c, i.objective) === best ? '0' : `+${fmtDuration(objectiveTime(c, i.objective) - best)}`}
           sub={objLabel}
         />
-        <ResultMetric label="Paramètre b (compétences)" value={`${fmtNum(r.bBefore, 1)} → ${fmtNum(r.bAfter, 1)}`} unit="pts" sub="Contribution au bonus productif" />
+        <ResultMetric label={tr("Paramètre b (compétences)")} value={`${fmtNum(r.bBefore, 1)} → ${fmtNum(r.bAfter, 1)}`} unit="pts" sub="Contribution au bonus productif" />
       </MetricGrid>
 
       <ChartPanel
-        title="Durée par ordre d’entraînement"
+        title={tr("Durée par ordre d’entraînement")}
         unit="durée, segments par compétence"
         table={
           <div className="scroll-x">
             <table className="tbl">
-              <thead><tr><th>Ordre</th><th className="n">Durée totale</th><th className="n">Force atteinte</th><th className="n">Éducation atteinte</th><th className="n">Économie atteinte</th></tr></thead>
+              <thead><tr><th>{tr("Ordre")}</th><th className="n">{tr("Durée totale")}</th><th className="n">{tr("Force atteinte")}</th><th className="n">{tr("Éducation atteinte")}</th><th className="n">{tr("Économie atteinte")}</th></tr></thead>
               <tbody>
                 {r.orders.map((o) => (
                   <tr key={orderKey(o.order)}>
@@ -148,13 +149,13 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
         </p>
       </ChartPanel>
 
-      <Disclosure title="Séquence de l’ordre étudié" open meta={orderLabel(c.order)}>
+      <Disclosure title={tr("Séquence de l’ordre étudié")} open meta={orderLabel(c.order)}>
         <div className="scroll-x">
           <table className="tbl">
-            <thead><tr><th>Étape</th><th className="n">Coût</th><th className="n">Durée</th><th className="n">Fin (cumul)</th><th className="n">b après</th></tr></thead>
+            <thead><tr><th>{tr("Étape")}</th><th className="n">{tr("Coût")}</th><th className="n">{tr("Durée")}</th><th className="n">{tr("Fin (cumul)")}</th><th className="n">{tr("b après")}</th></tr></thead>
             <tbody>
               {c.segments.length === 0 ? (
-                <tr><td colSpan={5} className="meta">Toutes les cibles sont déjà atteintes.</td></tr>
+                <tr><td colSpan={5} className="meta">{tr("Toutes les cibles sont déjà atteintes.")}</td></tr>
               ) : (
                 c.segments.map((s) => (
                   <tr key={s.skill}>

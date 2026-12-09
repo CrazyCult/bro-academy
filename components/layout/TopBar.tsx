@@ -5,18 +5,50 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { activeRuleset } from '@/lib/rules/registry';
+import { useLocale } from '@/components/i18n/LocaleProvider';
+import { LOCALES, LOCALE_META, localePath } from '@/lib/i18n';
+import { tr } from '@/lib/tr';
 import { NavContent } from './NavContent';
 import { SearchButton } from './SearchDialog';
 import { ThemeToggle } from './ThemeToggle';
 
 export function Wordmark() {
+  const locale = useLocale();
   return (
-    <Link href="/fr/" className="flex items-baseline gap-1.5 no-underline" aria-label="BRO Academy, accueil">
+    <Link href={`/${locale}/`} className="flex items-baseline gap-1.5 no-underline" aria-label={tr('BRO Academy, accueil')}>
       <span className="text-[17px] font-extrabold tracking-tight" style={{ color: 'var(--accent)' }}>
         BRO
       </span>
-      <span className="text-[17px] font-semibold tracking-tight">Academy</span>
+      <span className="text-[17px] font-semibold tracking-tight">{tr("Academy")}</span>
     </Link>
+  );
+}
+
+/** Bascule de langue : même page, autre préfixe ; la requête (?s=…) est conservée côté client. */
+function LanguageSwitch({ pathname }: { pathname: string }) {
+  const locale = useLocale();
+  return (
+    <span className="flex items-center gap-1" role="group" aria-label={tr('Langue')}>
+      {LOCALES.map((l) => (
+        <a
+          key={l}
+          href={localePath(l, pathname)}
+          hrefLang={l}
+          lang={l}
+          className="tag no-underline"
+          aria-current={l === locale ? 'true' : undefined}
+          title={LOCALE_META[l].name}
+          style={l === locale ? { borderColor: 'var(--accent)', color: 'var(--text)' } : undefined}
+          onClick={(e) => {
+            if (l === locale) return e.preventDefault();
+            e.preventDefault();
+            window.location.href = localePath(l, window.location.pathname) + window.location.search + window.location.hash;
+          }}
+        >
+          {LOCALE_META[l].label}
+        </a>
+      ))}
+    </span>
   );
 }
 
@@ -60,7 +92,7 @@ export function TopBar() {
           ref={menuBtn}
           type="button"
           className="btn btn-ghost btn-sm xl:hidden"
-          aria-label="Ouvrir le menu"
+          aria-label={tr("Ouvrir le menu")}
           aria-expanded={drawer}
           aria-controls="app-drawer"
           onClick={() => setDrawer(true)}
@@ -80,9 +112,7 @@ export function TopBar() {
           <span className="tag num hidden sm:inline-flex" title={activeRuleset.gameVersion}>
             {activeRuleset.label}
           </span>
-          <span className="tag hidden sm:inline-flex" title="Seule langue disponible pour l’instant">
-            FR
-          </span>
+          <LanguageSwitch pathname={pathname ?? '/'} />
           <span className="hidden md:inline-flex">
             <ThemeToggle />
           </span>
@@ -94,12 +124,12 @@ export function TopBar() {
           <div className="absolute inset-0" style={{ background: 'color-mix(in srgb, var(--bg) 70%, transparent)' }} onClick={() => setDrawer(false)} />
           <nav
             id="app-drawer"
-            aria-label="Navigation principale"
+            aria-label={tr("Navigation principale")}
             className="absolute inset-y-0 left-0 flex w-[290px] max-w-[85vw] flex-col overflow-y-auto border-r border-line bg-surface"
           >
             <div className="flex h-14 items-center justify-between border-b border-line px-3">
               <Wordmark />
-              <button type="button" className="btn btn-ghost btn-sm" aria-label="Fermer le menu" autoFocus onClick={() => { setDrawer(false); menuBtn.current?.focus(); }}>
+              <button type="button" className="btn btn-ghost btn-sm" aria-label={tr("Fermer le menu")} autoFocus onClick={() => { setDrawer(false); menuBtn.current?.focus(); }}>
                 <X size={20} aria-hidden="true" />
               </button>
             </div>

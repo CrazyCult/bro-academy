@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { Plus, Trash2 } from 'lucide-react';
 import { z } from 'zod';
 import { fmtGold, fmtInt } from '@/lib/formatting';
@@ -31,12 +32,12 @@ function Inputs({ value: v, onChange }: { value: WarehouseInput; onChange: (n: W
   const setItem = (k: number, p: Partial<WarehouseInput['items'][number]>) => set({ items: v.items.map((x, j) => (j === k ? { ...x, ...p } : x)) });
   return (
     <>
-      <InputSection title="Location">
-        <NumericField name="level" label="Niveau d’entrepôt" integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} slider={{ min: 1, max: rs.warehouse.maxLevel.value }} />
-        <NumericField name="weeks" label="Semaines de location" integer value={v.weeks} onChange={(x) => set({ weeks: x ?? 1 })} />
+      <InputSection title={tr("Location")}>
+        <NumericField name="level" label={tr("Niveau d’entrepôt")} integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} slider={{ min: 1, max: rs.warehouse.maxLevel.value }} />
+        <NumericField name="weeks" label={tr("Semaines de location")} integer value={v.weeks} onChange={(x) => set({ weeks: x ?? 1 })} />
       </InputSection>
       <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="micro mb-3 p-0 text-muted">Ce que tu veux entreposer</legend>
+        <legend className="micro mb-3 p-0 text-muted">{tr("Ce que tu veux entreposer")}</legend>
         <div className="flex flex-col gap-3">
           {v.items.map((it, k) => (
             <div key={k} className="rounded-xl border border-line p-3">
@@ -50,11 +51,11 @@ function Inputs({ value: v, onChange }: { value: WarehouseInput; onChange: (n: W
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <SelectField name={`items.${k}.family`} label="Type" value={it.family} options={FAMILIES.map((f) => ({ value: f, label: WAREHOUSE_FAMILY_LABELS[f] }))} onChange={(family) => setItem(k, { family })} />
-                {TIERED.has(it.family) ? <SelectField name={`items.${k}.tier`} label="Tier" value={String(it.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => setItem(k, { tier: Number(t) })} /> : <div />}
-                <NumericField name={`items.${k}.quantity`} label="Quantité" integer value={it.quantity} onChange={(x) => setItem(k, { quantity: x ?? 0 })} />
-                <NumericField name={`items.${k}.shelfRoom`} label="Place libre sur l’étagère" integer optional value={it.shelfRoom} onChange={(shelfRoom) => setItem(k, { shelfRoom })} />
-                <NumericField name={`items.${k}.price`} label="Prix moyen global" optional value={it.price} onChange={(price) => setItem(k, { price })} />
+                <SelectField name={`items.${k}.family`} label={tr("Type")} value={it.family} options={FAMILIES.map((f) => ({ value: f, label: WAREHOUSE_FAMILY_LABELS[f] }))} onChange={(family) => setItem(k, { family })} />
+                {TIERED.has(it.family) ? <SelectField name={`items.${k}.tier`} label={tr("Tier")} value={String(it.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => setItem(k, { tier: Number(t) })} /> : <div />}
+                <NumericField name={`items.${k}.quantity`} label={tr("Quantité")} integer value={it.quantity} onChange={(x) => setItem(k, { quantity: x ?? 0 })} />
+                <NumericField name={`items.${k}.shelfRoom`} label={tr("Place libre sur l’étagère")} integer optional value={it.shelfRoom} onChange={(shelfRoom) => setItem(k, { shelfRoom })} />
+                <NumericField name={`items.${k}.price`} label={tr("Prix moyen global")} optional value={it.price} onChange={(price) => setItem(k, { price })} />
               </div>
             </div>
           ))}
@@ -76,14 +77,14 @@ function Results({ r: calc, input: i }: { r: { result: WarehouseResult }; input:
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone="accent" label={`Loyer du niveau ${i.level}`} value={`${fmtGold(r.rent)} gold`} testId="warehouse-rent" sub={`pour 7 jours ; ${fmtGold(r.periodCost)} gold sur ${i.weeks} semaine${i.weeks > 1 ? 's' : ''}`} />
         </div>
-        <ResultMetric label="Niveau minimal pour tout" value={r.minLevelAll === null ? null : String(r.minLevelAll)} sub={r.minLevelRent === null ? 'au-delà du niveau 10' : `${fmtGold(r.minLevelRent)} gold / 7 jours`} />
-        <ResultMetric label="Par jour" value={fmtGold(r.rentPerDay)} unit="gold" />
-        <ResultMetric label="Rachat à l’expiration" value={r.expiryGold === null ? null : fmtGold(r.expiryGold)} unit="gold" sub={r.expiryGold === null ? 'place libre et prix à saisir' : '50 % du prix, surplus hors étagères'} />
+        <ResultMetric label={tr("Niveau minimal pour tout")} value={r.minLevelAll === null ? null : String(r.minLevelAll)} sub={r.minLevelRent === null ? 'au-delà du niveau 10' : `${fmtGold(r.minLevelRent)} gold / 7 jours`} />
+        <ResultMetric label={tr("Par jour")} value={fmtGold(r.rentPerDay)} unit="gold" />
+        <ResultMetric label={tr("Rachat à l’expiration")} value={r.expiryGold === null ? null : fmtGold(r.expiryGold)} unit="gold" sub={r.expiryGold === null ? 'place libre et prix à saisir' : '50 % du prix, surplus hors étagères'} />
       </MetricGrid>
-      {r.rows.some((x) => !x.fits) ? <Notice tone="warning">Le dépôt d’une ligne dépasse la place de ce niveau : le jeu refuse le surplus.</Notice> : null}
+      {r.rows.some((x) => !x.fits) ? <Notice tone="warning">{tr("Le dépôt d’une ligne dépasse la place de ce niveau : le jeu refuse le surplus.")}</Notice> : null}
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <thead><tr><th>Objet</th><th className="n">Quantité</th><th className="n">Place</th><th className="n">Surplus</th><th className="n">Niveau min.</th><th className="n">Rachat</th></tr></thead>
+          <thead><tr><th>{tr("Objet")}</th><th className="n">{tr("Quantité")}</th><th className="n">{tr("Place")}</th><th className="n">{tr("Surplus")}</th><th className="n">{tr("Niveau min.")}</th><th className="n">{tr("Rachat")}</th></tr></thead>
           <tbody>
             {r.rows.map((x, k) => (
               <tr key={k}>
@@ -100,7 +101,7 @@ function Results({ r: calc, input: i }: { r: { result: WarehouseResult }; input:
       </div>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="meta px-3 pt-2 text-left">Loyer par niveau (7 jours)</caption>
+          <caption className="meta px-3 pt-2 text-left">{tr("Loyer par niveau (7 jours)")}</caption>
           <tbody><tr>{r.rentTable.map((x) => <td key={x.level} className="n"><span className="meta block">niv. {x.level}</span>{fmtInt(x.rent)}</td>)}</tr></tbody>
         </table>
       </div>

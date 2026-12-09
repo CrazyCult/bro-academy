@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { BookOpen, Calculator, Save, Star, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -62,16 +63,16 @@ export function ProfilePage() {
   return (
     <div className="flex max-w-[1000px] flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <div className="micro text-muted">Paramètres</div>
-        <h1 className="h1 m-0">Mon profil et mes données</h1>
+        <div className="micro text-muted">{tr("Paramètres")}</div>
+        <h1 className="h1 m-0">{tr("Mon profil et mes données")}</h1>
         <p className="m-0 max-w-[70ch] text-muted">
           Tout reste dans ce navigateur : aucun compte, aucun identifiant ni jeton Parlamentum, aucun envoi. Le profil ne lit pas le jeu et ne le modifie pas ; il sert seulement à remplir les calculateurs quand tu cliques « Utiliser mon profil ».
         </p>
-        {!available ? <p className="m-0 font-semibold" style={{ color: 'var(--warning)' }}>Stockage local indisponible dans ce navigateur (mode privé ?) : rien ne pourra être enregistré.</p> : null}
+        {!available ? <p className="m-0 font-semibold" style={{ color: 'var(--warning)' }}>{tr("Stockage local indisponible dans ce navigateur (mode privé ?) : rien ne pourra être enregistré.")}</p> : null}
       </header>
 
       <section aria-labelledby="p-h" className="panel panel-pad">
-        <h2 id="p-h" className="h2 m-0 mb-1">Profil joueur</h2>
+        <h2 id="p-h" className="h2 m-0 mb-1">{tr("Profil joueur")}</h2>
         <p className="meta mt-0 mb-4">
           {profile ? `Enregistré le ${new Date(profile.updatedAt).toLocaleString('fr-FR')}. ` : 'Aucun profil enregistré. '}
           Recopie tes valeurs depuis le jeu ; le site ne les vérifie pas.
@@ -98,7 +99,7 @@ export function ProfilePage() {
           ))}
           <label className="flex min-h-[40px] items-center gap-3 self-end">
             <input type="checkbox" className="h-[18px] w-[18px]" style={{ accentColor: 'var(--accent-solid)' }} checked={d.premium} onChange={(e) => setDraft({ ...d, premium: e.target.checked })} />
-            <span className="label">Premium actif</span>
+            <span className="label">{tr("Premium actif")}</span>
           </label>
           <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-3">
             <button type="submit" className="btn btn-primary btn-sm" disabled={!valid || !available}>
@@ -122,7 +123,7 @@ export function ProfilePage() {
       </section>
 
       <section aria-labelledby="f-h">
-        <h2 id="f-h" className="h2 m-0 mb-3">Favoris <span className="num text-muted">{favorites.length}</span></h2>
+        <h2 id="f-h" className="h2 m-0 mb-3">{tr("Favoris")} <span className="num text-muted">{favorites.length}</span></h2>
         {favorites.length ? (
           <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
             {favorites.map((f) => {
@@ -142,26 +143,26 @@ export function ProfilePage() {
             })}
           </ul>
         ) : (
-          <p className="meta m-0">Aucun favori. Utilise l’étoile « Favori » sur une fiche ou un calculateur.</p>
+          <p className="meta m-0">{tr("Aucun favori. Utilise l’étoile « Favori » sur une fiche ou un calculateur.")}</p>
         )}
       </section>
 
       <section aria-labelledby="s-h">
-        <h2 id="s-h" className="h2 m-0 mb-3">Scénarios enregistrés <span className="num text-muted">{scenarios.length}</span></h2>
+        <h2 id="s-h" className="h2 m-0 mb-3">{tr("Scénarios enregistrés")} <span className="num text-muted">{scenarios.length}</span></h2>
         {scenarios.length ? (
           <div className="scroll-x rounded-xl border border-line bg-surface">
             <table className="tbl">
-              <thead><tr><th>Nom</th><th>Outil</th><th>Enregistré</th><th className="n">Actions</th></tr></thead>
+              <thead><tr><th>{tr("Nom")}</th><th>{tr("Outil")}</th><th>{tr("Enregistré")}</th><th className="n">{tr("Actions")}</th></tr></thead>
               <tbody>
                 {[...scenarios].reverse().map((s) => {
                   const tool = getTool(s.toolId);
                   return (
                     <tr key={s.id}>
-                      <td className="font-semibold">{s.name}{s.b !== undefined ? <span className="tag ml-2">A/B</span> : null}</td>
+                      <td className="font-semibold">{s.name}{s.b !== undefined ? <span className="tag ml-2">{tr("A/B")}</span> : null}</td>
                       <td>{tool?.title ?? s.toolId}</td>
                       <td className="whitespace-nowrap">{new Date(s.savedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}{s.rulesetId !== rs.id ? <span className="meta block">référentiel {s.rulesetId}</span> : null}</td>
                       <td className="n whitespace-nowrap">
-                        {tool ? <a className="btn btn-sm" href={scenarioHref(toolHref(tool.id), tool.id, s.rulesetId, s.a, s.b ?? null)}>Ouvrir</a> : null}
+                        {tool ? <a className="btn btn-sm" href={scenarioHref(toolHref(tool.id), tool.id, s.rulesetId, s.a, s.b ?? null)}>{tr("Ouvrir")}</a> : null}
                         <button type="button" className="btn btn-sm btn-ghost ml-1" aria-label={`Supprimer « ${s.name} »`} onClick={() => deleteScenario(s.id)}>
                           <Trash2 size={15} aria-hidden="true" />
                         </button>
@@ -173,13 +174,13 @@ export function ProfilePage() {
             </table>
           </div>
         ) : (
-          <p className="meta m-0">Aucun scénario. Dans un calculateur, « Enregistrer » garde les entrées (A et B) sous un nom.</p>
+          <p className="meta m-0">{tr("Aucun scénario. Dans un calculateur, « Enregistrer » garde les entrées (A et B) sous un nom.")}</p>
         )}
       </section>
 
       <section aria-labelledby="c-h" className="rounded-xl border p-4" style={{ borderColor: 'color-mix(in srgb, var(--danger) 40%, transparent)' }}>
-        <h2 id="c-h" className="h3 m-0 mb-1">Effacer toutes les données locales</h2>
-        <p className="meta mt-0 mb-3">Profil, favoris, scénarios et thème de ce navigateur. Irréversible.</p>
+        <h2 id="c-h" className="h3 m-0 mb-1">{tr("Effacer toutes les données locales")}</h2>
+        <p className="meta mt-0 mb-3">{tr("Profil, favoris, scénarios et thème de ce navigateur. Irréversible.")}</p>
         <button
           type="button"
           className="btn btn-sm"

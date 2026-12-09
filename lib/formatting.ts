@@ -1,11 +1,15 @@
+import { LOCALE_META, getRenderLocale } from '@/lib/i18n';
+
 /**
- * Formatage FR. La mise en forme est séparée des valeurs brutes :
- * on ne reparse jamais une valeur formatée (Partie B §10).
+ * Formatage selon la langue de rendu (français par défaut). La mise en forme est séparée
+ * des valeurs brutes : on ne reparse jamais une valeur formatée (Partie B §10).
  */
 const NNBSP = ' ';
+const intl = () => LOCALE_META[getRenderLocale()].intl;
+const en = () => getRenderLocale() === 'en';
 
 export function fmtNum(n: number, maxDecimals = 2, minDecimals = 0): string {
-  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: maxDecimals, minimumFractionDigits: minDecimals }).format(n);
+  return new Intl.NumberFormat(intl(), { maximumFractionDigits: maxDecimals, minimumFractionDigits: minDecimals }).format(n);
 }
 
 export function fmtInt(n: number): string {
@@ -23,7 +27,7 @@ export function fmtSigned(n: number, f: (x: number) => string = (x) => fmtNum(x)
 }
 
 export function fmtPct(fraction: number, decimals = 1): string {
-  return fmtNum(fraction * 100, decimals) + NNBSP + '%';
+  return fmtNum(fraction * 100, decimals) + (en() ? '' : NNBSP) + '%';
 }
 
 export function fmtPoints(fraction: number, decimals = 1): string {
@@ -39,7 +43,7 @@ export function fmtDuration(totalSeconds: number): string {
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   const parts: string[] = [];
-  if (d) parts.push(`${d}${NNBSP}j`);
+  if (d) parts.push(`${d}${NNBSP}${en() ? 'd' : 'j'}`);
   if (h) parts.push(`${h}${NNBSP}h`);
   if (m) parts.push(`${m}${NNBSP}min`);
   if (sec && d === 0 && h === 0) parts.push(`${sec}${NNBSP}s`);
@@ -48,13 +52,13 @@ export function fmtDuration(totalSeconds: number): string {
 
 export function fmtDateIso(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(intl(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)),
   );
 }
 
 export function fmtDateTime(ms: number, timeZone?: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(intl(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -73,6 +77,7 @@ export type ParseResult = { ok: true; value: number | null } | { ok: false; mess
  * Refuse les formes ambiguës (« 1.234 ») au lieu de les interpréter en silence.
  */
 export function parseFrNumber(raw: string, opts: { integer?: boolean; optional?: boolean } = {}): ParseResult {
+  if (en()) return parseEnNumber(raw, opts);
   const t = raw.trim();
   if (t === '') return opts.optional ? { ok: true, value: null } : { ok: false, message: 'Valeur requise.' };
   const compact = t.replace(/[\s  ]/g, '');
@@ -87,7 +92,24 @@ export function parseFrNumber(raw: string, opts: { integer?: boolean; optional?:
   return { ok: true, value: v };
 }
 
+/** Saisie EN : « 3,339 » ou « 3339 », « 12.5 ». Refuse « 1,5 » (virgule ambiguë). */
+export function parseEnNumber(raw: string, opts: { integer?: boolean; optional?: boolean } = {}): ParseResult {
+  const t = raw.trim();
+  if (t === '') return opts.optional ? { ok: true, value: null } : { ok: false, message: 'Value required.' };
+  const compact = t.replace(/[\s  ]/g, '');
+  if (/,/.test(compact) && !/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(compact)) {
+    return { ok: false, message: 'Ambiguous input: use a comma for thousands and a dot for decimals.' };
+  }
+  const norm = compact.replace(/,/g, '');
+  if (!/^[-−]?\d+(\.\d+)?$/.test(norm) && !/^[-−]?\.\d+$/.test(norm)) return { ok: false, message: 'Invalid number.' };
+  const v = Number(norm.replace('−', '-'));
+  if (!Number.isFinite(v)) return { ok: false, message: 'Invalid number.' };
+  if (opts.integer && !Number.isInteger(v)) return { ok: false, message: 'Whole number expected.' };
+  return { ok: true, value: v };
+}
+
 export function toFieldString(v: number | null | undefined): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '';
+  if (en()) return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 6, useGrouping: Math.abs(v) >= 10000 }).format(v);
   return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 6, useGrouping: Math.abs(v) >= 10000 }).format(v).replace(/ | /g, ' ');
 }

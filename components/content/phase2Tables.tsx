@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { fmtDuration, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { weaponsPer10 } from '@/lib/formulas/combat';
 import { damagePerWeaponU29, strike, type StrikeInput } from '@/lib/formulas/combat-u29';
@@ -31,7 +32,7 @@ export function UpgradeCostTable({ to = 10 }: { to?: number }) {
   let burn = 0;
   return (
     <Tbl caption="Coût d’amélioration par niveau (hors EXP d’entreprise, non chiffrée)">
-      <thead><tr><th className="n">Vers le niveau</th><th className="n">Gold</th><th className="n">Unités brûlées</th><th className="n">Cumul gold depuis 1</th><th className="n">Cumul brûlé depuis 1</th></tr></thead>
+      <thead><tr><th className="n">{tr("Vers le niveau")}</th><th className="n">{tr("Gold")}</th><th className="n">{tr("Unités brûlées")}</th><th className="n">{tr("Cumul gold depuis 1")}</th><th className="n">{tr("Cumul brûlé depuis 1")}</th></tr></thead>
       <tbody>
         {rows.map((n) => {
           const s = upgradeStep(rs, n);
@@ -54,12 +55,12 @@ export function CompanyStoresTable() {
   const c = rs.companies;
   return (
     <Tbl caption="Stocks d’une entreprise, par niveau d’entreprise (correctif du 6 décembre)">
-      <thead><tr><th>Stock</th><th className="n">Par niveau</th></tr></thead>
+      <thead><tr><th>{tr("Stock")}</th><th className="n">{tr("Par niveau")}</th></tr></thead>
       <tbody>
-        <tr><td>Produit d’un producteur de matière première</td><td className="n">{fmtInt(c.productStore.value.raw)}</td></tr>
-        <tr><td>Produit d’une usine</td><td className="n">{fmtInt(c.productStore.value.factory)}</td></tr>
+        <tr><td>{tr("Produit d’un producteur de matière première")}</td><td className="n">{fmtInt(c.productStore.value.raw)}</td></tr>
+        <tr><td>{tr("Produit d’une usine")}</td><td className="n">{fmtInt(c.productStore.value.factory)}</td></tr>
         {c.factoryRawStore.value.map((v, k) => <tr key={k}><td>Matière première d’une usine T{k + 1}</td><td className="n">{fmtInt(v)}</td></tr>)}
-        <tr><td>Chaque ligne d’input (industries légère et lourde)</td><td className="n">{fmtInt(c.inputLine.value)}</td></tr>
+        <tr><td>{tr("Chaque ligne d’input (industries légère et lourde)")}</td><td className="n">{fmtInt(c.inputLine.value)}</td></tr>
       </tbody>
     </Tbl>
   );
@@ -71,7 +72,7 @@ export function TierYieldTable() {
   const p = rs.production;
   return (
     <Tbl caption="Rendement des usines et matière consommée par tier">
-      <thead><tr><th>Tier</th><th className="n">Rendement</th><th className="n">Matière / unité</th><th className="n">Pétrole / billet</th></tr></thead>
+      <thead><tr><th>{tr("Tier")}</th><th className="n">{tr("Rendement")}</th><th className="n">{tr("Matière / unité")}</th><th className="n">{tr("Pétrole / billet")}</th></tr></thead>
       <tbody>
         {p.tierYield.value.map((y, k) => (
           <tr key={k}><td>T{k + 1}</td><td className="n">×{fmtNum(y, 2)}</td><td className="n">{fmtInt(p.rawPerUnit.value[k] ?? 0)}</td><td className="n">{fmtInt(p.ticketOilPerUnit.value[k] ?? 0)}</td></tr>
@@ -84,7 +85,7 @@ export function TierYieldTable() {
 export function SkillMultiplierTable({ profiles = [[1, 0, 0], [10, 25, 25], [25, 50, 50], [41, 100, 100], [60, 200, 200]] }: { profiles?: [number, number, number][] }) {
   return (
     <Tbl caption="Multiplicateur de compétence selon le profil">
-      <thead><tr><th className="n">Niveau</th><th className="n">Économie</th><th className="n">Éducation</th><th className="n">b</th><th className="n">Mskill</th></tr></thead>
+      <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Économie")}</th><th className="n">{tr("Éducation")}</th><th className="n">{tr("b")}</th><th className="n">{tr("Mskill")}</th></tr></thead>
       <tbody>
         {profiles.map(([lvl, eco, edu]) => {
           const b = skillB(rs, lvl, edu, eco);
@@ -98,7 +99,7 @@ export function SkillMultiplierTable({ profiles = [[1, 0, 0], [10, 25, 25], [25,
 export function FatigueTable({ energies = [10000, 12500, 15000, 20000, 30000] }: { energies?: number[] }) {
   return (
     <Tbl caption="Énergie de travail effective dans la journée (courbe Formula Reference, statut : conflit de sources)">
-      <thead><tr><th className="n">Énergie dépensée</th><th className="n">Effective</th><th className="n">Effective Premium</th></tr></thead>
+      <thead><tr><th className="n">{tr("Énergie dépensée")}</th><th className="n">{tr("Effective")}</th><th className="n">{tr("Effective Premium")}</th></tr></thead>
       <tbody>
         {energies.map((e) => <tr key={e}><td className="n">{fmtInt(e)}</td><td className="n">{fmtInt(effectiveEnergy(rs, e, false))}</td><td className="n">{fmtInt(effectiveEnergy(rs, e, true))}</td></tr>)}
       </tbody>
@@ -123,7 +124,7 @@ export function ProductionUnits(props: Partial<ProductionInput> & { per10?: bool
 export function TaxExamples({ rate = 0.1, amounts = [0.05, 0.99, 10, 123.45] }: { rate?: number; amounts?: number[] }) {
   return (
     <Tbl caption={`Taxe au taux de ${fmtPct(rate, 0)} : arrondi au centime inférieur, minimum 0,01`}>
-      <thead><tr><th className="n">Montant</th><th className="n">Taxe</th><th className="n">Reste</th></tr></thead>
+      <thead><tr><th className="n">{tr("Montant")}</th><th className="n">{tr("Taxe")}</th><th className="n">{tr("Reste")}</th></tr></thead>
       <tbody>
         {amounts.map((a) => {
           const t = moneyTax(rs, a, rate);
@@ -140,7 +141,7 @@ export function FoodTable() {
   const e = rs.energy;
   return (
     <Tbl caption={`Nourriture : ${e.foodDailyUnits.value.base} rations par jour UTC (${e.foodDailyUnits.value.premium} Premium)`}>
-      <thead><tr><th>Tier</th><th className="n">Énergie / ration</th><th className="n">Énergie max / jour</th><th className="n">Premium</th></tr></thead>
+      <thead><tr><th>{tr("Tier")}</th><th className="n">{tr("Énergie / ration")}</th><th className="n">{tr("Énergie max / jour")}</th><th className="n">{tr("Premium")}</th></tr></thead>
       <tbody>
         {e.foodEnergy.value.map((v, k) => (
           <tr key={k}><td>T{k + 1}</td><td className="n">{v}</td><td className="n">{fmtInt(v * e.foodDailyUnits.value.base)}</td><td className="n">{fmtInt(v * e.foodDailyUnits.value.premium)}</td></tr>
@@ -154,7 +155,7 @@ export function EnergyFillTable({ levels = [1, 5, 10, 20, 30, 41] }: { levels?: 
   const regen = rs.energy.regenPerMinute.value;
   return (
     <Tbl caption="Remplir la barre depuis zéro, sans bonus de régénération">
-      <thead><tr><th className="n">Niveau</th><th className="n">Énergie max</th><th className="n">Durée</th><th className="n">Coût en boissons</th></tr></thead>
+      <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Énergie max")}</th><th className="n">{tr("Durée")}</th><th className="n">{tr("Coût en boissons")}</th></tr></thead>
       <tbody>
         {levels.map((l) => {
           const m = energyMax(rs, l);
@@ -170,7 +171,7 @@ export function EnergyFillTable({ levels = [1, 5, 10, 20, 30, 41] }: { levels?: 
 export function WeaponsPerBlockTable({ levels = [1, 10, 20, 30, 41, 60, 90, 120] }: { levels?: number[] }) {
   return (
     <Tbl caption="Armes utilisées par bloc de 10 énergie selon le niveau">
-      <thead><tr><th className="n">Niveau</th><th className="n">Armes / 10 énergie</th></tr></thead>
+      <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Armes / 10 énergie")}</th></tr></thead>
       <tbody>{levels.map((l) => <tr key={l}><td className="n">{l}</td><td className="n">{weaponsPer10(rs, l)}</td></tr>)}</tbody>
     </Tbl>
   );
@@ -180,7 +181,7 @@ export function DamagePerWeaponTable({ strengths = [0, 25, 50, 100, 200, 300] }:
   const tiers = rs.combat.tierMultiplier.value;
   return (
     <Tbl caption="Dégâts de base par arme (avant bonus et tirage) selon la Force et le tier">
-      <thead><tr><th className="n">Force</th>{tiers.map((_, k) => <th key={k} className="n">T{k + 1}</th>)}</tr></thead>
+      <thead><tr><th className="n">{tr("Force")}</th>{tiers.map((_, k) => <th key={k} className="n">T{k + 1}</th>)}</tr></thead>
       <tbody>
         {strengths.map((s) => {
           const d = damagePerWeaponU29(rs, s);
@@ -207,13 +208,13 @@ export function SeatRulesTable() {
   const p = rs.politics;
   return (
     <Tbl caption="Tailles de parlement et seuils électoraux possibles">
-      <thead><tr><th>Paramètre</th><th>Valeurs</th></tr></thead>
+      <thead><tr><th>{tr("Paramètre")}</th><th>{tr("Valeurs")}</th></tr></thead>
       <tbody>
-        <tr><td>Nombre de sièges</td><td>{p.seatSizes.value.join(', ')}</td></tr>
-        <tr><td>Seuil électoral (part des voix valides de parti)</td><td>{p.thresholds.value.map((t) => fmtPct(t, 0)).join(', ')}</td></tr>
-        <tr><td>Électeur</td><td>niveau {p.voter.value.minLevel} et {p.voter.value.citizenDays} jours de citoyenneté</td></tr>
-        <tr><td>Durée d’un scrutin</td><td>{p.ballotHours.value} h</td></tr>
-        <tr><td>Cycle législatif</td><td>{p.cycleDays.value} jours</td></tr>
+        <tr><td>{tr("Nombre de sièges")}</td><td>{p.seatSizes.value.join(', ')}</td></tr>
+        <tr><td>{tr("Seuil électoral (part des voix valides de parti)")}</td><td>{p.thresholds.value.map((t) => fmtPct(t, 0)).join(', ')}</td></tr>
+        <tr><td>{tr("Électeur")}</td><td>niveau {p.voter.value.minLevel} et {p.voter.value.citizenDays} jours de citoyenneté</td></tr>
+        <tr><td>{tr("Durée d’un scrutin")}</td><td>{p.ballotHours.value} h</td></tr>
+        <tr><td>{tr("Cycle législatif")}</td><td>{p.cycleDays.value} jours</td></tr>
       </tbody>
     </Tbl>
   );
@@ -229,7 +230,7 @@ export function SeatExampleTable({ seats = 20, threshold = 0 }: { seats?: number
   const r = allocateSeats(seats, threshold, EXAMPLE_PARTIES);
   return (
     <Tbl caption={`Exemple fictif : ${r.totalVotes} voix, ${seats} sièges, seuil ${fmtPct(threshold, 0)} — quotient ${fmtNum(r.quota, 3)}`}>
-      <thead><tr><th>Parti</th><th className="n">Voix</th><th className="n">Quota</th><th className="n">Sièges entiers</th><th className="n">Reste</th><th className="n">Total</th></tr></thead>
+      <thead><tr><th>{tr("Parti")}</th><th className="n">{tr("Voix")}</th><th className="n">{tr("Quota")}</th><th className="n">{tr("Sièges entiers")}</th><th className="n">{tr("Reste")}</th><th className="n">{tr("Total")}</th></tr></thead>
       <tbody>
         {r.rows.map((x) => (
           <tr key={x.name}><td>{x.name}</td><td className="n">{x.votes}</td><td className="n">{fmtNum(x.quota, 3)}</td><td className="n">{x.automatic}</td><td className="n">{fmtNum(x.remainder, 3)}{x.remainderSeat ? ' +1' : ''}</td><td className="n"><strong>{x.seats}</strong></td></tr>
@@ -245,7 +246,7 @@ export function LawRulesTable() {
   const order: LawRule[] = ['simple', 'two-thirds-cast', 'two-thirds-eligible', 'one-party-simple'];
   return (
     <Tbl caption="Majorités requises selon le type de vote">
-      <thead><tr><th>Type</th><th>Règle</th></tr></thead>
+      <thead><tr><th>{tr("Type")}</th><th>{tr("Règle")}</th></tr></thead>
       <tbody>{order.map((k) => <tr key={k}><td><strong>{LAW_RULES[k].label}</strong></td><td>{LAW_RULES[k].detail}</td></tr>)}</tbody>
     </Tbl>
   );

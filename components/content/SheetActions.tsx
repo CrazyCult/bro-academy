@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { Check, Copy, Link2, Printer } from 'lucide-react';
 import { useState } from 'react';
 import type { CardSpec } from '@/lib/export/card';
@@ -51,7 +52,7 @@ export function SheetActions({ discordText, path, sheetId, title, card }: { disc
         ) : null}
       </span>
       {fallback ? (
-        <textarea className="field h-32 w-full py-2 font-mono text-[12px] md:w-[420px]" readOnly value={fallback} aria-label="Texte à copier manuellement" onFocus={(e) => e.currentTarget.select()} />
+        <textarea className="field h-32 w-full py-2 font-mono text-[12px] md:w-[420px]" readOnly value={fallback} aria-label={tr("Texte à copier manuellement")} onFocus={(e) => e.currentTarget.select()} />
       ) : null}
     </div>
   );

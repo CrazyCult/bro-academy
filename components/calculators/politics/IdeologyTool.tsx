@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtDuration, fmtInt, fmtNum } from '@/lib/formatting';
 import { IDEOLOGY_LABELS, ideologyCompare, type IdeologyInput, type IdeologyResult } from '@/lib/formulas/industry';
@@ -20,21 +21,21 @@ function Inputs({ value: v, onChange }: { value: IdeologyInput; onChange: (n: Id
   const other = (v.trainingCut > 0 ? 1 : 0) + (v.regenBonus > 0 ? 1 : 0) + (v.damageBonus > 0 ? 1 : 0) + (v.workshopLevel > 0 ? 1 : 0);
   return (
     <>
-      <InputSection title="Ta situation, sans idéologie">
-        <NumericField name="baseUnits" label="Unités d’un poste" value={v.baseUnits} onChange={(x) => set({ baseUnits: x ?? 0 })} />
-        <NumericField name="baseDamage" label="Dégâts d’une frappe" value={v.baseDamage} onChange={(x) => set({ baseDamage: x ?? 0 })} help="Avec tes autres bonus." />
-        <NumericField name="trainingSeconds" label="Entraînement avant réductions" unit="s" integer value={v.trainingSeconds} onChange={(x) => set({ trainingSeconds: x ?? 0 })} help="28 800 s = 8 h." />
+      <InputSection title={tr("Ta situation, sans idéologie")}>
+        <NumericField name="baseUnits" label={tr("Unités d’un poste")} value={v.baseUnits} onChange={(x) => set({ baseUnits: x ?? 0 })} />
+        <NumericField name="baseDamage" label={tr("Dégâts d’une frappe")} value={v.baseDamage} onChange={(x) => set({ baseDamage: x ?? 0 })} help="Avec tes autres bonus." />
+        <NumericField name="trainingSeconds" label={tr("Entraînement avant réductions")} unit="s" integer value={v.trainingSeconds} onChange={(x) => set({ trainingSeconds: x ?? 0 })} help="28 800 s = 8 h." />
       </InputSection>
-      <InputSection title="Région de travail" cols={3}>
-        <NumericField name="industry" label="Indice industrie" value={v.industry} onChange={(x) => set({ industry: x ?? 0 })} />
-        <NumericField name="electricity" label="Électricité" value={v.electricity} onChange={(x) => set({ electricity: x ?? 0 })} />
-        <SelectField name="crown" label="Couronne" value={String(v.crown)} options={[{ value: '1', label: 'Aucune' }, { value: '1.3', label: '×1,3' }, { value: '1.2', label: '×1,2' }, { value: '1.1', label: '×1,1' }]} onChange={(c) => set({ crown: Number(c) })} />
+      <InputSection title={tr("Région de travail")} cols={3}>
+        <NumericField name="industry" label={tr("Indice industrie")} value={v.industry} onChange={(x) => set({ industry: x ?? 0 })} />
+        <NumericField name="electricity" label={tr("Électricité")} value={v.electricity} onChange={(x) => set({ electricity: x ?? 0 })} />
+        <SelectField name="crown" label={tr("Couronne")} value={String(v.crown)} options={[{ value: '1', label: 'Aucune' }, { value: '1.3', label: '×1,3' }, { value: '1.2', label: '×1,2' }, { value: '1.1', label: '×1,1' }]} onChange={(c) => set({ crown: Number(c) })} />
       </InputSection>
-      <AdvancedOptions title="Autres bonus déjà acquis" active={other}>
-        <NumericField name="workshopLevel" label="Atelier mobile" unit="niveau" integer value={v.workshopLevel} onChange={(x) => set({ workshopLevel: x ?? 0 })} />
-        <NumericField name="trainingCut" label="Autres réductions d’entraînement" unit="%" scale={100} value={v.trainingCut} onChange={(x) => set({ trainingCut: x ?? 0 })} />
-        <NumericField name="regenBonus" label="Autres bonus de régénération" unit="%" scale={100} value={v.regenBonus} onChange={(x) => set({ regenBonus: x ?? 0 })} />
-        <NumericField name="damageBonus" label="Bonus de frappe déjà inclus" unit="%" scale={100} value={v.damageBonus} onChange={(x) => set({ damageBonus: x ?? 0 })} />
+      <AdvancedOptions title={tr("Autres bonus déjà acquis")} active={other}>
+        <NumericField name="workshopLevel" label={tr("Atelier mobile")} unit="niveau" integer value={v.workshopLevel} onChange={(x) => set({ workshopLevel: x ?? 0 })} />
+        <NumericField name="trainingCut" label={tr("Autres réductions d’entraînement")} unit="%" scale={100} value={v.trainingCut} onChange={(x) => set({ trainingCut: x ?? 0 })} />
+        <NumericField name="regenBonus" label={tr("Autres bonus de régénération")} unit="%" scale={100} value={v.regenBonus} onChange={(x) => set({ regenBonus: x ?? 0 })} />
+        <NumericField name="damageBonus" label={tr("Bonus de frappe déjà inclus")} unit="%" scale={100} value={v.damageBonus} onChange={(x) => set({ damageBonus: x ?? 0 })} />
       </AdvancedOptions>
     </>
   );
@@ -47,12 +48,12 @@ function Results({ r: calc }: { r: { result: IdeologyResult }; input: IdeologyIn
   return (
     <>
       <MetricGrid cols={2}>
-        <ResultMetric label="Facteur industriel de la région" value={`×${fmtNum(r.mIndustry, 3)}`} sub="le socialisme ajoute +0,15 à ce facteur" testId="ideology-mindustry" />
-        <ResultMetric label="Régénération sans idéologie" value={fmtNum(base.regenPerHour, 0)} unit="énergie / h" />
+        <ResultMetric label={tr("Facteur industriel de la région")} value={`×${fmtNum(r.mIndustry, 3)}`} sub="le socialisme ajoute +0,15 à ce facteur" testId="ideology-mindustry" />
+        <ResultMetric label={tr("Régénération sans idéologie")} value={fmtNum(base.regenPerHour, 0)} unit="énergie / h" />
       </MetricGrid>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <thead><tr><th>Idéologie</th><th className="n">Unités / poste</th><th className="n">Entraînement</th><th className="n">Régénération / h</th><th className="n">Dégâts / frappe</th></tr></thead>
+          <thead><tr><th>{tr("Idéologie")}</th><th className="n">{tr("Unités / poste")}</th><th className="n">{tr("Entraînement")}</th><th className="n">{tr("Régénération / h")}</th><th className="n">{tr("Dégâts / frappe")}</th></tr></thead>
           <tbody>
             {r.rows.map((x) => (
               <tr key={x.id}>
@@ -66,7 +67,7 @@ function Results({ r: calc }: { r: { result: IdeologyResult }; input: IdeologyIn
           </tbody>
         </table>
       </div>
-      <Notice tone="info">Une idéologie s’applique à toutes les régions de l’État et ne se change que 30 jours après son adoption : choisis selon ce que fait la majorité des citoyens.</Notice>
+      <Notice tone="info">{tr("Une idéologie s’applique à toutes les régions de l’État et ne se change que 30 jours après son adoption : choisis selon ce que fait la majorité des citoyens.")}</Notice>
     </>
   );
 }

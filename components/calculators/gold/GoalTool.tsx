@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import Link from 'next/link';
 import { fmtGold, fmtInt } from '@/lib/formatting';
 import { goal, type GoalResult } from '@/lib/formulas/gold';
@@ -18,13 +19,13 @@ function Inputs({ value: v, onChange }: { value: GoalUi; onChange: (n: GoalUi) =
   const budget = getTool('budget-or');
   return (
     <>
-      <InputSection title="Objectif">
-        <NumericField name="goal" label="Montant visé" unit="gold" value={v.goal} onChange={(x) => set({ goal: x ?? 0 })}
-          help={training ? <>Coût d’entraînement importable depuis <Link className="underline" href={toolHref(training.id)}>Entraînement</Link> (« Financer cet objectif »).</> : undefined} />
-        <NumericField name="reserve" label="Réserve actuelle" unit="gold" value={v.reserve} onChange={(x) => set({ reserve: x ?? 0 })} />
-        <NumericField name="keep" label="Réserve minimale à conserver" unit="gold" value={v.keep} onChange={(x) => set({ keep: x ?? 0 })} help="Gold que tu ne veux pas dépenser." />
-        <NumericField name="netPerDay" label="Revenu net par jour" unit="gold/j" optional value={v.netPerDay} onChange={(netPerDay) => set({ netPerDay })}
-          help={budget ? <>À estimer avec <Link className="underline" href={toolHref(budget.id)}>Revenus en or</Link> (« Utiliser ce revenu net »).</> : undefined} />
+      <InputSection title={tr("Objectif")}>
+        <NumericField name="goal" label={tr("Montant visé")} unit="gold" value={v.goal} onChange={(x) => set({ goal: x ?? 0 })}
+          help={training ? <>{tr("Coût d’entraînement importable depuis")} <Link className="underline" href={toolHref(training.id)}>{tr("Entraînement")}</Link> {tr("(« Financer cet objectif »).")}</> : undefined} />
+        <NumericField name="reserve" label={tr("Réserve actuelle")} unit="gold" value={v.reserve} onChange={(x) => set({ reserve: x ?? 0 })} />
+        <NumericField name="keep" label={tr("Réserve minimale à conserver")} unit="gold" value={v.keep} onChange={(x) => set({ keep: x ?? 0 })} help="Gold que tu ne veux pas dépenser." />
+        <NumericField name="netPerDay" label={tr("Revenu net par jour")} unit="gold/j" optional value={v.netPerDay} onChange={(netPerDay) => set({ netPerDay })}
+          help={budget ? <>{tr("À estimer avec")} <Link className="underline" href={toolHref(budget.id)}>{tr("Revenus en or")}</Link> {tr("(« Utiliser ce revenu net »).")}</> : undefined} />
       </InputSection>
     </>
   );
@@ -37,23 +38,23 @@ function Results({ r: calc, input: i }: { r: { result: GoalResult }; input: Goal
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone={r.covered ? 'positive' : 'accent'} label="Délai théorique" value={r.days === null ? null : fmtInt(r.days)} unit={r.days === 1 ? 'jour' : 'jours'} testId="goal-days"
+          <ResultMetric size="primary" tone={r.covered ? 'positive' : 'accent'} label={tr("Délai théorique")} value={r.days === null ? null : fmtInt(r.days)} unit={r.days === 1 ? 'jour' : 'jours'} testId="goal-days"
             sub={r.covered ? 'Réserve suffisante dès maintenant' : r.days === null ? 'Non calculable avec ces entrées' : `à ${fmtGold(i.netPerDay ?? 0)} gold nets par jour`} />
         </div>
-        <ResultMetric label="Or manquant" value={fmtGold(r.shortfall)} unit="gold" tone={r.shortfall > 0 ? 'danger' : 'positive'} />
-        <ResultMetric label="Besoin total" value={fmtGold(r.needed)} unit="gold" sub="objectif + réserve conservée" />
-        <ResultMetric label="Réserve actuelle" value={fmtGold(i.reserve)} unit="gold" />
+        <ResultMetric label={tr("Or manquant")} value={fmtGold(r.shortfall)} unit="gold" tone={r.shortfall > 0 ? 'danger' : 'positive'} />
+        <ResultMetric label={tr("Besoin total")} value={fmtGold(r.needed)} unit="gold" sub="objectif + réserve conservée" />
+        <ResultMetric label={tr("Réserve actuelle")} value={fmtGold(i.reserve)} unit="gold" />
       </MetricGrid>
       <div>
         <div className="mb-1.5 flex justify-between text-[13px]">
-          <span className="label">Couverture du besoin</span>
+          <span className="label">{tr("Couverture du besoin")}</span>
           <span className="num text-muted">{Math.round(pct * 100)} %</span>
         </div>
         <div className="h-3 overflow-hidden rounded" style={{ background: 'var(--surface-raised)' }} role="img" aria-label={`${Math.round(pct * 100)} % du besoin couvert`}>
           <div className="h-full rounded" style={{ width: `${pct * 100}%`, background: r.covered ? 'var(--positive)' : 'var(--accent-solid)' }} />
         </div>
       </div>
-      {i.netPerDay !== null && i.netPerDay <= 0 && !r.covered ? <Notice tone="warning">Revenu net nul ou négatif : l’objectif n’est pas atteignable sans changer d’hypothèse.</Notice> : null}
+      {i.netPerDay !== null && i.netPerDay <= 0 && !r.covered ? <Notice tone="warning">{tr("Revenu net nul ou négatif : l’objectif n’est pas atteignable sans changer d’hypothèse.")}</Notice> : null}
     </>
   );
 }

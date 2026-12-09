@@ -5,20 +5,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { CATEGORIES, PLANNED_SHEETS, PUBLISHED_SHEETS, sheetHref } from '@/lib/catalog';
+import { useLocale } from '@/components/i18n/LocaleProvider';
+import { tr } from '@/lib/tr';
 import { CategoryDot } from '@/components/ui/CategoryMark';
 
 const PRIMARY = [
-  { href: '/fr/', label: 'Accueil', icon: FlaskConical, exact: true },
-  { href: '/fr/calculateurs/', label: 'Calculateurs', icon: Calculator },
-  { href: '/fr/fiches/', label: 'Bibliothèque', icon: Library, exact: true },
-  { href: '/fr/debuter/', label: 'Débuter', icon: Compass },
+  { href: '/', label: 'Accueil', icon: FlaskConical, exact: true },
+  { href: '/calculateurs/', label: 'Calculateurs', icon: Calculator },
+  { href: '/fiches/', label: 'Bibliothèque', icon: Library, exact: true },
+  { href: '/debuter/', label: 'Débuter', icon: Compass },
 ];
 
 const SECONDARY = [
-  { href: '/fr/profil/', label: 'Profil et données', icon: UserRound },
-  { href: '/fr/mises-a-jour/', label: 'Mises à jour', icon: History },
-  { href: '/fr/sources/', label: 'Sources', icon: BookOpen },
-  { href: '/fr/a-propos/', label: 'À propos', icon: Info },
+  { href: '/profil/', label: 'Profil et données', icon: UserRound },
+  { href: '/mises-a-jour/', label: 'Mises à jour', icon: History },
+  { href: '/sources/', label: 'Sources', icon: BookOpen },
+  { href: '/a-propos/', label: 'À propos', icon: Info },
 ];
 
 function norm(p: string) {
@@ -43,34 +45,36 @@ function NavItem({ href, label, icon: Icon, active, onNavigate, indent = false, 
       }}
     >
       {Icon ? <Icon size={18} aria-hidden="true" className="flex-none" /> : null}
-      {children ?? <span className="truncate">{label}</span>}
+      {children ?? <span className="truncate">{tr(label)}</span>}
     </Link>
   );
 }
 
 export function NavContent({ onNavigate }: { onNavigate?: () => void }) {
+  const locale = useLocale();
+  const L = (h: string) => `/${locale}${h}`;
   const path = norm(usePathname() ?? '/');
   const isActive = (href: string, exact?: boolean) => (exact ? path === href : path.startsWith(href));
   const cats = CATEGORIES.filter((c) => PUBLISHED_SHEETS.some((s) => s.category === c.id));
   // Avec 34 fiches, seules la catégorie de la fiche ouverte est dépliée ; les autres restent à un clic.
-  const activeCat = PUBLISHED_SHEETS.find((s) => path.startsWith(sheetHref(s)))?.category;
+  const activeCat = PUBLISHED_SHEETS.find((s) => path.startsWith(sheetHref(s, locale)))?.category;
   const [openCats, setOpenCats] = useState<Record<string, boolean>>(() => Object.fromEntries(cats.map((c) => [c.id, c.id === activeCat])));
 
   return (
     <div className="flex flex-col gap-5 p-3">
       <div>
-        <div className="micro px-3 pb-2 text-muted">Laboratoire</div>
+        <div className="micro px-3 pb-2 text-muted">{tr('Laboratoire')}</div>
         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
           {PRIMARY.map((n) => (
             <li key={n.href}>
-              <NavItem {...n} active={isActive(n.href, n.exact)} onNavigate={onNavigate} />
+              <NavItem {...n} href={L(n.href)} active={isActive(L(n.href), n.exact)} onNavigate={onNavigate} />
             </li>
           ))}
         </ul>
       </div>
 
       <div>
-        <div className="micro px-3 pb-2 text-muted">Fiches publiées</div>
+        <div className="micro px-3 pb-2 text-muted">{tr('Fiches publiées')}</div>
         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
           {cats.map((c) => {
             const sheets = PUBLISHED_SHEETS.filter((s) => s.category === c.id);
@@ -86,18 +90,18 @@ export function NavContent({ onNavigate }: { onNavigate?: () => void }) {
                 >
                   <ChevronRight size={14} aria-hidden="true" style={{ transform: open ? 'rotate(90deg)' : undefined, transition: 'transform 150ms' }} />
                   <CategoryDot id={c.id} />
-                  <span className="flex-1">{c.label}</span>
+                  <span className="flex-1">{tr(c.label)}</span>
                   <span className="meta num">{sheets.length}</span>
                 </button>
                 {open ? (
                   <ul className="m-0 list-none p-0">
                     {sheets.map((s) => (
                       <li key={s.id}>
-                        <NavItem href={sheetHref(s)} label={s.shortTitle} active={path.startsWith(sheetHref(s))} onNavigate={onNavigate} indent>
+                        <NavItem href={sheetHref(s, locale)} label={s.shortTitle} active={path.startsWith(sheetHref(s, locale))} onNavigate={onNavigate} indent>
                           <span className="num text-[12px] font-semibold" style={{ color: 'var(--accent)' }}>
                             {s.id}
                           </span>
-                          <span className="truncate">{s.shortTitle}</span>
+                          <span className="truncate">{tr(s.shortTitle)}</span>
                         </NavItem>
                       </li>
                     ))}
@@ -108,18 +112,18 @@ export function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           })}
         </ul>
         {PLANNED_SHEETS.length ? (
-          <Link href="/fr/fiches/#feuille-de-route" onClick={onNavigate} className="meta mt-2 block px-3 py-1 underline-offset-2 hover:underline">
+          <Link href={L('/fiches/#feuille-de-route')} onClick={onNavigate} className="meta mt-2 block px-3 py-1 underline-offset-2 hover:underline">
             Fiches en préparation : feuille de route
           </Link>
         ) : null}
       </div>
 
       <div>
-        <div className="micro px-3 pb-2 text-muted">Référence</div>
+        <div className="micro px-3 pb-2 text-muted">{tr('Référence')}</div>
         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
           {SECONDARY.map((n) => (
             <li key={n.href}>
-              <NavItem {...n} active={isActive(n.href)} onNavigate={onNavigate} />
+              <NavItem {...n} href={L(n.href)} active={isActive(L(n.href))} onNavigate={onNavigate} />
             </li>
           ))}
         </ul>

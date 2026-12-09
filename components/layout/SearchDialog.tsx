@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { BookOpen, Calculator, Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -140,7 +141,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Rechercher une fiche ou un calculateur"
+        aria-label={tr("Rechercher une fiche ou un calculateur")}
         data-search-dialog
         className="panel w-full max-w-[640px] overflow-hidden"
         style={{ boxShadow: '0 20px 60px rgb(0 0 0 / 0.35)' }}
@@ -154,8 +155,8 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
             aria-expanded={flat.length > 0}
             aria-controls={listId}
             aria-activedescendant={flat.length ? `${listId}-${active}` : undefined}
-            aria-label="Rechercher"
-            placeholder="Rechercher une fiche ou un outil…"
+            aria-label={tr("Rechercher")}
+            placeholder={tr("Rechercher une fiche ou un outil…")}
             className="h-14 w-full bg-transparent text-[16px] outline-none"
             value={q}
             onChange={(e) => {
@@ -163,15 +164,15 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
               setActive(0);
             }}
           />
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Fermer la recherche">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={tr("Fermer la recherche")}>
             <X size={16} aria-hidden="true" />
-            <span className="hidden sm:inline">Échap</span>
+            <span className="hidden sm:inline">{tr("Échap")}</span>
           </button>
         </div>
-        <div id={listId} role="listbox" aria-label="Résultats" className="max-h-[60vh] overflow-y-auto pb-2">
+        <div id={listId} role="listbox" aria-label={tr("Résultats")} className="max-h-[60vh] overflow-y-auto pb-2">
           {q.trim() === '' ? (
             <div className="px-4 py-4">
-              <p className="meta mb-2">Exemples de recherche</p>
+              <p className="meta mb-2">{tr("Exemples de recherche")}</p>
               <div className="flex flex-wrap gap-2">
                 {EXAMPLES.map((x) => (
                   <button key={x} type="button" className="btn btn-sm" onClick={() => setQ(x)}>
@@ -183,7 +184,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           ) : flat.length === 0 ? (
             <div className="px-4 py-6">
               <p className="text-[14px]">Aucun résultat pour « {q} ».</p>
-              <p className="meta mt-1">Essaie un numéro de fiche (01 à 34), « force », « élections », « entrepôt » ou « navire ».</p>
+              <p className="meta mt-1">{tr("Essaie un numéro de fiche (01 à 34), « force », « élections », « entrepôt » ou « navire ».")}</p>
             </div>
           ) : (
             <>
@@ -193,9 +194,9 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           )}
         </div>
         <div className="meta flex gap-4 border-t border-line px-4 py-2">
-          <span>↑ ↓ naviguer</span>
-          <span>Entrée ouvrir</span>
-          <span>Échap fermer</span>
+          <span>{tr("↑ ↓ naviguer")}</span>
+          <span>{tr("Entrée ouvrir")}</span>
+          <span>{tr("Échap fermer")}</span>
         </div>
       </div>
     </div>
@@ -206,7 +207,7 @@ export function SearchButton({ variant = 'bar' }: { variant?: 'bar' | 'icon' | '
   const { open } = useSearch();
   if (variant === 'icon') {
     return (
-      <button type="button" className="btn btn-ghost btn-sm" aria-label="Rechercher (Ctrl K)" onClick={(e) => open(e.currentTarget)}>
+      <button type="button" className="btn btn-ghost btn-sm" aria-label={tr("Rechercher (Ctrl K)")} onClick={(e) => open(e.currentTarget)}>
         <Search size={18} aria-hidden="true" />
       </button>
     );
@@ -216,13 +217,13 @@ export function SearchButton({ variant = 'bar' }: { variant?: 'bar' | 'icon' | '
     <button
       type="button"
       onClick={(e) => open(e.currentTarget)}
-      aria-label="Rechercher une fiche ou un outil (Ctrl K)"
+      aria-label={tr("Rechercher une fiche ou un outil (Ctrl K)")}
       className={`field flex items-center gap-3 text-left text-muted ${hero ? 'h-12! text-[15px]' : ''}`}
       style={{ cursor: 'text' }}
     >
       <Search size={hero ? 18 : 16} aria-hidden="true" />
-      <span className="flex-1 truncate">Rechercher une fiche ou un outil…</span>
-      <kbd className="tag hidden sm:inline-flex">Ctrl K</kbd>
+      <span className="flex-1 truncate">{tr("Rechercher une fiche ou un outil…")}</span>
+      <kbd className="tag hidden sm:inline-flex">{tr("Ctrl K")}</kbd>
     </button>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtNum } from '@/lib/formatting';
 import { COMPONENT_LABELS, COMPONENT_ORDER, ITEM_ORDER, PRODUCT_LABELS, itemLabel, recipe, type ItemKey, type ProductKind, type RecipeInput, type RecipeResult } from '@/lib/formulas/recipes';
@@ -44,25 +45,25 @@ function Inputs({ value: v, onChange }: { value: RecipeInput; onChange: (n: Reci
   const stockCount = used.filter((k) => (v.stocks[k] ?? 0) > 0).length;
   return (
     <>
-      <InputSection title="Produit" cols={3}>
-        <SelectField name="kind" label="Produit" value={v.kind} options={KINDS.map((k) => ({ value: k, label: PRODUCT_LABELS[k] }))} onChange={(kind) => set({ kind })} />
+      <InputSection title={tr("Produit")} cols={3}>
+        <SelectField name="kind" label={tr("Produit")} value={v.kind} options={KINDS.map((k) => ({ value: k, label: PRODUCT_LABELS[k] }))} onChange={(kind) => set({ kind })} />
         {v.kind === 'component' ? (
-          <SelectField name="component" label="Composant" value={v.component} options={COMPONENT_ORDER.map((c) => ({ value: c, label: COMPONENT_LABELS[c] }))} onChange={(component) => set({ component })} />
+          <SelectField name="component" label={tr("Composant")} value={v.component} options={COMPONENT_ORDER.map((c) => ({ value: c, label: COMPONENT_LABELS[c] }))} onChange={(component) => set({ component })} />
         ) : (
-          <SelectField name="tier" label="Tier" value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} />
+          <SelectField name="tier" label={tr("Tier")} value={String(v.tier)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(t) => set({ tier: Number(t) })} />
         )}
-        <NumericField name="quantity" label="Quantité voulue" integer value={v.quantity} onChange={(x) => set({ quantity: x ?? 1 })} />
+        <NumericField name="quantity" label={tr("Quantité voulue")} integer value={v.quantity} onChange={(x) => set({ quantity: x ?? 1 })} />
       </InputSection>
-      <AdvancedOptions title="Ce que j’ai déjà en stock" active={stockCount}>
+      <AdvancedOptions title={tr("Ce que j’ai déjà en stock")} active={stockCount}>
         {used.map((k) => (
           <NumericField key={k} name={`stocks.${k}`} label={itemLabel(k)} integer optional value={v.stocks[k] ?? null} onChange={(x) => set({ stocks: { ...v.stocks, [k]: x ?? 0 } })} />
         ))}
       </AdvancedOptions>
-      <InputSection title="Prix du marché (facultatifs)">
+      <InputSection title={tr("Prix du marché (facultatifs)")}>
         {used.map((k) => (
           <NumericField key={k} name={`prices.${k}`} label={`Prix — ${itemLabel(k)}`} optional value={v.prices[k] ?? null} onChange={(x) => set({ prices: { ...v.prices, [k]: x } })} />
         ))}
-        <NumericField name="productPrice" label="Prix du produit fini" optional value={v.productPrice} onChange={(productPrice) => set({ productPrice })} help="Pour comparer fabriquer et acheter." />
+        <NumericField name="productPrice" label={tr("Prix du produit fini")} optional value={v.productPrice} onChange={(productPrice) => set({ productPrice })} help="Pour comparer fabriquer et acheter." />
       </InputSection>
     </>
   );
@@ -80,18 +81,18 @@ function Results({ r: calc, input: i }: { r: { result: RecipeResult }; input: Re
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Coût des matières manquantes" value={r.makeCost === null ? null : fmtGold(r.makeCost)} testId="recipe-cost"
+          <ResultMetric size="primary" tone="accent" label={tr("Coût des matières manquantes")} value={r.makeCost === null ? null : fmtGold(r.makeCost)} testId="recipe-cost"
             sub={r.makeCost === null ? 'Prix des matières à saisir' : `${fmtInt(i.quantity)} × ${PRODUCT_LABELS[i.kind]}${i.kind === 'component' ? '' : ` T${i.tier}`}, composants fabriqués soi-même`} />
         </div>
-        <ResultMetric label="Matière par unité" value={fmtInt(r.rawContentPerUnit)} unit="unités" sub="composants développés" />
-        <ResultMetric label="Acheter les composants" value={r.buyComponentsCost === null ? null : fmtGold(r.buyComponentsCost)} sub={r.buyComponentsCost === null ? 'navires et drones, prix à saisir' : 'au lieu de les fabriquer'} />
-        <ResultMetric label="Acheter le produit" value={r.buyProductCost === null ? null : fmtGold(r.buyProductCost)} />
+        <ResultMetric label={tr("Matière par unité")} value={fmtInt(r.rawContentPerUnit)} unit="unités" sub="composants développés" />
+        <ResultMetric label={tr("Acheter les composants")} value={r.buyComponentsCost === null ? null : fmtGold(r.buyComponentsCost)} sub={r.buyComponentsCost === null ? 'navires et drones, prix à saisir' : 'au lieu de les fabriquer'} />
+        <ResultMetric label={tr("Acheter le produit")} value={r.buyProductCost === null ? null : fmtGold(r.buyProductCost)} />
       </MetricGrid>
-      {best ? <Notice tone="info">Au prix saisi, l’option la moins chère est : <strong>{best.label}</strong> ({fmtGold(best.v)}). Le temps de travail et les salaires ne sont pas comptés.</Notice> : null}
+      {best ? <Notice tone="info">{tr("Au prix saisi, l’option la moins chère est :")} <strong>{best.label}</strong> ({fmtGold(best.v)}). Le temps de travail et les salaires ne sont pas comptés.</Notice> : null}
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="meta px-3 pt-2 text-left">Besoins, du composant à la matière</caption>
-          <thead><tr><th>Objet</th><th className="n">Par unité</th><th className="n">Total</th><th className="n">En stock</th><th className="n">Manque</th><th className="n">Coût</th></tr></thead>
+          <caption className="meta px-3 pt-2 text-left">{tr("Besoins, du composant à la matière")}</caption>
+          <thead><tr><th>{tr("Objet")}</th><th className="n">{tr("Par unité")}</th><th className="n">{tr("Total")}</th><th className="n">{tr("En stock")}</th><th className="n">{tr("Manque")}</th><th className="n">{tr("Coût")}</th></tr></thead>
           <tbody>
             {r.lines.map((l) => (
               <tr key={l.key}>
@@ -109,7 +110,7 @@ function Results({ r: calc, input: i }: { r: { result: RecipeResult }; input: Re
       {r.production.length ? (
         <div className="scroll-x rounded-xl border border-line">
           <table className="tbl">
-            <caption className="meta px-3 pt-2 text-left">Unités à produire par type d’entreprise</caption>
+            <caption className="meta px-3 pt-2 text-left">{tr("Unités à produire par type d’entreprise")}</caption>
             <tbody>{r.production.map((p) => <tr key={p.label}><td>{p.label}</td><td className="n">{fmtInt(p.units)}</td></tr>)}</tbody>
           </table>
         </div>

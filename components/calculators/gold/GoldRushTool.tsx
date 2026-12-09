@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtNum } from '@/lib/formatting';
 import { goldRush, type GoldRushInput, type GoldRushResult } from '@/lib/formulas/gold';
@@ -34,14 +35,14 @@ function Inputs({ value: v, onChange }: { value: GoldRushInput; onChange: (n: Go
       <p className="meta m-0">
         Gold Rush : <UtcRange startHour={g.hoursUtc.value.startHour} endHour={g.hoursUtc.value.endHour} days={[...g.weekdaysUtc.value]} />. Frappes uniquement.
       </p>
-      <InputSection title="Énergie éligible aujourd’hui">
-        <NumericField name="spent" label="Déjà dépensée en frappes" unit="énergie" integer value={v.spent} onChange={(x) => set({ spent: x ?? 0 })} help="Les tranches de 10 se cumulent sur la journée." />
-        <NumericField name="remaining" label="Encore à dépenser" unit="énergie" integer value={v.remaining} onChange={(x) => set({ remaining: x ?? 0 })} slider={{ min: 0, max: 1200, step: 10 }} />
+      <InputSection title={tr("Énergie éligible aujourd’hui")}>
+        <NumericField name="spent" label={tr("Déjà dépensée en frappes")} unit="énergie" integer value={v.spent} onChange={(x) => set({ spent: x ?? 0 })} help="Les tranches de 10 se cumulent sur la journée." />
+        <NumericField name="remaining" label={tr("Encore à dépenser")} unit="énergie" integer value={v.remaining} onChange={(x) => set({ remaining: x ?? 0 })} slider={{ min: 0, max: 1200, step: 10 }} />
       </InputSection>
-      <InputSection title="Coûts">
+      <InputSection title={tr("Coûts")}>
         <Segmented
           name="source"
-          label="Source de l’énergie"
+          label={tr("Source de l’énergie")}
           className="sm:col-span-2"
           value={v.source}
           options={[{ value: 'free', label: 'Régénération' }, { value: 'drinks', label: 'Boissons achetées' }, { value: 'food', label: 'Nourriture' }]}
@@ -49,12 +50,12 @@ function Inputs({ value: v, onChange }: { value: GoldRushInput; onChange: (n: Go
         />
         {v.source === 'food' ? (
           <>
-            <SelectField name="foodTier" label="Tier de nourriture" value={String(v.foodTier)} options={rs.energy.foodEnergy.value.map((e, k) => ({ value: String(k + 1), label: `T${k + 1} · ${e} énergie` }))} onChange={(t) => set({ foodTier: Number(t) })} />
-            <NumericField name="foodPrice" label="Prix d’une unité" unit="gold" optional value={v.foodPrice} onChange={(foodPrice) => set({ foodPrice })} />
+            <SelectField name="foodTier" label={tr("Tier de nourriture")} value={String(v.foodTier)} options={rs.energy.foodEnergy.value.map((e, k) => ({ value: String(k + 1), label: `T${k + 1} · ${e} énergie` }))} onChange={(t) => set({ foodTier: Number(t) })} />
+            <NumericField name="foodPrice" label={tr("Prix d’une unité")} unit="gold" optional value={v.foodPrice} onChange={(foodPrice) => set({ foodPrice })} />
           </>
         ) : null}
-        <NumericField name="playerLevel" label="Niveau joueur" integer value={v.playerLevel} onChange={(x) => set({ playerLevel: x ?? 1 })} help={`${weaponsPer10(rs, v.playerLevel >= 1 ? v.playerLevel : 1)} arme(s) par tranche de 10 énergie à ce niveau.`} />
-        <NumericField name="weaponPrice" label="Prix d’une arme utilisée" unit="gold" optional value={v.weaponPrice} onChange={(weaponPrice) => set({ weaponPrice })} help="Cours que tu paies ou valeur de revente." />
+        <NumericField name="playerLevel" label={tr("Niveau joueur")} integer value={v.playerLevel} onChange={(x) => set({ playerLevel: x ?? 1 })} help={`${weaponsPer10(rs, v.playerLevel >= 1 ? v.playerLevel : 1)} arme(s) par tranche de 10 énergie à ce niveau.`} />
+        <NumericField name="weaponPrice" label={tr("Prix d’une arme utilisée")} unit="gold" optional value={v.weaponPrice} onChange={(weaponPrice) => set({ weaponPrice })} help="Cours que tu paies ou valeur de revente." />
       </InputSection>
     </>
   );
@@ -66,13 +67,13 @@ function Results({ r: calc, input: i }: { r: { result: GoldRushResult }; input: 
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone={r.margin === null ? 'neutral' : r.margin >= 0 ? 'accent' : 'danger'} label="Marge"
+          <ResultMetric size="primary" tone={r.margin === null ? 'neutral' : r.margin >= 0 ? 'accent' : 'danger'} label={tr("Marge")}
             value={r.margin === null ? null : (r.margin < 0 ? '−' : '') + fmtGold(Math.abs(r.margin))} unit="gold"
             sub={r.margin === null ? 'Renseigne le prix des armes (et de la nourriture) pour la marge' : 'gain incrémental − coûts'} />
         </div>
-        <ResultMetric label="Gain Gold Rush incrémental" value={fmtGold(r.incremental)} unit="gold" sub={`${r.before} → ${r.after} sur le plafond de ${rs.goldRush.dailyCap.value}`} />
-        <ResultMetric label="Coût total" value={r.cost === null ? null : fmtGold(r.cost)} unit="gold" />
-        <ResultMetric label="XP de combat" value={fmtInt(r.xp)} unit="XP" sub="hors Heure dorée" />
+        <ResultMetric label={tr("Gain Gold Rush incrémental")} value={fmtGold(r.incremental)} unit="gold" sub={`${r.before} → ${r.after} sur le plafond de ${rs.goldRush.dailyCap.value}`} />
+        <ResultMetric label={tr("Coût total")} value={r.cost === null ? null : fmtGold(r.cost)} unit="gold" />
+        <ResultMetric label={tr("XP de combat")} value={fmtInt(r.xp)} unit="XP" sub="hors Heure dorée" />
       </MetricGrid>
       <ResultBreakdown
         rows={[

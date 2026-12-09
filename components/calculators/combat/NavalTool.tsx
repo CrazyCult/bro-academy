@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtInt, fmtPct } from '@/lib/formatting';
 import { naval, type NavalInput, type NavalResult } from '@/lib/formulas/military';
@@ -25,11 +26,11 @@ const DEFAULTS: NavalInput = {
 function Inputs({ value: v, onChange }: { value: NavalInput; onChange: (n: NavalInput) => void }) {
   return (
     <>
-      <p className="meta m-0">1. Débarquement (24 h) : navires seulement, des deux côtés.</p>
+      <p className="meta m-0">{tr("1. Débarquement (24 h) : navires seulement, des deux côtés.")}</p>
       <SideEditor prefix="attacker" side={v.attacker} onChange={(attacker) => onChange({ ...v, attacker })} units={['ships']} />
       <SideEditor prefix="defender" side={v.defender} onChange={(defender) => onChange({ ...v, defender })} units={['ships']} />
-      <InputSection title="2. Assaut (24 h)">
-        <ToggleField name="includeAssault" label="Simuler aussi l’assaut si le débarquement réussit" checked={v.includeAssault} onChange={(includeAssault) => onChange({ ...v, includeAssault })} />
+      <InputSection title={tr("2. Assaut (24 h)")}>
+        <ToggleField name="includeAssault" label={tr("Simuler aussi l’assaut si le débarquement réussit")} checked={v.includeAssault} onChange={(includeAssault) => onChange({ ...v, includeAssault })} />
       </InputSection>
       {v.includeAssault ? (
         <>
@@ -49,18 +50,18 @@ function Results({ r: calc }: { r: { result: NavalResult }; input: NavalInput })
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone={r.landingWon ? 'accent' : 'danger'} label="Débarquement" value={r.landingWon ? 'réussi' : 'repoussé'} testId="naval-landing"
+          <ResultMetric size="primary" tone={r.landingWon ? 'accent' : 'danger'} label={tr("Débarquement")} value={r.landingWon ? 'réussi' : 'repoussé'} testId="naval-landing"
             sub={`${fmtInt(A)} contre ${fmtInt(D)} dégâts attendus${r.landingWon ? ` ; avance d’assaut ${fmtInt(r.headStart)}` : ' : la guerre s’arrête, rien n’est rasé'}`} />
         </div>
-        <ResultMetric label="Avance de l’attaquant" value={r.landingWon ? fmtInt(r.headStart) : null} sub="⌊(A − D) / 2⌋, défenseur à 0" />
-        <ResultMetric label="Assaut" value={r.assaultLeader === null ? null : r.assaultLeader === 'attacker' ? 'région prise' : 'repoussé'} tone={r.assaultLeader === 'attacker' ? 'positive' : r.assaultLeader ? 'danger' : 'neutral'}
+        <ResultMetric label={tr("Avance de l’attaquant")} value={r.landingWon ? fmtInt(r.headStart) : null} sub="⌊(A − D) / 2⌋, défenseur à 0" />
+        <ResultMetric label={tr("Assaut")} value={r.assaultLeader === null ? null : r.assaultLeader === 'attacker' ? 'région prise' : 'repoussé'} tone={r.assaultLeader === 'attacker' ? 'positive' : r.assaultLeader ? 'danger' : 'neutral'}
           sub={r.assaultTotalAttacker === null ? 'non simulé' : `${fmtInt(r.assaultTotalAttacker)} (avance comprise) contre ${fmtInt(r.assaultDefender!.expected)}`} />
-        <ResultMetric label="Bâtiments rasés" value={r.devastation === null ? null : fmtPct(r.devastation, 0)} sub={r.assaultLeader === 'attacker' ? 'dans la région prise' : r.assaultLeader ? 'dans la région côtière de l’attaquant' : undefined} />
+        <ResultMetric label={tr("Bâtiments rasés")} value={r.devastation === null ? null : fmtPct(r.devastation, 0)} sub={r.assaultLeader === 'attacker' ? 'dans la région prise' : r.assaultLeader ? 'dans la région côtière de l’attaquant' : undefined} />
       </MetricGrid>
-      <ChartPanel title="Débarquement : dégâts attendus" unit="dégâts" table={<table className="tbl"><tbody><tr><td>{r.landingAttacker.name}</td><td className="n">{fmtInt(A)}</td></tr><tr><td>{r.landingDefender.name}</td><td className="n">{fmtInt(D)}</td></tr></tbody></table>}>
+      <ChartPanel title={tr("Débarquement : dégâts attendus")} unit="dégâts" table={<table className="tbl"><tbody><tr><td>{r.landingAttacker.name}</td><td className="n">{fmtInt(A)}</td></tr><tr><td>{r.landingDefender.name}</td><td className="n">{fmtInt(D)}</td></tr></tbody></table>}>
         <BarList max={Math.max(A, D, 1)} bars={[{ label: r.landingAttacker.name, value: A, display: fmtInt(A), segments: [{ value: 1, color: 'var(--cat-militaire)', label: 'A' }] }, { label: r.landingDefender.name, value: D, display: fmtInt(D), segments: [{ value: 1, color: 'var(--cat-progression)', label: 'D' }] }]} />
       </ChartPanel>
-      <Notice tone="info">Chaque navire frappe comme 4 armes de son tier, par blocs entiers de 40 énergie ; nombre de navires par bloc = même règle de niveau que les armes.</Notice>
+      <Notice tone="info">{tr("Chaque navire frappe comme 4 armes de son tier, par blocs entiers de 40 énergie ; nombre de navires par bloc = même règle de niveau que les armes.")}</Notice>
     </>
   );
 }

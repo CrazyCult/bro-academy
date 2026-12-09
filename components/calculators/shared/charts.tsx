@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, trNode } from '@/lib/tr';
 import { BarChart3, Table } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
@@ -13,7 +14,7 @@ export function ChartPanel({ title, unit, children, table }: { title: string; un
     <figure className="m-0 rounded-xl border border-line bg-input p-3" aria-labelledby={id}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <figcaption id={id} className="label">
-          {title} <span className="meta font-normal">({unit})</span>
+          {tr(title)} <span className="meta font-normal">({tr(unit)})</span>
         </figcaption>
         <button type="button" className="btn btn-ghost btn-sm no-print" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>
           {asTable ? <BarChart3 size={15} aria-hidden="true" /> : <Table size={15} aria-hidden="true" />}
@@ -38,7 +39,7 @@ export function BarList({ bars, max }: { bars: Bar[]; max?: number }) {
         return (
           <li key={k} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_auto] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto]">
             <span className="truncate" style={{ fontWeight: b.highlight ? 650 : 500 }}>
-              {b.label}
+              {trNode(b.label)}
             </span>
             <span className="relative h-3.5 overflow-hidden rounded" style={{ background: 'var(--surface-raised)' }} aria-hidden="true">
               {b.segments ? (
@@ -107,7 +108,7 @@ export function LineChart({
   return (
     <div ref={ref} style={{ height }} className="w-full">
       {w > 0 && points.length > 1 ? (
-        <svg width={w} height={height} role="img" aria-label={`${yLabel} en fonction de ${xLabel}`}>
+        <svg width={w} height={height} role="img" aria-label={`${tr(yLabel)} — ${tr(xLabel)}`}>
           {ticksY.map((t, i) => (
             <g key={i}>
               <line x1={pad.l} x2={pad.l + iw} y1={sy(t)} y2={sy(t)} stroke="var(--border)" strokeDasharray={i === 0 ? undefined : '3 4'} />

@@ -1,6 +1,9 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { t } from '@/messages';
+import { useLocale } from '@/components/i18n/LocaleProvider';
+import { getRenderLocale } from '@/lib/i18n';
 import { ArrowLeftRight, ArrowRight, BookOpen, Check, Copy, ExternalLink, GitCompareArrows, Printer, RotateCcw, Share2, Trash2, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -31,13 +34,12 @@ type Props<I, R> = {
 };
 
 /** Langue de l'interface : le français seul est publié ; les chaînes passent déjà par le dictionnaire. */
-const L = 'fr' as const;
 
-const STATUS_LABEL: Record<CalcResult<unknown>['status'], { label: string; help: string; color: string }> = {
-  'exact-model': { label: t(L, 'status.exact'), help: t(L, 'status.exact.help'), color: 'var(--positive)' },
-  estimate: { label: t(L, 'status.estimate'), help: t(L, 'status.estimate.help'), color: 'var(--warning)' },
-  unavailable: { label: t(L, 'status.unavailable'), help: t(L, 'status.unavailable.help'), color: 'var(--muted)' },
-};
+const statusLabels = (): Record<CalcResult<unknown>['status'], { label: string; help: string; color: string }> => ({
+  'exact-model': { label: t(getRenderLocale(), 'status.exact'), help: t(getRenderLocale(), 'status.exact.help'), color: 'var(--positive)' },
+  estimate: { label: t(getRenderLocale(), 'status.estimate'), help: t(getRenderLocale(), 'status.estimate.help'), color: 'var(--warning)' },
+  unavailable: { label: t(getRenderLocale(), 'status.unavailable'), help: t(getRenderLocale(), 'status.unavailable.help'), color: 'var(--muted)' },
+});
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? '';
 
@@ -72,14 +74,15 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 function todayFr(): string {
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+  return new Intl.DateTimeFormat(getRenderLocale() === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
 }
 
 function fmtMetric(m: CompareMetric): string {
-  return m.value === null ? '—' : `${m.format(m.value)}${m.unit ? ` ${m.unit}` : ''}`;
+  return m.value === null ? '—' : `${m.format(m.value)}${m.unit ? ` ${tr(m.unit)}` : ''}`;
 }
 
 export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
+  const locale = useLocale();
   const uid = useId().replace(/[:«»]/g, '');
   const [a, setA] = useState<I>(def.defaults);
   const [b, setB] = useState<I | null>(null);
@@ -105,7 +108,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     const res = decodeScenario<I>(s, def.meta.id, def.schema);
     /* eslint-disable react-hooks/set-state-in-effect -- import unique d'un scénario partagé depuis l'URL */
     if (!res.ok) {
-      if (res.reason !== t(L, 'shell.otherTool')) setLinkIssue(res.reason);
+      if (res.reason !== t(getRenderLocale(), 'shell.otherTool')) setLinkIssue(res.reason);
       return;
     }
     setA(res.a);
@@ -113,7 +116,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     setOrigin('link');
     const from = params.get('de');
     if (from) setReceived(getTool(from)?.title ?? null);
-    if (res.rulesetId && res.rulesetId !== rs.id && SUPERSEDED[res.rulesetId] !== rs.id) setLinkIssue(`Lien créé avec le référentiel ${res.rulesetId} : recalculé avec ${rs.label}.`);
+    if (res.rulesetId && res.rulesetId !== rs.id && SUPERSEDED[res.rulesetId] !== rs.id) setLinkIssue(`${tr('Lien créé avec le référentiel')} ${res.rulesetId} : ${tr('recalculé avec')} ${rs.label}.`);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [syncUrl, def.meta.id, def.schema]);
 
@@ -164,9 +167,9 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     return () => clearTimeout(t);
   }, [feedback]);
 
-  const shareUrl = () => `${window.location.origin}${toolHref(def.meta.id)}?s=${encoded}`;
-  const sheetLink = sheet ? `${sheetHref(sheet)}?outil=${def.meta.id}&s=${encoded}#simuler` : null;
-  const toolLink = `${toolHref(def.meta.id)}?s=${encoded}`;
+  const shareUrl = () => `${window.location.origin}${toolHref(def.meta.id, locale)}?s=${encoded}`;
+  const sheetLink = sheet ? `${sheetHref(sheet, locale)}?outil=${def.meta.id}&s=${encoded}#simuler` : null;
+  const toolLink = `${toolHref(def.meta.id, locale)}?s=${encoded}`;
 
   const metricsA = calcA.ok ? def.compare(calcA.value.result, a) : null;
   const metricsB = calcB && calcB.ok && b ? def.compare(calcB.value.result, b) : null;
@@ -180,7 +183,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   }, [a, b, def.labels]);
 
   const buildCopy = () => {
-    const lines = [`BRO Academy · ${def.meta.title} (Fiche ${def.meta.sheetId}) · Référentiel ${rs.label} · ${todayFr()}`];
+    const lines = [`BRO Academy · ${tr(def.meta.title)} (${tr('Fiche')} ${def.meta.sheetId}) · ${tr('Référentiel')} ${rs.label} · ${todayFr()}`];
     if (b && metricsA && metricsB) {
       lines.push('Comparaison de scénarios :');
       for (const m of metricsA) {
@@ -199,36 +202,36 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const buildCard = (): CardSpec => {
     const panels: CardPanel[] = [];
     if (b && metricsA && metricsB) {
-      panels.push({ title: t(L, 'shell.scenarioA'), rows: metricsA.map((m) => ({ label: m.label, value: fmtMetric(m) })) });
-      panels.push({ title: t(L, 'shell.scenarioB'), rows: metricsB.map((m) => ({ label: m.label, value: fmtMetric(m) })) });
-      panels.push({ title: t(L, 'shell.inputDiff'), text: [diffs.join(', ') || 'aucune'] });
+      panels.push({ title: t(getRenderLocale(), 'shell.scenarioA'), rows: metricsA.map((m) => ({ label: tr(m.label), value: fmtMetric(m) })) });
+      panels.push({ title: t(getRenderLocale(), 'shell.scenarioB'), rows: metricsB.map((m) => ({ label: tr(m.label), value: fmtMetric(m) })) });
+      panels.push({ title: t(getRenderLocale(), 'shell.inputDiff'), text: [diffs.join(', ') || tr('aucune')] });
     } else if (calcA.ok) {
       const c = def.copy(calcA.value.result, a);
-      panels.push({ title: t(L, 'shell.inputs'), text: [c.inputs] });
-      panels.push({ title: t(L, 'shell.results'), rows: (metricsA ?? []).map((m) => ({ label: m.label, value: fmtMetric(m) })) });
-      panels.push({ title: t(L, 'shell.assumptions'), text: calcA.value.assumptions.slice(0, 4) });
+      panels.push({ title: t(getRenderLocale(), 'shell.inputs'), text: [c.inputs] });
+      panels.push({ title: t(getRenderLocale(), 'shell.results'), rows: (metricsA ?? []).map((m) => ({ label: tr(m.label), value: fmtMetric(m) })) });
+      panels.push({ title: t(getRenderLocale(), 'shell.assumptions'), text: calcA.value.assumptions.slice(0, 4).map((x) => tr(x)) });
     }
     return {
-      sheetLabel: `FICHE ${def.meta.sheetId}`,
+      sheetLabel: `${tr('FICHE')} ${def.meta.sheetId}`,
       version: rs.label,
-      kicker: 'Résultat de calculateur',
-      title: def.meta.title,
-      subtitle: `${STATUS_LABEL[calcA.ok ? calcA.value.status : 'unavailable'].label} · ${todayFr()}`,
+      kicker: tr('Résultat de calculateur'),
+      title: tr(def.meta.title),
+      subtitle: `${statusLabels()[calcA.ok ? calcA.value.status : 'unavailable'].label} · ${todayFr()}`,
       panels,
       sources: (calcA.ok ? calcA.value.sourceIds : []).map((id) => SOURCES[id].title).join(', ') + ' — Parlamentum Book',
-      url: (SITE || window.location.origin).replace(/^https?:\/\//, '') + toolHref(def.meta.id),
+      url: (SITE || window.location.origin).replace(/^https?:\/\//, '') + toolHref(def.meta.id, locale),
     };
   };
 
   const onCopy = async () => {
     const text = buildCopy();
     const ok = await copyText(text);
-    setFeedback(ok ? { kind: 'ok', text: t(L, 'shell.copied') } : { kind: 'fail', text: t(L, 'shell.copyFailed'), fallback: text });
+    setFeedback(ok ? { kind: 'ok', text: t(getRenderLocale(), 'shell.copied') } : { kind: 'fail', text: t(getRenderLocale(), 'shell.copyFailed'), fallback: text });
   };
   const onShare = async () => {
     const url = shareUrl();
     const ok = await copyText(url);
-    setFeedback(ok ? { kind: 'ok', text: t(L, 'shell.linkCopied') } : { kind: 'fail', text: t(L, 'shell.linkCopyFailed'), fallback: url });
+    setFeedback(ok ? { kind: 'ok', text: t(getRenderLocale(), 'shell.linkCopied') } : { kind: 'fail', text: t(getRenderLocale(), 'shell.linkCopyFailed'), fallback: url });
   };
 
   const resetUi = () => {
@@ -252,7 +255,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     setCurrent(next);
     resetUi();
     if (editing === 'A' && !b) setOrigin('profile');
-    setFeedback({ kind: 'ok', text: changed.length ? `Profil appliqué au scénario ${editing} : ${changed.join(', ')}` : t(L, 'shell.profileNoChange') });
+    setFeedback({ kind: 'ok', text: changed.length ? `${tr('Profil appliqué au scénario')} ${editing} : ${changed.map((c) => tr(c)).join(', ')}` : t(getRenderLocale(), 'shell.profileNoChange') });
   };
 
   const loadSaved = (s: SavedScenario): string | null => {
@@ -263,7 +266,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     setB(pb && pb.success ? pb.data : null);
     setEditing('A');
     setOrigin('saved');
-    setLinkIssue(s.rulesetId !== rs.id && SUPERSEDED[s.rulesetId] !== rs.id ? `Scénario enregistré avec le référentiel ${s.rulesetId} : recalculé avec ${rs.label}.` : null);
+    setLinkIssue(s.rulesetId !== rs.id && SUPERSEDED[s.rulesetId] !== rs.id ? `${tr('Scénario enregistré avec le référentiel')} ${s.rulesetId} : ${tr('recalculé avec')} ${rs.label}.` : null);
     resetUi();
     return null;
   };
@@ -274,9 +277,9 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const headingId = `${uid}-title`;
   const originLabel = { example: 'Exemple', link: received ? `Reçu de ${received}` : 'Lien partagé', saved: 'Scénario enregistré', profile: 'Mon profil' }[origin];
   const originText = {
-    example: def.exampleNote,
-    link: received ? 'Valeurs transmises par l’autre outil : vérifie-les avant de conclure.' : t(L, 'shell.loadedFromLink'),
-    saved: t(L, 'shell.loadedLocal'),
+    example: tr(def.exampleNote),
+    link: received ? tr('Valeurs transmises par l’autre outil : vérifie-les avant de conclure.') : t(getRenderLocale(), 'shell.loadedFromLink'),
+    saved: t(getRenderLocale(), 'shell.loadedLocal'),
     profile: 'Champs pertinents remplis depuis ton profil local ; les autres restent ceux de l’exemple.',
   }[origin];
 
@@ -295,23 +298,23 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
         </span>
         <div className="min-w-0 flex-1 basis-[12rem]">
           <h2 id={headingId} className="h3 m-0">
-            {def.meta.title}
+            {tr(def.meta.title)}
           </h2>
           <p className="meta m-0">
-            Fiche {def.meta.sheetId} · Référentiel {rs.label}
-            <span className="hidden md:inline"> · {def.meta.benefit}</span>
+            {tr('Fiche')} {def.meta.sheetId} · {tr('Référentiel')} {rs.label}
+            <span className="hidden md:inline"> · {tr(def.meta.benefit)}</span>
           </p>
         </div>
         <div className="no-print flex flex-wrap items-center gap-1.5">
-          <FavoriteButton kind="tool" id={def.meta.id} label={def.meta.title} />
+          <FavoriteButton kind="tool" id={def.meta.id} label={tr(def.meta.title)} />
           {def.profile ? (
             profile ? (
-              <button type="button" className="btn btn-sm" onClick={applyProfile} title="Remplit les champs pertinents du scénario affiché avec ton profil local">
+              <button type="button" className="btn btn-sm" onClick={applyProfile} title={tr("Remplit les champs pertinents du scénario affiché avec ton profil local")}>
                 <UserRound size={15} aria-hidden="true" />
                 Utiliser mon profil
               </button>
             ) : (
-              <Link className="btn btn-sm btn-ghost" href="/fr/profil/" title="Aucun profil enregistré dans ce navigateur">
+              <Link className="btn btn-sm btn-ghost" href={`/${locale}/profil/`} title={tr("Aucun profil enregistré dans ce navigateur")}>
                 <UserRound size={15} aria-hidden="true" />
                 Créer mon profil
               </Link>
@@ -337,7 +340,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
 
       {linkIssue ? (
         <div className="px-4 pt-4 md:px-6">
-          <Notice tone="warning" title="Scénario chargé">
+          <Notice tone="warning" title={tr("Scénario chargé")}>
             {linkIssue}{' '}
             <button type="button" className="underline" onClick={reset}>
               Repartir des valeurs initiales
@@ -348,17 +351,17 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]">
         {/* Paramètres */}
-        <div className="border-line px-4 py-5 md:px-6 lg:border-r" aria-label="Paramètres">
+        <div className="border-line px-4 py-5 md:px-6 lg:border-r" aria-label={tr("Paramètres")}>
           {b ? (
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <div className="seg" role="tablist" aria-label="Scénario modifié">
+              <div className="seg" role="tablist" aria-label={tr("Scénario modifié")}>
                 {(['A', 'B'] as const).map((s) => (
                   <button key={s} type="button" role="tab" aria-selected={editing === s} onClick={() => setEditing(s)}>
                     Scénario {s}
                   </button>
                 ))}
               </div>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setA(b); setB(a); resetUi(); }} title="Échanger A et B">
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setA(b); setB(a); resetUi(); }} title={tr("Échanger A et B")}>
                 <ArrowLeftRight size={15} aria-hidden="true" />
                 Échanger
               </button>
@@ -380,18 +383,18 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
           </FormContext.Provider>
           {calcCurrent.ok ? (
             <p className="mt-5 mb-0 rounded-lg border border-line px-3 py-2 text-[14px] font-semibold lg:hidden" aria-hidden="true">
-              <span className="meta mr-1 font-normal">Résultat :</span>
-              {def.summary(calcCurrent.value.result, current)}
+              <span className="meta mr-1 font-normal">{tr("Résultat :")}</span>
+              {tr(def.summary(calcCurrent.value.result, current))}
             </p>
           ) : null}
         </div>
 
         {/* Résultats */}
-        <div className="flex min-w-0 flex-col gap-4 px-4 py-5 md:px-6" aria-label="Résultats">
+        <div className="flex min-w-0 flex-col gap-4 px-4 py-5 md:px-6" aria-label={tr("Résultats")}>
           {b ? <ComparisonTable metricsA={metricsA} metricsB={metricsB} diffs={diffs} okA={calcA.ok} okB={Boolean(calcB?.ok)} /> : null}
 
           {pendingInvalid ? (
-            <Notice tone="warning" title="Résultat non actualisé">
+            <Notice tone="warning" title={tr("Résultat non actualisé")}>
               Une saisie est incomplète ou invalide : les résultats ci-dessous correspondent aux dernières valeurs valides.
             </Notice>
           ) : null}
@@ -404,7 +407,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
                 <FormulaDisclosure formula={def.formula} assumptions={calcCurrent.value.assumptions} warnings={calcCurrent.value.warnings} />
               </div>
             ) : (
-              <Notice tone="danger" title="Calcul impossible avec ces entrées">
+              <Notice tone="danger" title={tr("Calcul impossible avec ces entrées")}>
                 <ul className="m-0 list-disc pl-4">
                   {calcCurrent.errors.map((e) => (
                     <li key={e.message}>{e.message}</li>
@@ -417,18 +420,18 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
           {/* Transferts explicites vers d'autres outils */}
           {transfers.length ? (
             <div className="no-print rounded-xl border border-line p-3" style={{ background: 'var(--surface-input)' }}>
-              <div className="label mb-2">{t(L, 'shell.transfers')}</div>
+              <div className="label mb-2">{t(getRenderLocale(), 'shell.transfers')}</div>
               <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                 {transfers.map(({ t, tool, payload }) => (
                   <li key={t.to + t.label}>
                     <a
                       className="flex items-center gap-3 rounded-lg px-2 py-1.5 no-underline hover:bg-raised"
-                      href={`${scenarioHref(toolHref(tool.id), tool.id, rs.id, payload)}&de=${def.meta.id}`}
+                      href={`${scenarioHref(toolHref(tool.id, locale), tool.id, rs.id, payload)}&de=${def.meta.id}`}
                     >
                       <ToolGlyph icon={tool.icon} size={16} className="flex-none text-muted" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-semibold">{t.label}</span>
-                        <span className="meta block">{t.hint}</span>
+                        <span className="block text-[14px] font-semibold">{tr(t.label)}</span>
+                        <span className="meta block">{tr(t.hint)}</span>
                       </span>
                       <ArrowRight size={15} aria-hidden="true" className="flex-none text-muted" />
                     </a>
@@ -475,7 +478,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
           {feedback?.kind === 'fail' ? (
             <div className="flex flex-col gap-2">
               <Notice tone="warning">{feedback.text}</Notice>
-              <textarea className="field h-28 py-2 font-mono text-[12px]" readOnly value={feedback.fallback} onFocus={(e) => e.currentTarget.select()} aria-label="Texte à copier" />
+              <textarea className="field h-28 py-2 font-mono text-[12px]" readOnly value={feedback.fallback} onFocus={(e) => e.currentTarget.select()} aria-label={tr("Texte à copier")} />
             </div>
           ) : null}
         </div>
@@ -484,13 +487,13 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
       {/* Pied : statut, sources, version */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-[12.5px] md:px-6" style={{ background: 'var(--surface-input)' }}>
         {calcA.ok ? (
-          <span title={STATUS_LABEL[calcA.value.status].help}>
-            <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: STATUS_LABEL[calcA.value.status].color }} aria-hidden="true" />
-            <strong>{STATUS_LABEL[calcA.value.status].label}</strong>
-            <span className="text-muted"> — {STATUS_LABEL[calcA.value.status].help}</span>
+          <span title={statusLabels()[calcA.value.status].help}>
+            <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: statusLabels()[calcA.value.status].color }} aria-hidden="true" />
+            <strong>{statusLabels()[calcA.value.status].label}</strong>
+            <span className="text-muted"> — {statusLabels()[calcA.value.status].help}</span>
           </span>
         ) : (
-          <span className="text-muted">{t(L, 'shell.noResult')}</span>
+          <span className="text-muted">{t(getRenderLocale(), 'shell.noResult')}</span>
         )}
         <span className="text-muted">
           Sources :{' '}
@@ -525,17 +528,17 @@ function ComparisonTable({
   return (
     <div className="rounded-xl border border-line" style={{ background: 'var(--surface-input)' }} data-testid="comparison">
       <div className="flex items-center justify-between gap-2 px-3 pt-3">
-        <div className="label">{t(L, 'shell.compareTitle')}</div>
-        <div className="meta">Écart = B − A</div>
+        <div className="label">{t(getRenderLocale(), 'shell.compareTitle')}</div>
+        <div className="meta">{tr("Écart = B − A")}</div>
       </div>
       <div className="scroll-x">
         <table className="tbl">
           <thead>
             <tr>
-              <th scope="col">Résultat</th>
-              <th scope="col" className="n">A</th>
-              <th scope="col" className="n">B</th>
-              <th scope="col" className="n">Écart B − A</th>
+              <th scope="col">{tr("Résultat")}</th>
+              <th scope="col" className="n">{tr("A")}</th>
+              <th scope="col" className="n">{tr("B")}</th>
+              <th scope="col" className="n">{tr("Écart B − A")}</th>
             </tr>
           </thead>
           <tbody>
@@ -557,7 +560,7 @@ function ComparisonTable({
               return (
                 <tr key={m.id}>
                   <th scope="row" className="font-medium" style={{ color: 'var(--text)', fontSize: 13.5, whiteSpace: 'normal' }}>
-                    {m.label}
+                    {tr(m.label)}
                     {m.unit ? <span className="meta ml-1">({m.unit})</span> : null}
                   </th>
                   <td className="n">{fmt(va)}</td>
@@ -575,7 +578,7 @@ function ComparisonTable({
                 Hypothèses
               </th>
               <td colSpan={3} className="text-[13px]">
-                {diffs.length === 0 ? t(L, 'shell.identical') : `Identiques hors : ${diffs.join(', ')}.`}
+                {diffs.length === 0 ? t(getRenderLocale(), 'shell.identical') : `${tr('Identiques hors :')} ${diffs.join(', ')}.`}
               </td>
             </tr>
           </tbody>
@@ -583,7 +586,7 @@ function ComparisonTable({
       </div>
       {!okA || !okB ? (
         <div className="px-3 pb-3">
-          <Notice tone="warning">Un scénario est invalide : aucun écart n’est calculé pour lui.</Notice>
+          <Notice tone="warning">{tr("Un scénario est invalide : aucun écart n’est calculé pour lui.")}</Notice>
         </div>
       ) : null}
     </div>

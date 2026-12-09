@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import Link from 'next/link';
 import { z } from 'zod';
 import { fmtDuration, fmtGold, fmtNum } from '@/lib/formatting';
@@ -43,66 +44,66 @@ function Inputs({ value: v, onChange }: { value: RoiUi; onChange: (n: RoiUi) => 
   return (
     <>
       <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="micro mb-3 p-0 text-muted">Structure</legend>
+        <legend className="micro mb-3 p-0 text-muted">{tr("Structure")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {STRUCTURE_ORDER.map((t) => (
             <StructureCard key={t} type={t} selected={v.type === t} level={v.level} onToggle={() => set({ type: t })} />
           ))}
         </div>
       </fieldset>
-      <InputSection title="Coût">
-        <NumericField name="level" label="Niveau du convoi" integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} slider={{ min: 1, max: rs.convoys.maxLevel.value }} />
+      <InputSection title={tr("Coût")}>
+        <NumericField name="level" label={tr("Niveau du convoi")} integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} slider={{ min: 1, max: rs.convoys.maxLevel.value }} />
         <NumericField
           name="materialsValue"
-          label="Valeur des matériaux"
+          label={tr("Valeur des matériaux")}
           unit="gold"
           optional
           value={v.materialsValue}
           onChange={(materialsValue) => set({ materialsValue })}
-          help={convoyTool ? <>Calculée dans l’outil <Link href={toolHref(convoyTool.id)} className="underline">Convois</Link> (bouton « Amortir »).</> : undefined}
+          help={convoyTool ? <>{tr("Calculée dans l’outil")} <Link href={toolHref(convoyTool.id)} className="underline">{tr("Convois")}</Link> {tr("(bouton « Amortir »).")}</> : undefined}
         />
       </InputSection>
 
       {v.type === 'hospital' ? (
-        <InputSection title="Usage prévu sur 7 jours">
-          <NumericField name="capShare" label="Temps passé barre pleine" unit="%" value={v.hospital.capShare} onChange={(x) => set({ hospital: { ...v.hospital, capShare: x ?? 0 } })} slider={{ min: 0, max: 100, step: 5 }} help="Pendant ce temps, la régénération est perdue." />
-          <NumericField name="energyValue" label="Valeur d’une énergie" unit="gold" optional value={v.hospital.energyValue} onChange={(energyValue) => set({ hospital: { ...v.hospital, energyValue } })} help={`Repère : une boisson achetée coûte ${fmtNum(rs.energy.drinkPrice.value, 2)} gold pour ${rs.energy.drinkEnergy.value} énergie.`} />
+        <InputSection title={tr("Usage prévu sur 7 jours")}>
+          <NumericField name="capShare" label={tr("Temps passé barre pleine")} unit="%" value={v.hospital.capShare} onChange={(x) => set({ hospital: { ...v.hospital, capShare: x ?? 0 } })} slider={{ min: 0, max: 100, step: 5 }} help="Pendant ce temps, la régénération est perdue." />
+          <NumericField name="energyValue" label={tr("Valeur d’une énergie")} unit="gold" optional value={v.hospital.energyValue} onChange={(energyValue) => set({ hospital: { ...v.hospital, energyValue } })} help={`Repère : une boisson achetée coûte ${fmtNum(rs.energy.drinkPrice.value, 2)} gold pour ${rs.energy.drinkEnergy.value} énergie.`} />
         </InputSection>
       ) : null}
 
       {v.type === 'academy' ? (
         <>
-          <InputSection title="Planning d’entraînement comparé">
+          <InputSection title={tr("Planning d’entraînement comparé")}>
             <Segmented
               name="skill"
-              label="Compétence"
+              label={tr("Compétence")}
               className="sm:col-span-2"
               value={v.academy.skill}
               options={(['strength', 'education', 'economy'] as const).map((s) => ({ value: s, label: SKILL_LABELS[s] }))}
               onChange={(skill) => set({ academy: { ...v.academy, skill } })}
             />
-            <NumericField name="from" label="Valeur actuelle" integer value={v.academy.from} onChange={(x) => set({ academy: { ...v.academy, from: x ?? 0 } })} />
-            <NumericField name="to" label="Cible" integer value={v.academy.to} onChange={(x) => set({ academy: { ...v.academy, to: x ?? 0 } })} />
-            <NumericField name="education" label="Éducation" integer value={v.academy.education} onChange={(x) => set({ academy: { ...v.academy, education: x ?? 0 } })} />
+            <NumericField name="from" label={tr("Valeur actuelle")} integer value={v.academy.from} onChange={(x) => set({ academy: { ...v.academy, from: x ?? 0 } })} />
+            <NumericField name="to" label={tr("Cible")} integer value={v.academy.to} onChange={(x) => set({ academy: { ...v.academy, to: x ?? 0 } })} />
+            <NumericField name="education" label={tr("Éducation")} integer value={v.academy.education} onChange={(x) => set({ academy: { ...v.academy, education: x ?? 0 } })} />
           </InputSection>
-          <InputSection title="Autres réductions (hors académie évaluée)">
+          <InputSection title={tr("Autres réductions (hors académie évaluée)")}>
             <ReductionFields value={{ ...v.academy.reductions }} onChange={(reductions) => set({ academy: { ...v.academy, reductions } })} withPremium />
           </InputSection>
         </>
       ) : null}
 
       {v.type === 'workshop' ? (
-        <InputSection title="Production sur 7 jours">
-          <NumericField name="units" label="Unités produites sans convoi" unit="unités" optional value={v.workshop.units} onChange={(units) => set({ workshop: { ...v.workshop, units } })} help="Production prévue sur la période active." />
-          <NumericField name="industryFactor" label="Facteur industriel actuel" value={v.workshop.industryFactor} onChange={(x) => set({ workshop: { ...v.workshop, industryFactor: x ?? 1 } })} help="1 si aucun autre bonus industriel." />
-          <NumericField name="netPrice" label="Prix net par unité" unit="gold" optional value={v.workshop.netPrice} onChange={(netPrice) => set({ workshop: { ...v.workshop, netPrice } })} help="Après taxes et frais." className="sm:col-span-2" />
+        <InputSection title={tr("Production sur 7 jours")}>
+          <NumericField name="units" label={tr("Unités produites sans convoi")} unit="unités" optional value={v.workshop.units} onChange={(units) => set({ workshop: { ...v.workshop, units } })} help="Production prévue sur la période active." />
+          <NumericField name="industryFactor" label={tr("Facteur industriel actuel")} value={v.workshop.industryFactor} onChange={(x) => set({ workshop: { ...v.workshop, industryFactor: x ?? 1 } })} help="1 si aucun autre bonus industriel." />
+          <NumericField name="netPrice" label={tr("Prix net par unité")} unit="gold" optional value={v.workshop.netPrice} onChange={(netPrice) => set({ workshop: { ...v.workshop, netPrice } })} help="Après taxes et frais." className="sm:col-span-2" />
         </InputSection>
       ) : null}
 
       {v.type === 'command' ? (
-        <InputSection title="Combat sur 7 jours">
-          <NumericField name="damage" label="Dégâts prévus sans convoi" unit="dégâts" optional value={v.command.damage} onChange={(damage) => set({ command: { ...v.command, damage } })} />
-          <NumericField name="otherBonus" label="Autres bonus de dégâts" unit="%" value={v.command.otherBonus} onChange={(x) => set({ command: { ...v.command, otherBonus: x ?? 0 } })} help="Bonus militaire régional, nationalisme…" />
+        <InputSection title={tr("Combat sur 7 jours")}>
+          <NumericField name="damage" label={tr("Dégâts prévus sans convoi")} unit="dégâts" optional value={v.command.damage} onChange={(damage) => set({ command: { ...v.command, damage } })} />
+          <NumericField name="otherBonus" label={tr("Autres bonus de dégâts")} unit="%" value={v.command.otherBonus} onChange={(x) => set({ command: { ...v.command, otherBonus: x ?? 0 } })} help="Bonus militaire régional, nationalisme…" />
         </InputSection>
       ) : null}
     </>
@@ -119,12 +120,12 @@ function Results({ r: calc, input: i }: { r: { result: RoiResult }; input: RoiUi
           <ResultMetric size="primary" tone="accent" label={main?.label ?? 'Gain'} value={main ? fmtUnit(main.value, main.unit) : null} unit={main && main.unit !== 's' ? main.unit : undefined}
             sub={`${STRUCTURE_LABELS[r.type].name} niveau ${i.level} · ${bonusText(r.type, i.level)} · ${rs.convoys.bonusDays.value} jours`} />
         </div>
-        <ResultMetric label="Frais d’ouverture" value={fmtGold(r.fee)} unit="gold" />
-        <ResultMetric label="Coût des matières" value={r.materialsValue === null ? null : fmtGold(r.materialsValue)} unit="gold" sub={r.materialsValue === null ? 'à saisir' : undefined} />
+        <ResultMetric label={tr("Frais d’ouverture")} value={fmtGold(r.fee)} unit="gold" />
+        <ResultMetric label={tr("Coût des matières")} value={r.materialsValue === null ? null : fmtGold(r.materialsValue)} unit="gold" sub={r.materialsValue === null ? 'à saisir' : undefined} />
         {r.gain[1] ? <ResultMetric label={r.gain[1].label} value={fmtUnit(r.gain[1].value, r.gain[1].unit)} unit={r.gain[1].unit !== 's' ? r.gain[1].unit : undefined} /> : null}
         {r.type === 'hospital' || r.type === 'workshop' ? (
           <ResultMetric
-            label="Solde (gain − coût)"
+            label={tr("Solde (gain − coût)")}
             value={r.net === null ? null : (r.net >= 0 ? '+' : '−') + fmtGold(Math.abs(r.net))}
             unit="gold"
             tone={r.net === null ? 'neutral' : r.net >= 0 ? 'positive' : 'danger'}
@@ -135,8 +136,8 @@ function Results({ r: calc, input: i }: { r: { result: RoiResult }; input: RoiUi
 
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="sr-only">Comparaison avec et sans structure</caption>
-          <thead><tr><th>Sur la période active</th><th className="n">Sans</th><th className="n">Avec</th><th className="n">Écart</th></tr></thead>
+          <caption className="sr-only">{tr("Comparaison avec et sans structure")}</caption>
+          <thead><tr><th>{tr("Sur la période active")}</th><th className="n">{tr("Sans")}</th><th className="n">{tr("Avec")}</th><th className="n">{tr("Écart")}</th></tr></thead>
           <tbody>
             {r.detail.map((d) => (
               <tr key={d.label}>
@@ -149,8 +150,8 @@ function Results({ r: calc, input: i }: { r: { result: RoiResult }; input: RoiUi
           </tbody>
         </table>
       </div>
-      {r.type === 'command' ? <Notice tone="info">Les dégâts ne sont pas convertis en gold : compare-les à ton objectif militaire.</Notice> : null}
-      {r.type === 'academy' ? <Notice tone="info">Gain en temps uniquement. Le coût reste en gold : décide selon ton échéance.</Notice> : null}
+      {r.type === 'command' ? <Notice tone="info">{tr("Les dégâts ne sont pas convertis en gold : compare-les à ton objectif militaire.")}</Notice> : null}
+      {r.type === 'academy' ? <Notice tone="info">{tr("Gain en temps uniquement. Le coût reste en gold : décide selon ton échéance.")}</Notice> : null}
     </>
   );
 }

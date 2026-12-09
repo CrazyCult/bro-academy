@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { Check, Copy, Download, ImageDown, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { renderCards, slugFile, type CardSpec } from '@/lib/export/card';
@@ -64,13 +65,13 @@ function ExportDialog({ spec, onClose }: { spec: CardSpec; onClose: () => void }
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 pt-[5vh]" style={{ background: 'color-mix(in srgb, var(--bg) 75%, transparent)' }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Export PNG pour Discord" className="panel w-full max-w-[760px] p-4 md:p-5">
+      <div role="dialog" aria-modal="true" aria-label={tr("Export PNG pour Discord")} className="panel w-full max-w-[760px] p-4 md:p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
-            <h2 className="h3 m-0">Image PNG pour Discord</h2>
+            <h2 className="h3 m-0">{tr("Image PNG pour Discord")}</h2>
             <p className="meta m-0">1200 × 1600 px · {images ? `${images.length} carte${images.length > 1 ? 's' : ''}` : 'rendu en cours…'}</p>
           </div>
-          <button ref={closeBtn} type="button" className="btn btn-sm btn-ghost" onClick={onClose} aria-label="Fermer">
+          <button ref={closeBtn} type="button" className="btn btn-sm btn-ghost" onClick={onClose} aria-label={tr("Fermer")}>
             <X size={16} aria-hidden="true" />
           </button>
         </div>
@@ -113,9 +114,9 @@ function ExportDialog({ spec, onClose }: { spec: CardSpec; onClose: () => void }
             ))}
           </ul>
         ) : !error ? (
-          <p className="meta" role="status">Rendu des cartes…</p>
+          <p className="meta" role="status">{tr("Rendu des cartes…")}</p>
         ) : null}
-        <p className="meta mt-3 mb-0">Rien n’est envoyé : l’image est créée dans ton navigateur. Colle-la ou glisse-la dans Discord.</p>
+        <p className="meta mt-3 mb-0">{tr("Rien n’est envoyé : l’image est créée dans ton navigateur. Colle-la ou glisse-la dans Discord.")}</p>
       </div>
     </div>
   );

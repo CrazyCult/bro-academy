@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { strike, type StrikeInput, type StrikeResult, type Unit } from '@/lib/formulas/combat-u29';
@@ -18,9 +19,9 @@ const UNIT_LABEL: Record<Unit, string> = { weapons: 'armes', drones: 'drones', s
 function Inputs({ value: v, onChange }: { value: StrikeInput; onChange: (n: StrikeInput) => void }) {
   return (
     <StrikeFields value={v} onChange={onChange}>
-      <InputSection title="Matériel">
-        <Segmented name="unit" label="Type" value={v.unit} options={[{ value: 'weapons', label: 'Armes' }, { value: 'drones', label: 'Drones' }, { value: 'ships', label: 'Navires (débarquement)' }]} onChange={(unit) => onChange({ ...v, unit })} className="sm:col-span-2" />
-        <Segmented name="tier" label="Tier" value={String(v.tier) as '1'} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t) as '1', label: `T${t}` }))} onChange={(t) => onChange({ ...v, tier: Number(t) })} />
+      <InputSection title={tr("Matériel")}>
+        <Segmented name="unit" label={tr("Type")} value={v.unit} options={[{ value: 'weapons', label: 'Armes' }, { value: 'drones', label: 'Drones' }, { value: 'ships', label: 'Navires (débarquement)' }]} onChange={(unit) => onChange({ ...v, unit })} className="sm:col-span-2" />
+        <Segmented name="tier" label={tr("Tier")} value={String(v.tier) as '1'} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t) as '1', label: `T${t}` }))} onChange={(t) => onChange({ ...v, tier: Number(t) })} />
         <NumericField name="stock" label={`Stock de ${UNIT_LABEL[v.unit]} T${v.tier}`} integer optional value={v.stock} onChange={(stock) => onChange({ ...v, stock })} />
       </InputSection>
     </StrikeFields>
@@ -33,12 +34,12 @@ function Results({ r: calc, input: i }: { r: { result: StrikeResult }; input: St
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Dégâts théoriques" value={fmtInt(r.damage)} unit="dégâts" testId="damage-total"
+          <ResultMetric size="primary" tone="accent" label={tr("Dégâts théoriques")} value={fmtInt(r.damage)} unit="dégâts" testId="damage-total"
             sub={r.blocks ? `tirage : ${fmtInt(r.range.min)} à ${fmtInt(r.range.max)}, jusqu’à ${fmtInt(r.range.critMax)} en critique` : 'Aucune frappe possible'} />
         </div>
         <ResultMetric label={`${UNIT_LABEL[i.unit][0]!.toUpperCase()}${UNIT_LABEL[i.unit].slice(1)} consommé(e)s`} value={fmtInt(r.units)} sub={`${r.perBlock} par bloc de ${r.blockEnergy} énergie`} />
-        <ResultMetric label="Énergie dépensée" value={fmtInt(r.energySpent)} unit="énergie" sub={r.energyLeft ? `${fmtInt(r.energyLeft)} restent dans la barre` : undefined} tone={r.limitedByStock ? 'warning' : 'neutral'} />
-        <ResultMetric label="XP de combat" value={fmtInt(r.xp)} unit="XP" sub="hors Heure dorée (×2)" />
+        <ResultMetric label={tr("Énergie dépensée")} value={fmtInt(r.energySpent)} unit="énergie" sub={r.energyLeft ? `${fmtInt(r.energyLeft)} restent dans la barre` : undefined} tone={r.limitedByStock ? 'warning' : 'neutral'} />
+        <ResultMetric label={tr("XP de combat")} value={fmtInt(r.xp)} unit="XP" sub="hors Heure dorée (×2)" />
       </MetricGrid>
       <ResultBreakdown
         rows={[

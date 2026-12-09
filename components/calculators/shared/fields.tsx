@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, trNode } from '@/lib/tr';
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { parseFrNumber, toFieldString } from '@/lib/formatting';
@@ -11,14 +12,14 @@ function FieldMessage({ id, error, help }: { id: string; error?: string; help?: 
   if (error) {
     return (
       <p id={id} className="mt-1 text-[12.5px] leading-[17px]" style={{ color: 'var(--danger)' }} role="alert">
-        {error}
+        {tr(error)}
       </p>
     );
   }
   if (help) {
     return (
       <p id={id} className="meta mt-1">
-        {help}
+        {trNode(help)}
       </p>
     );
   }
@@ -85,8 +86,8 @@ export function NumericField({ name, label, help, className, value, onChange, un
     <div className={className}>
       <label htmlFor={id} className="label mb-1.5 flex items-baseline justify-between gap-2">
         <span>
-          {label}
-          {optional ? <span className="meta ml-1 font-normal">(facultatif)</span> : null}
+          {tr(label)}
+          {optional ? <span className="meta ml-1 font-normal">{tr("(facultatif)")}</span> : null}
         </span>
       </label>
       <div className="relative flex items-center">
@@ -106,14 +107,14 @@ export function NumericField({ name, label, help, className, value, onChange, un
         />
         {unit ? (
           <span className="pointer-events-none absolute right-3 text-[13px] text-muted" aria-hidden="true">
-            {unit}
+            {tr(unit)}
           </span>
         ) : null}
       </div>
       {slider ? (
         <input
           type="range"
-          aria-label={`${label} (curseur)`}
+          aria-label={`${tr(label)} (${tr('curseur')})`}
           min={slider.min}
           max={slider.max}
           step={slider.step ?? 1}
@@ -145,11 +146,11 @@ export function ToggleField({ name, label, help, className, checked, onChange }:
           style={{ accentColor: 'var(--accent-solid)' }}
           aria-describedby={help ? `${id}-msg` : undefined}
         />
-        <span className="label">{label}</span>
+        <span className="label">{tr(label)}</span>
       </label>
       {help ? (
         <p id={`${id}-msg`} className="meta -mt-1 ml-[30px]">
-          {help}
+          {trNode(help)}
         </p>
       ) : null}
     </div>
@@ -166,16 +167,16 @@ export function Segmented<T extends string>({
   return (
     <div className={className} role="group" aria-labelledby={`${id}-lbl`}>
       <div id={`${id}-lbl`} className="label mb-1.5">
-        {label}
+        {tr(label)}
       </div>
       <div className="seg">
         {options.map((o) => (
           <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
-            {o.label}
+            {tr(o.label)}
           </button>
         ))}
       </div>
-      {help ? <p className="meta mt-1">{help}</p> : null}
+      {help ? <p className="meta mt-1">{trNode(help)}</p> : null}
     </div>
   );
 }
@@ -190,16 +191,16 @@ export function SelectField<T extends string>({
   return (
     <div className={className}>
       <label htmlFor={id} className="label mb-1.5 block">
-        {label}
+        {tr(label)}
       </label>
       <select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value as T)}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {tr(o.label)}
           </option>
         ))}
       </select>
-      {help ? <p className="meta mt-1">{help}</p> : null}
+      {help ? <p className="meta mt-1">{trNode(help)}</p> : null}
     </div>
   );
 }
@@ -211,7 +212,7 @@ export function TextField({ name, label, help, className, value, onChange, place
   return (
     <div className={className}>
       <label htmlFor={id} className="label mb-1.5 block">
-        {label}
+        {tr(label)}
       </label>
       <input
         id={id}
@@ -234,7 +235,7 @@ export function InputSection({ title, children, cols = 2 }: { title: string; chi
   const grid = cols === 1 ? '' : cols === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="micro mb-3 p-0 text-muted">{title}</legend>
+      <legend className="micro mb-3 p-0 text-muted">{tr(title)}</legend>
       <div className={`grid grid-cols-1 gap-x-4 gap-y-3 ${grid}`}>{children}</div>
     </fieldset>
   );
@@ -246,16 +247,16 @@ export function AdvancedOptions({ title, active, summary, children, defaultOpen 
     <details className="disclosure rounded-xl border border-line bg-input px-3" open={defaultOpen || undefined}>
       <summary>
         <ChevronRight size={16} aria-hidden="true" className="chev text-muted" />
-        <span className="flex-1">{title}</span>
+        <span className="flex-1">{tr(title)}</span>
         {active > 0 ? (
           <span className="tag" style={{ color: 'var(--accent)' }}>
             {active} actif{active > 1 ? 's' : ''}
           </span>
         ) : (
-          <span className="meta">aucun</span>
+          <span className="meta">{tr("aucun")}</span>
         )}
       </summary>
-      {summary && active > 0 ? <p className="meta -mt-1 mb-2">{summary}</p> : null}
+      {summary && active > 0 ? <p className="meta -mt-1 mb-2">{tr(summary)}</p> : null}
       <div className="grid grid-cols-1 gap-x-4 gap-y-3 pt-1 pb-4 sm:grid-cols-2">{children}</div>
     </details>
   );

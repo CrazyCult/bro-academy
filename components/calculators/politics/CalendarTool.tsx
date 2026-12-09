@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtDateTime } from '@/lib/formatting';
 import { electionCalendar, type CalendarInput, type CalendarResult } from '@/lib/formulas/politics';
@@ -22,13 +23,13 @@ function Inputs({ value: v, onChange }: { value: Ui; onChange: (n: Ui) => void }
   const set = (p: Partial<Ui>) => onChange({ ...v, ...p });
   return (
     <>
-      <InputSection title="Point de départ (heures UTC)" cols={1}>
-        <TextField name="lastParliamentaryOpen" type="datetime-local" label="Ouverture du dernier scrutin législatif" value={v.lastOpen} onChange={(lastOpen) => set({ lastOpen })} help="Affichée sur la page Élections. Prioritaire sur la date de création." />
-        <TextField name="stateFormed" type="datetime-local" label="Ou : création de l’État (nouvel État)" value={v.stateFormed} onChange={(stateFormed) => set({ stateFormed })} />
+      <InputSection title={tr("Point de départ (heures UTC)")} cols={1}>
+        <TextField name="lastParliamentaryOpen" type="datetime-local" label={tr("Ouverture du dernier scrutin législatif")} value={v.lastOpen} onChange={(lastOpen) => set({ lastOpen })} help="Affichée sur la page Élections. Prioritaire sur la date de création." />
+        <TextField name="stateFormed" type="datetime-local" label={tr("Ou : création de l’État (nouvel État)")} value={v.stateFormed} onChange={(stateFormed) => set({ stateFormed })} />
       </InputSection>
-      <InputSection title="Options">
-        <TextField name="citizenSince" type="datetime-local" label="Citoyen depuis (UTC, facultatif)" value={v.citizenSince} onChange={(citizenSince) => set({ citizenSince })} help="Pour savoir à partir de quand ce joueur peut voter." />
-        <NumericField name="cycles" label="Cycles affichés" integer value={v.cycles} onChange={(x) => set({ cycles: x ?? 3 })} />
+      <InputSection title={tr("Options")}>
+        <TextField name="citizenSince" type="datetime-local" label={tr("Citoyen depuis (UTC, facultatif)")} value={v.citizenSince} onChange={(citizenSince) => set({ citizenSince })} help="Pour savoir à partir de quand ce joueur peut voter." />
+        <NumericField name="cycles" label={tr("Cycles affichés")} integer value={v.cycles} onChange={(x) => set({ cycles: x ?? 3 })} />
       </InputSection>
     </>
   );
@@ -40,12 +41,12 @@ function Results({ r: calc }: { r: { result: CalendarResult }; input: Ui }) {
   return (
     <>
       <MetricGrid cols={2}>
-        <ResultMetric size="secondary" tone="accent" label="Premier scrutin du calendrier" value={next ? next.label : null} sub={next ? `${utc(next.start)} → ${utc(next.end)}` : undefined} testId="calendar-next" />
-        <ResultMetric size="secondary" label="Ce joueur vote à partir de" value={r.voterFrom ? utc(r.voterFrom) : null} sub={r.voterFrom ? `soit ${fmtDateTime(Date.parse(r.voterFrom))} heure locale, s’il a le niveau 5` : 'Renseigne la date de citoyenneté'} />
+        <ResultMetric size="secondary" tone="accent" label={tr("Premier scrutin du calendrier")} value={next ? next.label : null} sub={next ? `${utc(next.start)} → ${utc(next.end)}` : undefined} testId="calendar-next" />
+        <ResultMetric size="secondary" label={tr("Ce joueur vote à partir de")} value={r.voterFrom ? utc(r.voterFrom) : null} sub={r.voterFrom ? `soit ${fmtDateTime(Date.parse(r.voterFrom))} heure locale, s’il a le niveau 5` : 'Renseigne la date de citoyenneté'} />
       </MetricGrid>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <thead><tr><th>Scrutin</th><th>Ouverture (UTC)</th><th>Clôture (UTC)</th><th>Heure locale</th></tr></thead>
+          <thead><tr><th>{tr("Scrutin")}</th><th>{tr("Ouverture (UTC)")}</th><th>{tr("Clôture (UTC)")}</th><th>{tr("Heure locale")}</th></tr></thead>
           <tbody>
             {r.events.map((e) => (
               <tr key={e.label}>

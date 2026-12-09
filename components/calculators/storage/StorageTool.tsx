@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtInt, fmtNum } from '@/lib/formatting';
 import { STORAGE_FAMILIES, storage, type StorageInput, type StorageResult } from '@/lib/formulas/storage';
@@ -32,15 +33,15 @@ function Inputs({ value: v, onChange }: { value: StorageInput; onChange: (n: Sto
   const tiers = rs.storage.base.value[v.check.family].length;
   return (
     <>
-      <InputSection title="Profil" cols={3}>
-        <NumericField name="level" label="Niveau" integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} />
-        <NumericField name="strength" label="Force" unit="pts" integer value={v.strength} onChange={(x) => set({ strength: x ?? 0 })} />
-        <NumericField name="economy" label="Économie" unit="pts" integer value={v.economy} onChange={(x) => set({ economy: x ?? 0 })} />
+      <InputSection title={tr("Profil")} cols={3}>
+        <NumericField name="level" label={tr("Niveau")} integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} />
+        <NumericField name="strength" label={tr("Force")} unit="pts" integer value={v.strength} onChange={(x) => set({ strength: x ?? 0 })} />
+        <NumericField name="economy" label={tr("Économie")} unit="pts" integer value={v.economy} onChange={(x) => set({ economy: x ?? 0 })} />
       </InputSection>
-      <AdvancedOptions title="Vérifier un article" active={v.check.quantity !== null ? 1 : 0} summary={v.check.quantity !== null ? `${fmtInt(v.check.quantity)} unités` : ''} defaultOpen>
+      <AdvancedOptions title={tr("Vérifier un article")} active={v.check.quantity !== null ? 1 : 0} summary={v.check.quantity !== null ? `${fmtInt(v.check.quantity)} unités` : ''} defaultOpen>
         <SelectField
           name="family"
-          label="Famille"
+          label={tr("Famille")}
           value={v.check.family}
           options={STORAGE_FAMILIES.map((f) => ({ value: f, label: STORAGE_FAMILY_LABELS[f] }))}
           onChange={(family: StorageFamilyId) => set({ check: { ...v.check, family, tier: 1 } })}
@@ -48,13 +49,13 @@ function Inputs({ value: v, onChange }: { value: StorageInput; onChange: (n: Sto
         {tiers > 1 ? (
           <SelectField
             name="tier"
-            label="Tier"
+            label={tr("Tier")}
             value={String(v.check.tier)}
             options={Array.from({ length: tiers }, (_, k) => ({ value: String(k + 1), label: `T${k + 1}` }))}
             onChange={(t) => set({ check: { ...v.check, tier: Number(t) } })}
           />
         ) : <div />}
-        <NumericField name="quantity" label="Quantité détenue" unit="unités" integer optional value={v.check.quantity} onChange={(quantity) => set({ check: { ...v.check, quantity } })} className="sm:col-span-2" />
+        <NumericField name="quantity" label={tr("Quantité détenue")} unit="unités" integer optional value={v.check.quantity} onChange={(quantity) => set({ check: { ...v.check, quantity } })} className="sm:col-span-2" />
       </AdvancedOptions>
     </>
   );
@@ -68,9 +69,9 @@ function Results({ r: calc, input: i }: { r: { result: StorageResult }; input: S
   return (
     <>
       <MetricGrid cols={3}>
-        <ResultMetric size="secondary" tone="accent" label="Par matière première" value={fmtInt(raw)} unit="unités" />
-        <ResultMetric size="secondary" label="Par type de composant" value={fmtInt(comp)} unit="unités" />
-        <ResultMetric size="secondary" label="Multiplicateur" value={`×${fmtNum(r.multiplier, 2)}`} sub="sur la capacité de base" />
+        <ResultMetric size="secondary" tone="accent" label={tr("Par matière première")} value={fmtInt(raw)} unit="unités" />
+        <ResultMetric size="secondary" label={tr("Par type de composant")} value={fmtInt(comp)} unit="unités" />
+        <ResultMetric size="secondary" label={tr("Multiplicateur")} value={`×${fmtNum(r.multiplier, 2)}`} sub="sur la capacité de base" />
       </MetricGrid>
 
       {r.check ? (
@@ -82,10 +83,10 @@ function Results({ r: calc, input: i }: { r: { result: StorageResult }; input: S
 
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="sr-only">Capacité par article et par tier</caption>
+          <caption className="sr-only">{tr("Capacité par article et par tier")}</caption>
           <thead>
             <tr>
-              <th scope="col">Famille</th>
+              <th scope="col">{tr("Famille")}</th>
               {Array.from({ length: maxTiers }, (_, k) => (
                 <th key={k} scope="col" className="n">T{k + 1}</th>
               ))}
@@ -112,7 +113,7 @@ function Results({ r: calc, input: i }: { r: { result: StorageResult }; input: S
           </tbody>
         </table>
       </div>
-      <p className="meta m-0">Boissons énergisantes : aucune place de stockage. Place supplémentaire : entrepôt loué, fiche 30.</p>
+      <p className="meta m-0">{tr("Boissons énergisantes : aucune place de stockage. Place supplémentaire : entrepôt loué, fiche 30.")}</p>
     </>
   );
 }

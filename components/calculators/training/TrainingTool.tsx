@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtDateTime, fmtDuration, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { training, type TrainingResult } from '@/lib/formulas/training';
@@ -44,23 +45,23 @@ function Inputs({ value: v, onChange }: { value: TrainingUi; onChange: (n: Train
   const isEdu = v.skill === 'education';
   return (
     <>
-      <InputSection title="Essentiels">
+      <InputSection title={tr("Essentiels")}>
         <Segmented
           name="skill"
-          label="Compétence"
+          label={tr("Compétence")}
           className="sm:col-span-2"
           value={v.skill}
           options={(['strength', 'education', 'economy'] as const).map((s) => ({ value: s, label: SKILL_LABELS[s] }))}
           onChange={(skill) => set({ skill })}
         />
-        <NumericField name="from" label="Valeur actuelle" unit="pts" integer value={v.from} onChange={(x) => set({ from: x ?? 0 })} />
-        <NumericField name="to" label="Cible" unit="pts" integer value={v.to} onChange={(x) => set({ to: x ?? 0 })} slider={{ min: 0, max: 300 }} />
+        <NumericField name="from" label={tr("Valeur actuelle")} unit="pts" integer value={v.from} onChange={(x) => set({ from: x ?? 0 })} />
+        <NumericField name="to" label={tr("Cible")} unit="pts" integer value={v.to} onChange={(x) => set({ to: x ?? 0 })} slider={{ min: 0, max: 300 }} />
         {isEdu ? (
           <p className="meta sm:col-span-2">
             Éducation entraînée : chaque étape utilise l’Éducation atteinte avant cette étape (de {v.from} à {Math.max(v.from, v.to - 1)}).
           </p>
         ) : (
-          <NumericField name="education" label="Éducation actuelle" unit="pts" integer value={v.education} onChange={(x) => set({ education: x ?? 0 })} help="Constante pendant l’entraînement d’une autre compétence." />
+          <NumericField name="education" label={tr("Éducation actuelle")} unit="pts" integer value={v.education} onChange={(x) => set({ education: x ?? 0 })} help="Constante pendant l’entraînement d’une autre compétence." />
         )}
         <ToggleField
           name="premium"
@@ -71,31 +72,31 @@ function Inputs({ value: v, onChange }: { value: TrainingUi; onChange: (n: Train
         />
       </InputSection>
 
-      <AdvancedOptions title="Bonus régionaux et académie" active={countReductions({ ...v.reductions, premium: false })} summary={reductionsSummary({ ...v.reductions, premium: false })}>
+      <AdvancedOptions title={tr("Bonus régionaux et académie")} active={countReductions({ ...v.reductions, premium: false })} summary={reductionsSummary({ ...v.reductions, premium: false })}>
         <ReductionFields value={v.reductions} onChange={(reductions) => set({ reductions })} />
       </AdvancedOptions>
 
       <AdvancedOptions
-        title="Réserve d’or et planning"
+        title={tr("Réserve d’or et planning")}
         active={(v.gold !== null ? 1 : 0) + (v.planning.enabled ? 1 : 0) + (v.startDate ? 1 : 0)}
         summary={[v.gold !== null ? `réserve ${fmtGold(v.gold)} gold` : '', v.planning.enabled ? `disponible ${v.planning.windowStart} h–${v.planning.windowEnd} h` : '', v.startDate ? `départ le ${v.startDate}` : ''].filter(Boolean).join(' · ')}
       >
-        <NumericField name="gold" label="Gold disponible" unit="gold" optional value={v.gold} onChange={(gold) => set({ gold })} />
-        <TextField name="startDate" type="date" label="Date de départ (facultative)" value={v.startDate} onChange={(startDate) => set({ startDate })} help="Pour afficher une date de fin dans ton fuseau horaire." />
+        <NumericField name="gold" label={tr("Gold disponible")} unit="gold" optional value={v.gold} onChange={(gold) => set({ gold })} />
+        <TextField name="startDate" type="date" label={tr("Date de départ (facultative)")} value={v.startDate} onChange={(startDate) => set({ startDate })} help="Pour afficher une date de fin dans ton fuseau horaire." />
         <ToggleField
           name="planning"
           className="sm:col-span-2"
-          label="Mode planning : je relance seulement quand je suis connecté"
+          label={tr("Mode planning : je relance seulement quand je suis connecté")}
           checked={v.planning.enabled}
           onChange={(enabled) => set({ planning: { ...v.planning, enabled } })}
           help="Le site ne lance aucun entraînement : il estime l’effet de tes heures de présence."
         />
         {v.planning.enabled ? (
           <>
-            <NumericField name="startHour" label="Heure de départ" unit="h" integer value={v.planning.startHour} onChange={(x) => set({ planning: { ...v.planning, startHour: x ?? 0 } })} />
+            <NumericField name="startHour" label={tr("Heure de départ")} unit="h" integer value={v.planning.startHour} onChange={(x) => set({ planning: { ...v.planning, startHour: x ?? 0 } })} />
             <div className="grid grid-cols-2 gap-3">
-              <NumericField name="windowStart" label="Présent de" unit="h" integer value={v.planning.windowStart} onChange={(x) => set({ planning: { ...v.planning, windowStart: x ?? 0 } })} />
-              <NumericField name="windowEnd" label="à" unit="h" integer value={v.planning.windowEnd} onChange={(x) => set({ planning: { ...v.planning, windowEnd: x ?? 0 } })} />
+              <NumericField name="windowStart" label={tr("Présent de")} unit="h" integer value={v.planning.windowStart} onChange={(x) => set({ planning: { ...v.planning, windowStart: x ?? 0 } })} />
+              <NumericField name="windowEnd" label={tr("à")} unit="h" integer value={v.planning.windowEnd} onChange={(x) => set({ planning: { ...v.planning, windowEnd: x ?? 0 } })} />
             </div>
           </>
         ) : null}
@@ -112,29 +113,29 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label="Coût total" value={fmtGold(r.cost)} unit="gold" testId="training-cost"
+          <ResultMetric size="primary" tone="accent" label={tr("Coût total")} value={fmtGold(r.cost)} unit="gold" testId="training-cost"
             sub={`${SKILL_LABELS[i.skill]} ${i.from} → ${i.to}`} />
         </div>
-        <ResultMetric label="Entraînements" value={fmtInt(r.points)} unit={r.points > 1 ? 'étapes' : 'étape'} testId="training-steps" />
-        <ResultMetric label="Durée théorique continue" value={fmtDuration(r.seconds)} testId="training-duration"
+        <ResultMetric label={tr("Entraînements")} value={fmtInt(r.points)} unit={r.points > 1 ? 'étapes' : 'étape'} testId="training-steps" />
+        <ResultMetric label={tr("Durée théorique continue")} value={fmtDuration(r.seconds)} testId="training-duration"
           sub={r.savedSeconds > 0 ? `−${fmtDuration(r.savedSeconds)} grâce aux bonus` : 'Sans réduction'} />
         <ResultMetric
-          label="Gold manquant"
+          label={tr("Gold manquant")}
           value={r.goldMissing === null ? null : fmtGold(r.goldMissing)}
           unit="gold"
           tone={r.goldMissing ? 'danger' : 'positive'}
           sub={r.goldMissing === null ? 'Renseigne ta réserve dans les options' : r.goldMissing === 0 ? 'Réserve suffisante' : undefined}
         />
         {r.planning ? (
-          <ResultMetric label="Avec tes heures de présence" value={fmtDuration(r.planning.seconds)} sub={`dont ${fmtDuration(r.planning.idleSeconds)} d’attente hors connexion`} />
+          <ResultMetric label={tr("Avec tes heures de présence")} value={fmtDuration(r.planning.seconds)} sub={`dont ${fmtDuration(r.planning.idleSeconds)} d’attente hors connexion`} />
         ) : null}
-        {end !== null ? <ResultMetric size="small" label="Fin estimée (heure locale)" value={fmtDateTime(end)} sub={r.planning ? 'selon le planning' : 'relance immédiate'} /> : null}
-        {r.reduction > 0 ? <ResultMetric size="small" label="Réduction de durée appliquée" value={fmtPct(1 - r.factor)} sub={`facteur ${fmtNum(r.factor, 3)}`} /> : null}
+        {end !== null ? <ResultMetric size="small" label={tr("Fin estimée (heure locale)")} value={fmtDateTime(end)} sub={r.planning ? 'selon le planning' : 'relance immédiate'} /> : null}
+        {r.reduction > 0 ? <ResultMetric size="small" label={tr("Réduction de durée appliquée")} value={fmtPct(1 - r.factor)} sub={`facteur ${fmtNum(r.factor, 3)}`} /> : null}
       </MetricGrid>
 
       {r.steps.length > 1 ? (
         <ChartPanel
-          title="Coût cumulé jusqu’à la cible"
+          title={tr("Coût cumulé jusqu’à la cible")}
           unit="gold"
           table={<StepsTable r={r} limit={12} />}
         >
@@ -144,11 +145,11 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
 
       {r.eduComparison && r.points > 0 ? (
         <ChartPanel
-          title="Durée selon l’Éducation (mêmes bonus)"
+          title={tr("Durée selon l’Éducation (mêmes bonus)")}
           unit="durée"
           table={
             <table className="tbl">
-              <thead><tr><th>Éducation</th><th className="n">Durée</th></tr></thead>
+              <thead><tr><th>{tr("Éducation")}</th><th className="n">{tr("Durée")}</th></tr></thead>
               <tbody>
                 {r.eduComparison.map((e) => (
                   <tr key={e.education}><td>{e.education}{e.education === i.education ? ' (actuelle)' : ''}</td><td className="n">{fmtDuration(e.seconds)}</td></tr>
@@ -184,12 +185,12 @@ function StepsTable({ r, limit }: { r: TrainingResult; limit?: number }) {
       <table className="tbl">
         <thead>
           <tr>
-            <th className="n">Point visé</th>
-            <th className="n">Coût</th>
-            <th className="n">Éducation</th>
-            <th className="n">Base</th>
-            <th className="n">Final</th>
-            <th className="n">Cumul</th>
+            <th className="n">{tr("Point visé")}</th>
+            <th className="n">{tr("Coût")}</th>
+            <th className="n">{tr("Éducation")}</th>
+            <th className="n">{tr("Base")}</th>
+            <th className="n">{tr("Final")}</th>
+            <th className="n">{tr("Cumul")}</th>
           </tr>
         </thead>
         <tbody>
