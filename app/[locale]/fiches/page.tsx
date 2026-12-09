@@ -16,6 +16,9 @@ export default function LibraryPage() {
         </p>
       </header>
       <LibraryList />
+      {PLANNED_SHEETS.length === 0 ? (
+        <p id="feuille-de-route" className="meta m-0 border-t border-line pt-6">La collection est complète : toutes les fiches prévues sont publiées. Les mises à jour de règles sont suivies dans le journal.</p>
+      ) : (
       <section id="feuille-de-route" aria-labelledby="roadmap-h" className="scroll-mt-24 border-t border-line pt-6">
         <h2 id="roadmap-h" className="h2 m-0">Feuille de route</h2>
         <p className="meta mt-1 mb-4 max-w-[68ch]">
@@ -42,6 +45,7 @@ export default function LibraryPage() {
           })}
         </div>
       </section>
+      )}
     </div>
   );
 }

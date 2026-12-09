@@ -86,7 +86,7 @@ export function LibraryList() {
       ) : (
         <div className="panel panel-pad">
           <p className="m-0 font-semibold">Aucune fiche publiée ne correspond.</p>
-          <p className="meta mt-1 mb-3">Essaie « force », « convoi », « gold » ou un numéro (01, 02, 03). Les sujets en préparation figurent dans la feuille de route ci-dessous.</p>
+          <p className="meta mt-1 mb-3">Essaie « force », « convoi », « élections », « entrepôt » ou un numéro de fiche (01 à 34).</p>
           <button type="button" className="btn btn-sm" onClick={() => { setCat('all'); setQ(''); }}>Effacer les filtres</button>
         </div>
       )}

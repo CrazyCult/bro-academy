@@ -183,7 +183,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           ) : flat.length === 0 ? (
             <div className="px-4 py-6">
               <p className="text-[14px]">Aucun résultat pour « {q} ».</p>
-              <p className="meta mt-1">Essaie un numéro de fiche (01, 02, 03), « force », « gold » ou « convoi ». Les fiches en préparation ne sont pas indexées.</p>
+              <p className="meta mt-1">Essaie un numéro de fiche (01 à 34), « force », « élections », « entrepôt » ou « navire ».</p>
             </div>
           ) : (
             <>

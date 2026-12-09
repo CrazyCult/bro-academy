@@ -59,7 +59,7 @@ export function SideEditor({ prefix, side, onChange, units = ['weapons', 'drones
                 <Trash2 size={15} aria-hidden="true" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2">
               <NumericField name={`${prefix}.rows.${k}.count`} label="Joueurs" integer value={r.count} onChange={(x) => setRow(k, { count: x ?? 0 })} />
               <NumericField name={`${prefix}.rows.${k}.level`} label="Niveau" integer value={r.level} onChange={(x) => setRow(k, { level: x ?? 1 })} />
               <NumericField name={`${prefix}.rows.${k}.strength`} label="Force" integer value={r.strength} onChange={(x) => setRow(k, { strength: x ?? 0 })} />

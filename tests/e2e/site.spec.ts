@@ -104,12 +104,11 @@ test('6. Impression : navigation masquée, contenu conservé', async ({ page }) 
   await expect(page.locator('#sources')).toBeVisible();
 });
 
-test('7. Une fiche non publiée n’est pas accessible', async ({ page }) => {
-  const res = await page.goto('/fr/fiches/chaines-de-production/');
+test('7. Une adresse de fiche inconnue répond 404 ; la collection est complète', async ({ page }) => {
+  const res = await page.goto('/fr/fiches/fiche-inexistante/');
   expect(res?.status()).toBe(404);
   await page.goto('/fr/fiches/');
-  await expect(page.locator('#feuille-de-route')).toContainText('Chaînes de production');
-  await expect(page.locator('#feuille-de-route a')).toHaveCount(0);
+  await expect(page.locator('#feuille-de-route')).toContainText('collection est complète');
 });
 
 test('8. Comparaison A/B : écart calculé par le moteur', async ({ page }) => {

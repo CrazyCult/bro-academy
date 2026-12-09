@@ -112,7 +112,7 @@ function Results({ r: calc, input: i }: { r: { result: StorageResult }; input: S
           </tbody>
         </table>
       </div>
-      <p className="meta m-0">Boissons énergisantes : aucune place de stockage. Entrepôts : fiche 30, en préparation.</p>
+      <p className="meta m-0">Boissons énergisantes : aucune place de stockage. Place supplémentaire : entrepôt loué, fiche 30.</p>
     </>
   );
 }
