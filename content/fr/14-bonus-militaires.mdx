@@ -1,0 +1,55 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Les dégâts d’une frappe sont multipliés par (1 + bonus militaire + nationalisme + commandement avancé), puis par 0,9 si ton pays a perdu sa capitale depuis moins de 30 jours. Les bonus s’additionnent entre eux.
+
+<Formula>{`dégâts = armes × dégâts par arme × tier × (1 + militaire + nationalisme + commandement) × capitale
+militaire = 0,20 × (indice militaire / 10) × (électricité / 10) × couronne`}</Formula>
+
+### Indice militaire de la région
+
+Il compte bases militaires et systèmes de missiles (fiche 23). C’est un rang entre régions, multiplié par l’électricité de la région et par la couronne d’une ville du Top 3.
+
+<CrownBonusTable />
+
+### Nationalisme
+
++<R path="combat.nationalismBonus" pct decimals={0} /> si l’État qui détient la région suit l’idéologie nationaliste (fiche 20).
+
+### Commandement avancé (convoi)
+
+Jusqu’à +<R path="combat.forwardCommandMax" pct decimals={0} /> selon son niveau (fiche 02).
+
+### Malus
+
+Capitale perdue depuis moins de 30 jours : ×<R path="combat.capitalLossFactor" />.
+
+### Ce qui ne compte pas
+
+La Force et le niveau ne sont pas des bonus : ils fixent les dégâts par arme et le nombre d’armes par bloc. Le Premium ne touche pas aux dégâts.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Région au maximum (indice 10, électricité pleine) dans la première ville : +26 % ; avec le nationalisme et un commandement au maximum, +44 %.
+- La même frappe dans un pays qui vient de perdre sa capitale : ×0,9 sur le total.
+
+Vérifie l’effet sur ta frappe dans <ToolLink id="degats" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Le bonus militaire dépend de la région du front, pas de ta région d’origine : il change selon qui tient la région où tu frappes.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'La couronne multiplie-t-elle le nationalisme ?', a: 'Non : idéologie, convoi et Premium ne sont jamais multipliés par la couronne.' },
+]} />
+
+</Section>

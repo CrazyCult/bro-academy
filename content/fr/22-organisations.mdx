@@ -1,0 +1,61 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Il existe deux types d’organisations internationales : **sécurité** et **coopération** (bloc commercial). Un État peut appartenir à une de chaque type, pas à deux du même type.
+
+### Fonder et adhérer
+
+- Seul le chef de l’État fonde, pour <R path="organizations.foundingGold" decimals={0} /> gold pris au trésor et brûlés. Nom de 3 à 40 caractères, abréviation de 2 à 6, uniques. Le premier Secrétaire général est un citoyen de l’État fondateur, autre que le fondateur.
+- Le chef d’un État candidate depuis la page de l’organisation ; pas d’invitation. Une candidature en attente par type, caduque après <R path="organizations.applicationDays" decimals={0} /> jours. L’admission se vote.
+- Départ immédiat ; exclusion par loi. Après un départ ou une exclusion : <R path="organizations.rejoinDays" decimals={0} /> jours avant de recandidater au même type.
+
+### Secrétaire général
+
+Mandat de <R path="organizations.sgTermDays" decimals={0} /> jours, renouvelable sans limite. Nominations deux jours avant la fin (24 h), chaque chef nomme un citoyen ; puis vote de 24 h, une voix par État. Égalité : le sortant l’emporte, sinon la nomination la plus ancienne. Un SG ne peut pas se présenter à la présidentielle de son pays. Vacance : 24 h de nominations + 24 h de vote ; une organisation autoritaire ne peut rien voter pendant ce temps.
+
+### Gouvernance et lois
+
+Huit lois : admettre, exclure, mettre sur une liste, retirer d’une liste, identité, révoquer le SG, gouvernance, dissolution.
+
+- **Autoritaire** : seul le SG propose, effet immédiat.
+- **Démocratique** : chefs et SG proposent ; vote de 24 h, une voix par État plus le SG ; **deux tiers des exprimés** (Oui ≥ 2 × Non), abstentions ignorées.
+- Révoquer le SG, changer la gouvernance et dissoudre : votés par les seuls chefs, à deux tiers des exprimés, même dans une organisation autoritaire.
+
+### Listes blanche et rouge
+
+- **Sécurité** : liste blanche = aucun membre ne peut déclarer la guerre à cet État ; liste rouge = décision de guerre, chaque membre peut alors déclarer sa propre guerre d’organisation.
+- **Coopération** : liste blanche = aucun embargo possible ; liste rouge = embargo commun obligatoire pour tous les membres.
+- Au plus <R path="organizations.lists.perMember" decimals={0} /> États par membre et <R path="organizations.lists.max" decimals={0} /> par liste ; un État sur une seule liste ; retiré d’une liste, il ne peut y revenir avant <R path="organizations.lists.relistDays" decimals={0} /> jours.
+
+### Guerre d’organisation
+
+Déclarée par chaque membre (président, ministre de la Défense ou vote) depuis **sa capitale**, contre une région de l’État sur liste rouge qui touche par la terre le territoire d’un membre. Guerre terrestre de 24 h ; une à la fois ; la région conquise revient au déclarant ; un échec rase la capitale du déclarant.
+
+### Commerce sans taxe
+
+Entre membres d’une même organisation de coopération, les achats au marché **global** ne paient ni taxe à l’import ni taxe à l’export. Les marchés locaux, les contrats et le FX ne sont pas concernés.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Six États membres votent : 4 Oui, 2 Non, 1 abstention (le SG) → adopté (4 ≥ 2 × 2).
+- Un État qui quitte une organisation de sécurité le lundi ne peut candidater à une autre avant le lundi suivant.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Une guerre d’organisation ratée rase **ta** capitale : ne la déclare qu’avec une mobilisation assurée (simule-la dans <ToolLink id="combat-collectif" />).
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Une organisation a-t-elle un trésor commun ?', a: 'Le Book n’en décrit aucun : au-delà du commerce sans taxe, pas d’avantage collectif.' },
+  { q: 'Les alliances bilatérales disparaissent-elles ?', a: 'Non, alliances et accords commerciaux entre deux États restent possibles hors organisation.' },
+]} />
+
+</Section>

@@ -36,7 +36,7 @@
       "subtitle": "Comprendre comment progresser, puis calculer son prochain objectif.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-07",
       "calculators": [
         "entrainement",
@@ -85,7 +85,7 @@
       "subtitle": "Choisir le bon niveau de structure selon l’usage prévu sur sept jours.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-07",
       "calculators": [
         "convoi",
@@ -125,7 +125,7 @@
       "subtitle": "Calculer ses revenus nets plutôt que le seul gold encaissé.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-07",
       "calculators": [
         "budget-or",
@@ -171,7 +171,7 @@
       "subtitle": "Ce que coûte vraiment une montée de niveau, et ce qu’elle stocke.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "entreprise"
@@ -213,7 +213,7 @@
       "subtitle": "Combien produit un poste, et pourquoi.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "production"
@@ -246,11 +246,40 @@
     },
     {
       "id": "06",
+      "slug": "chaines",
       "title": "Chaînes de production",
+      "shortTitle": "Chaînes de production",
       "category": "economie",
       "summary": "Recettes, besoins en raws et composants, coût de fabrication",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Du gisement au navire : ce que demande chaque produit.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "recette",
+        "rentabilite"
+      ],
+      "related": [
+        "04",
+        "05",
+        "33"
+      ],
+      "keywords": [
+        "chaîne",
+        "production",
+        "recette",
+        "composants",
+        "light industry",
+        "heavy industry",
+        "navire",
+        "drone",
+        "fabrication",
+        "matières"
+      ],
+      "sourceIds": [
+        "companies"
+      ]
     },
     {
       "id": "07",
@@ -262,7 +291,7 @@
       "subtitle": "Taxes, marge et prix d’équilibre d’un achat-revente.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "commerce"
@@ -300,7 +329,7 @@
       "subtitle": "Quand ta barre sera pleine et comment la remplir.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "energie"
@@ -340,7 +369,7 @@
       "subtitle": "Ce que rapporte une frappe, bloc par bloc.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "degats"
@@ -382,7 +411,7 @@
       "subtitle": "Quel tier d’arme rapporte le plus pour ton gold.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "armes"
@@ -411,43 +440,183 @@
     },
     {
       "id": "11",
+      "slug": "guerre",
       "title": "Participer à une guerre",
+      "shortTitle": "Guerre",
       "category": "militaire",
       "summary": "Déplacement, front, camps, ravitaillement, simulation collective",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Déclarer, se placer, frapper : ce qui décide d’une guerre.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "combat-collectif"
+      ],
+      "related": [
+        "09",
+        "14",
+        "15",
+        "12"
+      ],
+      "keywords": [
+        "guerre",
+        "war",
+        "front",
+        "déclaration",
+        "camp",
+        "région d’appui",
+        "conquête",
+        "dévastation",
+        "capitale"
+      ],
+      "sourceIds": [
+        "war",
+        "parliament"
+      ]
     },
     {
       "id": "12",
+      "slug": "navale",
       "title": "Guerre navale",
+      "shortTitle": "Guerre navale",
       "category": "militaire",
       "summary": "Navires, débarquement, phases, coûts",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Débarquement aux navires, puis assaut.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "naval"
+      ],
+      "related": [
+        "11",
+        "33"
+      ],
+      "keywords": [
+        "naval",
+        "navire",
+        "ship",
+        "débarquement",
+        "landing",
+        "assaut",
+        "côte",
+        "mer"
+      ],
+      "sourceIds": [
+        "war",
+        "companies"
+      ]
     },
     {
       "id": "13",
+      "slug": "rebellions",
       "title": "Rébellions et soulèvements",
+      "shortTitle": "Rébellions",
       "category": "politique",
       "summary": "Conditions, effets et délais, selon le type de soulèvement",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Jauge, soutiens, guerre de 24 h et nouvel État.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "combat-collectif"
+      ],
+      "related": [
+        "11",
+        "21",
+        "19"
+      ],
+      "keywords": [
+        "rébellion",
+        "rebellion",
+        "soulèvement",
+        "uprising",
+        "indépendance",
+        "jauge",
+        "capitale",
+        "nouvel état"
+      ],
+      "sourceIds": [
+        "war",
+        "citizenship"
+      ]
     },
     {
       "id": "14",
+      "slug": "bonus-militaires",
       "title": "Bonus militaires",
+      "shortTitle": "Bonus militaires",
       "category": "militaire",
       "summary": "Infrastructures, idéologies, convois, malus",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Ce qui s’ajoute aux dégâts, et ce qui les réduit.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "degats",
+        "infrastructures"
+      ],
+      "related": [
+        "09",
+        "23",
+        "20"
+      ],
+      "keywords": [
+        "bonus",
+        "militaire",
+        "indice militaire",
+        "nationalisme",
+        "commandement",
+        "couronne",
+        "électricité",
+        "capitale perdue"
+      ],
+      "sourceIds": [
+        "war",
+        "infrastructure",
+        "formula-reference"
+      ]
     },
     {
       "id": "15",
+      "slug": "preparer-guerre",
       "title": "Préparer une guerre",
+      "shortTitle": "Préparer une guerre",
       "category": "militaire",
       "summary": "Besoins en armes, nourriture, énergie, budget",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Énergie, armes, rations et budget d’un groupe.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "budget-militaire",
+        "combat-collectif"
+      ],
+      "related": [
+        "11",
+        "10",
+        "08"
+      ],
+      "keywords": [
+        "préparer",
+        "budget",
+        "logistique",
+        "armes",
+        "rations",
+        "boissons",
+        "mobilisation",
+        "stock"
+      ],
+      "sourceIds": [
+        "war",
+        "energy",
+        "daily"
+      ]
     },
     {
       "id": "16",
@@ -459,7 +628,7 @@
       "subtitle": "Calendrier, électeurs et répartition des sièges.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "sieges",
@@ -492,11 +661,39 @@
     },
     {
       "id": "17",
+      "slug": "gouvernement",
       "title": "Gouvernement",
+      "shortTitle": "Gouvernement",
       "category": "politique",
       "summary": "Président, ministres, nominations et pouvoirs exécutifs",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Qui décide quoi, et ce que rapporte un office.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "majorite"
+      ],
+      "related": [
+        "18",
+        "19",
+        "21"
+      ],
+      "keywords": [
+        "gouvernement",
+        "président",
+        "ministre",
+        "cabinet",
+        "gouverneur",
+        "salaire",
+        "permis",
+        "adresse",
+        "pouvoirs"
+      ],
+      "sourceIds": [
+        "offices",
+        "parliament"
+      ]
     },
     {
       "id": "18",
@@ -508,7 +705,7 @@
       "subtitle": "Combien de voix pour faire passer une loi.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-09",
+      "ruleset": "u29-2026-12-10",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "majorite"
@@ -538,131 +735,570 @@
     },
     {
       "id": "19",
+      "slug": "regimes",
       "title": "Régimes politiques",
+      "shortTitle": "Régimes politiques",
       "category": "politique",
       "summary": "Comparatif des règles et transitions du jeu",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Démocratie, monarchie, parti unique, régime militaire, dictature.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "majorite"
+      ],
+      "related": [
+        "17",
+        "18",
+        "16"
+      ],
+      "keywords": [
+        "régime",
+        "dictature",
+        "monarchie",
+        "parti unique",
+        "régime militaire",
+        "république",
+        "transition",
+        "veto"
+      ],
+      "sourceIds": [
+        "parliament",
+        "offices"
+      ]
     },
     {
       "id": "20",
+      "slug": "ideologies",
       "title": "Idéologies",
+      "shortTitle": "Idéologies",
       "category": "politique",
       "summary": "Bonus en jeu, comparaison par cas d'usage",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Quatre bonus d’État, à choisir pour 30 jours.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "ideologies"
+      ],
+      "related": [
+        "23",
+        "14",
+        "19"
+      ],
+      "keywords": [
+        "idéologie",
+        "ideology",
+        "nationalisme",
+        "socialisme",
+        "libéralisme",
+        "conservatisme",
+        "bonus"
+      ],
+      "sourceIds": [
+        "infrastructure",
+        "parliament"
+      ]
     },
     {
       "id": "21",
+      "slug": "autonomie",
       "title": "Autonomie et réunification",
+      "shortTitle": "Autonomie et réunification",
       "category": "diplomatie",
       "summary": "Fusion volontaire, autonomie, indépendance, gouverneur",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Autonomie, indépendance, vente de région et union.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "majorite"
+      ],
+      "related": [
+        "17",
+        "13",
+        "18"
+      ],
+      "keywords": [
+        "autonomie",
+        "gouverneur",
+        "indépendance",
+        "union",
+        "fusion",
+        "réunification",
+        "vente de région",
+        "cession"
+      ],
+      "sourceIds": [
+        "parliament",
+        "offices",
+        "citizenship",
+        "infrastructure"
+      ]
     },
     {
       "id": "22",
+      "slug": "organisations",
       "title": "Organisations internationales",
+      "shortTitle": "Organisations internationales",
       "category": "diplomatie",
       "summary": "Sécurité, coopération, relations commerciales",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Sécurité, coopération, listes et guerres d’organisation.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "combat-collectif"
+      ],
+      "related": [
+        "11",
+        "07"
+      ],
+      "keywords": [
+        "organisation",
+        "sécurité",
+        "coopération",
+        "secrétaire général",
+        "liste rouge",
+        "liste blanche",
+        "embargo",
+        "alliance"
+      ],
+      "sourceIds": [
+        "organizations"
+      ]
     },
     {
       "id": "23",
+      "slug": "infrastructures",
       "title": "Infrastructures publiques",
+      "shortTitle": "Infrastructures",
       "category": "economie",
       "summary": "Coûts, indices, électricité, capacité, effets",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Bâtiments, indices, électricité et couronnes.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "infrastructures",
+        "ideologies"
+      ],
+      "related": [
+        "05",
+        "14",
+        "17"
+      ],
+      "keywords": [
+        "infrastructure",
+        "bâtiment",
+        "hôpital",
+        "école",
+        "base militaire",
+        "missiles",
+        "osb",
+        "centrale",
+        "électricité",
+        "indice",
+        "city score",
+        "couronne",
+        "capacité"
+      ],
+      "sourceIds": [
+        "infrastructure",
+        "parliament"
+      ]
     },
     {
       "id": "24",
+      "slug": "debuter",
       "title": "Bien débuter : niveau 1 à 15",
+      "shortTitle": "Bien débuter",
       "category": "guides",
       "summary": "Parcours et objectifs personnalisables",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Du premier jour au niveau 15.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "xp-niveau",
+        "plan-competences",
+        "entrainement"
+      ],
+      "related": [
+        "01",
+        "27",
+        "29"
+      ],
+      "keywords": [
+        "débuter",
+        "débutant",
+        "tutoriel",
+        "chronicle",
+        "niveau 15",
+        "premiers pas",
+        "kit"
+      ],
+      "sourceIds": [
+        "getting-started",
+        "leveling",
+        "daily"
+      ]
     },
     {
       "id": "25",
+      "slug": "combattant",
       "title": "Devenir un combattant efficace",
+      "shortTitle": "Combattant efficace",
       "category": "guides",
       "summary": "Progression, préparation et gestion de ressources",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Force, niveau, tier : où mettre ses ressources.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "degats",
+        "armes",
+        "entrainement"
+      ],
+      "related": [
+        "09",
+        "10",
+        "01"
+      ],
+      "keywords": [
+        "combattant",
+        "soldat",
+        "force",
+        "dégâts",
+        "xp",
+        "armes",
+        "entraînement"
+      ],
+      "sourceIds": [
+        "war",
+        "stats",
+        "leveling"
+      ]
     },
     {
       "id": "26",
+      "slug": "industriel",
       "title": "Devenir un industriel rentable",
+      "shortTitle": "Industriel rentable",
       "category": "guides",
       "summary": "ROI, dépenses, choix de production",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "De la fondation à l’amortissement.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "rentabilite",
+        "production",
+        "entreprise"
+      ],
+      "related": [
+        "04",
+        "05",
+        "06",
+        "07"
+      ],
+      "keywords": [
+        "industriel",
+        "rentable",
+        "entreprise",
+        "salaire",
+        "marge",
+        "amortissement",
+        "roi",
+        "exp"
+      ],
+      "sourceIds": [
+        "companies",
+        "stats",
+        "energy"
+      ]
     },
     {
       "id": "27",
+      "slug": "routine",
       "title": "Routine quotidienne",
+      "shortTitle": "Routine quotidienne",
       "category": "guides",
       "summary": "Checklist 5/15/30 min, événements",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "5, 15 ou 30 minutes : quoi faire et quand.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "budget-or",
+        "energie"
+      ],
+      "related": [
+        "03",
+        "08",
+        "28"
+      ],
+      "keywords": [
+        "routine",
+        "quotidien",
+        "checklist",
+        "missions",
+        "ravitaillement",
+        "heure dorée",
+        "daily"
+      ],
+      "sourceIds": [
+        "daily",
+        "energy"
+      ]
     },
     {
       "id": "28",
+      "slug": "evenements",
       "title": "Événements et récompenses",
+      "shortTitle": "Événements et récompenses",
       "category": "guides",
       "summary": "Heure dorée, Gold Rush, événements collectifs",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Heure dorée, Gold Rush, événements en direct.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "gold-rush"
+      ],
+      "related": [
+        "03",
+        "27"
+      ],
+      "keywords": [
+        "événement",
+        "event",
+        "heure dorée",
+        "golden hour",
+        "gold rush",
+        "military drill",
+        "world summit",
+        "récompense"
+      ],
+      "sourceIds": [
+        "daily",
+        "live-events",
+        "press"
+      ]
     },
     {
       "id": "29",
+      "slug": "erreurs",
       "title": "Erreurs fréquentes du débutant",
+      "shortTitle": "Erreurs fréquentes",
       "category": "guides",
       "summary": "Or, énergie, prix, stockage et règles",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Les pièges du débutant, règle par règle.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "energie",
+        "commerce",
+        "entrepot",
+        "voyage"
+      ],
+      "related": [
+        "24",
+        "27"
+      ],
+      "keywords": [
+        "erreurs",
+        "pièges",
+        "débutant",
+        "conseils",
+        "énergie",
+        "stockage",
+        "taxes"
+      ],
+      "sourceIds": [
+        "daily",
+        "energy",
+        "warehouse",
+        "travel"
+      ]
     },
     {
       "id": "30",
+      "slug": "entrepots",
       "title": "Stockage et entrepôts",
+      "shortTitle": "Stockage et entrepôts",
       "category": "economie",
       "summary": "Limites U29, location, surplus, expiration",
-      "status": "draft",
-      "phase": "P2"
+      "subtitle": "Louer de la place et éviter les pertes.",
+      "status": "published",
+      "phase": "P2",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "entrepot",
+        "stockage"
+      ],
+      "related": [
+        "01",
+        "07",
+        "26"
+      ],
+      "keywords": [
+        "entrepôt",
+        "warehouse",
+        "stockage",
+        "loyer",
+        "expiration",
+        "annonce",
+        "surplus",
+        "banque mondiale"
+      ],
+      "sourceIds": [
+        "warehouse",
+        "minor-updates"
+      ]
     },
     {
       "id": "31",
+      "slug": "voyages",
       "title": "Voyages et citoyenneté",
+      "shortTitle": "Voyages et citoyenneté",
       "category": "diplomatie",
       "summary": "Billets, durée, permis, frontières",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Vols, frontières, permis et changement de pays.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "voyage"
+      ],
+      "related": [
+        "22",
+        "11"
+      ],
+      "keywords": [
+        "voyage",
+        "travel",
+        "vol",
+        "billet",
+        "frontières",
+        "permis de travail",
+        "citoyenneté",
+        "immigration"
+      ],
+      "sourceIds": [
+        "travel",
+        "citizenship"
+      ]
     },
     {
       "id": "32",
+      "slug": "contrats",
       "title": "Contrats et échanges directs",
+      "shortTitle": "Contrats",
       "category": "economie",
       "summary": "Conditions d'accès, limites, devises, précautions",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Troc entre joueurs : billets de coursier et notaire.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "voyage"
+      ],
+      "related": [
+        "07",
+        "31"
+      ],
+      "keywords": [
+        "contrat",
+        "troc",
+        "échange direct",
+        "notaire",
+        "coursier",
+        "billet",
+        "embargo"
+      ],
+      "sourceIds": [
+        "contracts"
+      ]
     },
     {
       "id": "33",
+      "slug": "drones",
       "title": "Drones et industrie lourde",
+      "shortTitle": "Drones et industrie lourde",
       "category": "militaire",
       "summary": "Composants, équipement et consommation",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Composants, frappes par blocs de 40 et stockage.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [
+        "recette",
+        "degats"
+      ],
+      "related": [
+        "06",
+        "12",
+        "09"
+      ],
+      "keywords": [
+        "drone",
+        "industrie lourde",
+        "heavy industry",
+        "shipyard",
+        "drone factory",
+        "composants",
+        "électronique"
+      ],
+      "sourceIds": [
+        "companies",
+        "war"
+      ]
     },
     {
       "id": "34",
+      "slug": "presse",
       "title": "Presse et communication",
+      "shortTitle": "Presse",
       "category": "guides",
       "summary": "Journaux, articles et bonnes pratiques",
-      "status": "draft",
-      "phase": "P3"
+      "subtitle": "Écrire, être lu, gagner les récompenses de la semaine.",
+      "status": "published",
+      "phase": "P3",
+      "ruleset": "u29-2026-12-10",
+      "reviewedAt": "2026-12-10",
+      "calculators": [],
+      "related": [
+        "28",
+        "17"
+      ],
+      "keywords": [
+        "presse",
+        "article",
+        "journal",
+        "journaliste",
+        "gazette",
+        "récompense"
+      ],
+      "sourceIds": [
+        "press"
+      ]
     }
   ]
 }

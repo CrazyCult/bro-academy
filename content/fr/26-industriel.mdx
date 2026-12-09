@@ -1,0 +1,63 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Une entreprise rapporte si la vente de sa production couvre les intrants, la paie et les taxes. Ce guide assemble les fiches 04, 05, 06 et 07 en un parcours de décision.
+
+### 1. Choisir la classe
+
+<FoundingTable />
+
+Une Resource Plant n’a pas d’intrant mais paie la taxe de production en nature (<R path="companies.productionTaxDefault" pct decimals={0} /> par défaut) et rend 0,9 de sa sortie. Une Factory n’a pas de taxe de production mais achète sa matière : son rendement baisse avec le tier.
+
+### 2. Payer les travailleurs
+
+- **Salaire** : base + Économie × multiplicateur ÷ 100 par bloc de 10 énergie, arrondi au centime inférieur, payé dans la devise du pays de l’entreprise. La taxe sur le revenu est retenue sur le salaire. Si ton portefeuille ne couvre pas un poste, il ne démarre pas.
+- **Part de production** : de 10 à 100 % de la sortie en nature, plafonnée à ce qui reste après la taxe de production.
+- **Travailler soi-même** : aucun salaire, la production reste dans l’entreprise.
+
+Une entreprise emploie jusqu’à son niveau en travailleurs, au maximum <R path="companies.maxWorkers" decimals={0} />.
+
+### 3. Monter de niveau
+
+Chaque unité produite rapporte 1 EXP à l’entreprise. Un niveau coûte 15 × n gold, l’EXP requise et du fer brûlé (fiche 04).
+
+<CompanyExpTable />
+
+### 4. Garder de la place
+
+Un stock plein arrête le poste. Produit : niveau × 2 000 (Resource Plant) ou × 3 000 (autres) ; matière d’une Factory : niveau × 18 000 à 36 000 selon le tier.
+
+### 5. Déplacer ou fermer
+
+Déplacer une entreprise vers ta région de citoyenneté coûte <R path="companies.move" decimals={0} /> gold. Fermer rembourse la moitié de la fondation et des améliorations ; les stocks reviennent dans la limite de ton stockage.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Salaire de base 1 par 10 énergie, multiplicateur 1, travailleur à 50 d’Économie : 1,50 par bloc, soit 15 pour un poste de 100 énergie.
+- Usine T1 : 50 armes vendues 2 avec 10 % de taxe, fer à 0,05 et salaire de 15 → 100 − 10 − 25 − 15 = 50 de marge.
+
+Enchaîne <ToolLink id="production" />, <ToolLink id="rentabilite" /> et <ToolLink id="financer-objectif" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Calcule la marge pour 100 énergie, pas par unité : c’est l’énergie qui est rare, et c’est ce qui compare un poste de Resource Plant à un poste d’usine.
+</Advice>
+
+<Advice>
+Un salaire de base sous 1 unité de devise par 10 énergie est signalé « paie presque rien » sur le tableau des emplois.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'D’où vient la formule d’EXP ?', a: 'Le Book donne un tableau (niveaux 2, 5, 10, 50). La formule 200 ou 275 × (n − 1)^1,5 retombe exactement dessus ; elle reste marquée provisoire.' },
+  { q: 'La fatigue réduit-elle le salaire ?', a: 'Oui : au-delà de 10 000 énergie de travail par jour (12 500 Premium), unités et salaire suivent l’énergie qui compte.' },
+]} />
+
+</Section>

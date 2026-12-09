@@ -20,7 +20,7 @@ Un producteur de matière première gagne <R path="production.rawCompanyPerLevel
 
 - Industrie et électricité : jusqu’à +<R path="production.industry.coef" pct decimals={0} />, multiplié par la couronne des trois premières villes.
 - Socialisme : +<R path="production.industry.socialism" pct decimals={0} /> ; atelier mobile : jusqu’à +<R path="production.industry.workshopMax" pct decimals={0} />.
-- Affluence : 1 tant que la réserve régionale est au moins à moitié pleine, jusqu’à <R path="production.crowdMin" /> sinon (forme exacte non documentée : saisis la valeur affichée).
+- Affluence : 1 tant que la réserve régionale est au moins à moitié pleine, en baisse linéaire jusqu’à <R path="production.crowdMin" /> quand la réserve se vide (lecture du Book à confirmer en jeu : saisis la valeur affichée).
 - Pionnier : ×<R path="production.pioneer.full" /> jusqu’à <R path="production.pioneer.fullUpTo" decimals={0} /> joueurs actifs, disparu à <R path="production.pioneer.goneAt" decimals={0} />.
 - Pays privé de sa capitale : ×<R path="production.capitalLossFactor" /> pendant 30 jours.
 
@@ -30,9 +30,7 @@ Au-delà de <R path="production.fatigue.F" decimals={0} /> énergie de travail d
 
 <FatigueTable />
 
-<Caution title="Deux descriptions de la fatigue">
-Formula Reference (6 décembre) décrit cette courbe logarithmique ; le correctif du 9 novembre décrivait des paliers. La version la plus récente est retenue et signalée en conflit.
-</Caution>
+Energy & Work (5 décembre) confirme cette courbe, sans palier ni plancher : le point suivant compte K / (K + E − F), soit la moitié à 15 000 et un quart à 25 000. Les paliers du correctif du 9 novembre sont remplacés.
 
 </Section>
 
@@ -56,8 +54,8 @@ L’Économie pèse plus que l’Éducation dans *b*. Les gros bonus viennent po
 <Section id="faq" title="Questions fréquentes" kicker="FAQ">
 
 <Faq items={[
-  { q: 'Pourquoi saisir l’affluence et le pionnier ?', a: 'Leur forme exacte entre les bornes n’est pas publiée. Le jeu les affiche : recopie-les plutôt que de laisser le site deviner.' },
-  { q: 'La fiche Chaînes de production arrive-t-elle ?', a: 'Elle reste dans la feuille de route : la correspondance complète produit → matières n’est pas encore documentée.' },
+  { q: 'Pourquoi saisir l’affluence et le pionnier ?', a: 'Ils dépendent de la réserve de la région et du nombre de joueurs actifs, que le site ne lit pas. Le pionnier décroît linéairement de 1,10 (10 actifs) à 1 (20 actifs) ; le jeu affiche les deux facteurs.' },
+  { q: 'Où trouver les recettes ?', a: 'Dans la fiche 06 Chaînes de production, avec son calculateur de besoins.' },
 ]} />
 
 </Section>

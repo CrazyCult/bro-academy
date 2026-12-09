@@ -3,6 +3,8 @@
 import { z } from 'zod';
 import { fmtGold, fmtInt } from '@/lib/formatting';
 import { COMPANY_LABELS, companyUpgrade, type CompanyKind, type UpgradeInput, type UpgradeResult } from '@/lib/formulas/economy-u29';
+import { companyLevelExp } from '@/lib/formulas/industry';
+import { activeRuleset as rs } from '@/lib/rules/registry';
 import { getTool } from '@/lib/tools/registry';
 import { CalculatorShell } from '../shared/CalculatorShell';
 import { InputSection, NumericField, SelectField, ToggleField } from '../shared/fields';
@@ -32,6 +34,13 @@ function Inputs({ value: v, onChange }: { value: UpgradeInput; onChange: (n: Upg
   );
 }
 
+/** EXP cumulée de from à to. */
+function expTotal(i: UpgradeInput): number {
+  let t = 0;
+  for (let n = i.from + 1; n <= i.to; n++) t += companyLevelExp(rs, i.kind, i.tier, n);
+  return t;
+}
+
 function Results({ r: calc, input: i }: { r: { result: UpgradeResult }; input: UpgradeInput }) {
   const r = calc.result;
   return (
@@ -42,9 +51,9 @@ function Results({ r: calc, input: i }: { r: { result: UpgradeResult }; input: U
         </div>
         <ResultMetric label="Gold" value={fmtGold(r.gold)} unit="gold" />
         <ResultMetric label="Matériau brûlé" value={fmtInt(r.burn)} unit="unités" sub={r.material} />
-        <ResultMetric label="EXP d’entreprise" value={null} sub="non chiffrée dans le Book" />
+        <ResultMetric label="EXP d’entreprise" value={fmtInt(expTotal(i))} sub="1 EXP par unité produite ; formule déduite du tableau du Book" />
       </MetricGrid>
-      <Notice tone="warning">L’amélioration exige aussi l’EXP du niveau : sa valeur n’est pas documentée, elle n’est donc pas calculée.</Notice>
+      <Notice tone="info">EXP requise : tableau du Book (niveaux 2, 5, 10, 50), dont la formule {i.kind === 'raw' ? '200' : '275'} × (n − 1)^1,5{i.kind === 'factory' || i.kind === 'heavy' ? ' × rendement du tier' : ''} retombe exactement ; statut provisoire. Une entreprise gagne 1 EXP par unité produite.</Notice>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
           <caption className="meta px-3 pt-2 text-left">Stocks de l’entreprise (correctif du 6 décembre)</caption>
@@ -76,14 +85,14 @@ export const upgradeDef: ToolDef<UpgradeInput, UpgradeResult> = {
   compute: (rules, i) => companyUpgrade(rules, i),
   Inputs,
   Results,
-  formula: 'vers le niveau n : 15 × n gold + round(18 × (n − 1)^1,5) unités brûlées (+ EXP non documentée)',
+  formula: 'vers le niveau n : 15 × n gold + round(18 × (n − 1)^1,5) unités brûlées + EXP (200 ou 275 × (n − 1)^1,5)',
   transfers: [{ to: 'financer-objectif', label: 'Financer ces améliorations', hint: 'Envoie le coût total (ou le seul gold si le prix manque).', build: (r) => goalFrom({ goal: Math.round((r.total ?? r.gold) * 100) / 100 }) }],
   compare: (r) => [
     { id: 'gold', label: 'Gold', value: r.gold, format: fmtGold, unit: 'gold', kind: 'cost' },
     { id: 'burn', label: 'Matériau brûlé', value: r.burn, format: fmtInt, unit: 'unités', kind: 'cost' },
     { id: 'total', label: 'Coût total', value: r.total, format: fmtGold, unit: 'gold', kind: 'cost' },
   ],
-  copy: (r, i) => ({ inputs: `${COMPANY_LABELS[i.kind]}, niveau ${i.from} → ${i.to}`, outputs: `${fmtGold(r.gold)} gold + ${fmtInt(r.burn)} ${r.material}${r.total !== null ? ` = ${fmtGold(r.total)} gold` : ''} (EXP non comptée)` }),
+  copy: (r, i) => ({ inputs: `${COMPANY_LABELS[i.kind]}, niveau ${i.from} → ${i.to}`, outputs: `${fmtGold(r.gold)} gold + ${fmtInt(r.burn)} ${r.material}${r.total !== null ? ` = ${fmtGold(r.total)} gold` : ''} + ${fmtInt(expTotal(i))} EXP` }),
   summary: (r) => `${fmtGold(r.gold)} gold et ${fmtInt(r.burn)} unités brûlées.`,
   labels: { kind: 'type', ironMine: 'mine de fer', tier: 'tier', from: 'niveau actuel', to: 'niveau visé', materialPrice: 'prix du matériau' },
 };

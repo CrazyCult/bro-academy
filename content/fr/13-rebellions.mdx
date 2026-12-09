@@ -1,0 +1,63 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Le jeu distingue quatre façons dont une région change de régime ou d’État sans guerre extérieure classique : la rébellion régionale, le soulèvement de capitale, l’indépendance votée et l’union consentie (fiche 21). Cette fiche couvre les deux premières.
+
+### Rébellion régionale
+
+- Chaque région d’un État, sauf la capitale, a une jauge de rébellion de <R path="war.rebellion.points" decimals={0} /> points.
+- Tout joueur **présent dans la région** peut « soutenir la rébellion » pour <R path="war.rebellion.supportGold" decimals={0} /> gold, brûlés. Un point par joueur.
+- Impossible d’ajouter des points pendant une guerre sur la région, sous bouclier, ou dans les <R path="war.rebellion.cooldownDays" decimals={0} /> jours qui suivent une rébellion écrasée.
+- Les capitales ne se révoltent pas ; une région indépendante n’a rien à renverser.
+- À 5 soutiens distincts, une guerre de 24 h démarre automatiquement contre l’État de la région.
+
+### Pendant la rébellion
+
+Les deux fronts sont la même région : chaque combattant choisit son camp sur la page de guerre et peut en changer ; les frappes déjà portées gardent leur camp. Le mode automatique combat pour le dernier camp choisi. Les règles de frappe sont celles de la fiche 09.
+
+### Issue
+
+- **Victoire des rebelles** : la région devient indépendante et reçoit un bouclier de <R path="war.rebellion.shieldDays" decimals={0} /> jours. Le trésor d’une région autonome revient à l’État quitté. Si au moins <R path="war.rebellion.newStateCitizens" decimals={0} /> citoyens actifs s’y trouvent, un nouvel État se forme aussitôt ; sinon ses citoyens restent apatrides jusqu’à ce qu’il y en ait cinq.
+- **Rébellion écrasée** : plus de rébellion possible pendant <R path="war.rebellion.cooldownDays" decimals={0} /> jours.
+- Dans les deux cas, la région rebelle subit la dévastation : 10 % + 40 % × (dégâts du perdant / dégâts du gagnant) de ses bâtiments.
+
+<DevastationTable />
+
+### Soulèvement de capitale
+
+Cinq citoyens d’une capitale peuvent lancer un soulèvement de 24 h **contre le régime**, pas contre le propriétaire de la région, avec les mêmes règles de combat. Le Book ne détaille pas l’effet d’une victoire : il n’est pas simulé ici.
+
+### Nouvel État issu d’une rébellion
+
+Un État formé de cette façon est une démocratie nommée d’après la région, qui en est la capitale, avec la devise du continent ; sa première élection législative est programmée immédiatement (fiche 16).
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Lancer une rébellion coûte au minimum 5 × 50 = 250 gold brûlés, répartis entre cinq joueurs présents.
+- Rebelles 60 000 dégâts contre 40 000 : la région devient indépendante et perd 10 % + 40 % × 40/60 ≈ 37 % de ses bâtiments.
+
+Simule les deux camps dans <ToolLink id="combat-collectif" /> (mode Rébellion).
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Une région libérée sans cinq citoyens actifs reste sans État : prévoyez les citoyens avant de soutenir la rébellion.
+</Advice>
+
+<Caution title="Coup d’État">
+Le Book ne décrit ni coup d’État ni destitution en dehors de la motion de défiance et du soulèvement de capitale.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Faut-il être citoyen de la région pour soutenir ?', a: 'Non, il faut y être physiquement présent. Un seul point par joueur.' },
+  { q: 'Peut-on attaquer une région qui vient de se libérer ?', a: 'Pas pendant son bouclier de 7 jours, sauf si elle déclare elle-même une guerre, ce qui met fin au bouclier.' },
+]} />
+
+</Section>

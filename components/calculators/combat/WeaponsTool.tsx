@@ -9,6 +9,7 @@ import { BarList, ChartPanel } from '../shared/charts';
 import { InputSection, NumericField } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import { applyFields, type ToolDef } from '../shared/types';
+import { MILBUDGET_DEFAULTS } from '../shared-defaults';
 import { STRIKE_BASE_DEFAULTS, StrikeFields, strikeBaseShape, strikeLabels } from './StrikeFields';
 
 type R = { rows: WeaponRoiRow[]; best: number | null; xp: number };
@@ -69,6 +70,14 @@ function Results({ r: calc }: { r: { result: R }; input: WeaponRoiInput }) {
 }
 
 export const weaponsDef: ToolDef<WeaponRoiInput, R> = {
+  transfers: [
+    {
+      to: 'budget-militaire',
+      label: 'Budgéter avec le tier le plus rentable',
+      hint: 'Envoie le tier au meilleur coût par dégât et son prix.',
+      build: (r, i) => (r.best === null ? null : { ...MILBUDGET_DEFAULTS, level: i.level, strength: i.strength, tier: r.best, weaponPrice: i.prices[r.best - 1] ?? null, bonuses: { militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, capitalLost: i.capitalLost } }),
+    },
+  ],
   meta: getTool('armes')!,
   schema,
   defaults: DEFAULTS,

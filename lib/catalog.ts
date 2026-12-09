@@ -7,8 +7,7 @@ import raw from '@/content/catalog.json';
  */
 const SourceIdSchema = z.enum([
   'update-29', 'minor-updates', 'formula-reference', 'leveling', 'stats', 'daily', 'convoys',
-  'companies', 'theory', 'energy', 'politics', 'offices', 'parliament', 'war',
-]);
+  'companies', 'theory', 'energy', 'politics', 'offices', 'parliament', 'war', 'organizations', 'citizenship', 'infrastructure', 'travel', 'warehouse', 'contracts', 'press', 'live-events', 'getting-started']);
 
 export const CategoryIdSchema = z.enum(['progression', 'economie', 'militaire', 'politique', 'diplomatie', 'guides']);
 export type CategoryId = z.infer<typeof CategoryIdSchema>;

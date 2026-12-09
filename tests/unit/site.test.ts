@@ -14,8 +14,8 @@ describe('Catalogue et registre', () => {
     expect(catalogIssues()).toEqual([]);
     expect(toolIssues()).toEqual([]);
   });
-  it('fiches de phase 2 publiées, 06 en feuille de route ; 34 numéros au total', () => {
-    expect(PUBLISHED_SHEETS.map((s) => s.id)).toEqual(['01', '02', '03', '04', '05', '07', '08', '09', '10', '16', '18']);
+  it('les 34 fiches sont publiées', () => {
+    expect(PUBLISHED_SHEETS).toHaveLength(34);
     const all = JSON.parse(readFileSync('content/catalog.json', 'utf8')).sheets as { id: string }[];
     expect(all).toHaveLength(34);
   });
@@ -25,7 +25,9 @@ describe('Catalogue et registre', () => {
   it('règles non vérifiées listées avec une note', () => {
     const open = listRulesByStatus(rs, ['provisional', 'conflict', 'unknown']);
     expect(open.length).toBeGreaterThan(0);
-    expect(open.map((o) => o.path)).toContain('combat.energyBlock');
+    expect(open.map((o) => o.path)).toContain('production.crowd');
+    expect(open.map((o) => o.path)).not.toContain('combat.energyBlock');
+    for (const o of open) expect(o.rule.note, o.path).toBeTruthy();
   });
 });
 
@@ -48,8 +50,9 @@ describe('Recherche locale', () => {
     expect(search(idx, 'heure dorée').tools.map((t) => t.id)).toContain('xp-niveau');
   });
   it('aucun résultat ne pointe vers une fiche non publiée', () => {
-    expect(search(idx, 'chaînes de production').sheets.some((d) => d.id === '06')).toBe(false);
-    expect(search(idx, 'diplomatie').sheets).toEqual([]);
+    const published = new Set(PUBLISHED_SHEETS.map((s) => s.id));
+    for (const q of ['chaînes de production', 'rébellion', 'entrepôt', 'presse']) for (const d of search(idx, q).sheets) expect(published.has(d.id)).toBe(true);
+    expect(search(idx, 'chaînes de production').sheets[0]?.id).toBe('06');
     expect(idx.every((d) => d.href.startsWith('/fr/'))).toBe(true);
   });
 });

@@ -1,0 +1,53 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Tout se remet à zéro à **00:00 UTC** : ravitaillement, missions, rations, fatigue et compteur de contrats. Trois créneaux fixes structurent la journée.
+
+- **Heure dorée** : <GoldenHour />, XP de travail et de combat doublée, régénération doublée.
+- **Gold Rush** (samedi et dimanche) : <GoldRushHours />, 1 gold par 10 énergie de frappe, 100 gold max par jour.
+- **Salaires d’officiel** : versés à la première ouverture de la page du pays dans la journée UTC.
+
+### 5 minutes
+
+1. Réclamer le ravitaillement (10 XP + gold + devise ; série de 7 jours).
+2. Lancer ou relancer un entraînement.
+3. Dépenser l’énergie (un poste ou une frappe) avant que la barre ne plafonne.
+
+### 15 minutes
+
+4. Faire les missions tournantes du jour et les réclamer (non réclamées à minuit UTC = perdues).
+5. Manger ses rations (10, ou 20 en Premium) quand la barre a de la place.
+6. Vérifier ses annonces : une annonce expire après 72 h.
+
+### 30 minutes
+
+7. Revenir pendant l’Heure dorée pour travailler ou frapper.
+8. Gérer son entreprise : stock d’intrants, place en stock de produit, salaires couverts.
+9. Lire la presse et voter les lois si tu es élu.
+
+<DailyRewardsTable />
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Mission « dépenser de l’énergie » : 5 barres pleines dans la journée, soit 1 500 énergie au niveau 41.
+
+Calcule tes revenus réguliers dans <ToolLink id="budget-or" /> et le remplissage de ta barre dans <ToolLink id="energie" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Une barre pleine ne régénère plus : passe avant qu’elle ne plafonne, surtout juste avant l’Heure dorée.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le mode automatique compte-t-il pour les missions ?', a: 'Oui : ses postes et frappes comptent pour la mission d’énergie et pour le Gold Rush.' },
+]} />
+
+</Section>

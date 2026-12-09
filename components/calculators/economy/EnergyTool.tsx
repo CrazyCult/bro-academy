@@ -9,6 +9,7 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { AdvancedOptions, InputSection, NumericField, SelectField, ToggleField } from '../shared/fields';
 import { MetricGrid, ResultBreakdown, ResultMetric } from '../shared/results';
 import { applyFields, type ToolDef } from '../shared/types';
+import { PRODUCTION_DEFAULTS } from '../shared-defaults';
 
 const schema: z.ZodType<EnergyInput> = z.object({
   level: z.number(), current: z.number(), regenBonus: z.number(), conservatism: z.boolean(), hospitalLevel: z.number(), startUtcHour: z.number().nullable(),
@@ -76,6 +77,14 @@ export const energyDef: ToolDef<EnergyInput, EnergyResult> = {
   Results,
   formula: ['max = min(300 ; 100 + 5 × (niveau − 1))', 'régénération = 1/min × (1 + santé + conservatisme + hôpital), ×2 en Heure dorée', 'boissons : 0,10 gold par point ; nourriture : 10 à 50 par ration, 10 rations/jour (20 Premium)'].join('\n'),
   profile: (p, i) => applyFields(i, [['level', 'niveau', p.level], ['premium', 'Premium', p.premium]]),
+  transfers: [
+    {
+      to: 'production',
+      label: 'Produire avec cette énergie',
+      hint: 'Envoie l’énergie disponible à l’horizon comme énergie du poste.',
+      build: (r, i) => (r.energyAtHorizon < 10 ? null : { ...PRODUCTION_DEFAULTS, level: i.level, premium: i.premium, shiftEnergy: Math.floor(r.energyAtHorizon) }),
+    },
+  ],
   compare: (r) => [
     { id: 'full', label: 'Temps avant barre pleine', value: r.minutesToFull === null ? null : r.minutesToFull * 60, format: fmtDuration, kind: 'time' },
     { id: 'horizon', label: 'Énergie à l’horizon', value: Math.floor(r.energyAtHorizon), format: fmtInt, kind: 'gain' },

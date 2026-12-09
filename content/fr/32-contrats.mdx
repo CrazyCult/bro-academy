@@ -1,0 +1,57 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Un contrat est une offre de troc entre deux joueurs : deux listes, ce que tu donnes et ce que tu reçois. L’autre a 24 h pour accepter ou refuser ; sans réponse, l’offre expire. Tu peux annuler ta propre offre tant qu’elle est ouverte.
+
+### Ce qui s’échange
+
+Gold, les six devises continentales, les sept matières, les trois composants, et nourriture, armes, billets, navires et drones de tout tier. Les boissons énergétiques ne s’échangent pas. Chaque côté doit donner quelque chose ; au plus <R path="contracts.maxLines" decimals={0} /> lignes par côté, chaque objet ou devise une seule fois. Une note de 200 caractères peut accompagner l’offre.
+
+### Qui peut échanger
+
+- Les deux joueurs au niveau <R path="contracts.minLevel" decimals={0} /> et un compte d’au moins <R path="contracts.minAccountDays" decimals={0} /> jours.
+- <R path="contracts.perDay.base" decimals={0} /> contrats envoyés par jour UTC (<R path="contracts.perDay.premium" decimals={0} /> en Premium), y compris ceux annulés, refusés ou expirés.
+- Pas à soi-même, ni à un joueur inactif, banni ou qui t’a bloqué.
+- Les embargos s’appliquent ; les interdictions d’export aussi, même vers un apatride.
+
+### Ce qu’il coûte
+
+Aucune taxe. À la place :
+
+<CourierTable />
+
+Seul le tier exact compte : sans lui, le contrat ne peut pas être accepté. Les frais de notaire (5, 10, 15 ou 20 gold selon le pays) sont payés par **l’expéditeur**, pour son pays et pour celui de l’autre joueur ; une seule fois entre citoyens du même pays. Un côté apatride coûte <R path="contracts.statelessFee" decimals={0} /> gold, brûlés.
+
+### À l’acceptation
+
+Rien n’est bloqué pendant l’attente. À l’acceptation, tout s’échange d’un coup ou rien : le jeu revérifie les avoirs, la place de stockage, les embargos et le statut des deux joueurs.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Exemple du Book : un joueur de Türkiye (frais 10) propose 5 gold à un joueur des USA (frais 15) contre 10 charbon et 5 fer, à environ 8 000 km. L’expéditeur paie 25 gold de notaire ; chacun brûle un billet T4.
+
+Le tier de coursier selon la distance figure aussi dans <ToolLink id="voyage" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Garde un billet du bon tier avant d’envoyer ou d’accepter : sans lui, l’échange échoue.
+</Advice>
+
+<Caution title="Comptes multiples">
+Le staff examine les transferts déséquilibrés ; faire passer de la valeur vers un second compte enfreint les règles.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Peut-on offrir un cadeau ?', a: 'Non, un contrat est toujours un échange : chaque côté doit donner quelque chose.' },
+  { q: 'Peut-on échanger des devises par contrat ?', a: 'Oui, les six devises continentales. Le marché FX reste un marché distinct (fiche 07).' },
+]} />
+
+</Section>

@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, BatteryCharging, CalendarClock, Coins, Crosshair, Dumbbell, Factory, Gavel, Landmark, ListOrdered, Package, PieChart, Scale, Swords, Target, TrendingUp, Truck, Wrench, Zap,
+  ArrowLeftRight, BatteryCharging, Building2, Flag, PiggyBank, Plane, Ship, Users, Wallet, Warehouse, Workflow, CalendarClock, Coins, Crosshair, Dumbbell, Factory, Gavel, Landmark, ListOrdered, Package, PieChart, Scale, Swords, Target, TrendingUp, Truck, Wrench, Zap,
   type LucideIcon,
 } from 'lucide-react';
 import type { ToolIcon } from '@/lib/tools/registry';
@@ -24,6 +24,15 @@ export const TOOL_ICONS: Record<ToolIcon, LucideIcon> = {
   'pie-chart': PieChart,
   gavel: Gavel,
   'calendar-clock': CalendarClock,
+  workflow: Workflow,
+  'piggy-bank': PiggyBank,
+  users: Users,
+  ship: Ship,
+  wallet: Wallet,
+  flag: Flag,
+  building: Building2,
+  warehouse: Warehouse,
+  plane: Plane,
 };
 
 export function ToolGlyph({ icon, size = 20, className }: { icon: ToolIcon; size?: number; className?: string }) {

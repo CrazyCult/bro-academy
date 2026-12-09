@@ -1,0 +1,69 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+En démocratie, le président élu forme un cabinet d’au plus quatre ministres : Économie, Affaires étrangères, Intérieur et Défense. Chacun adopte directement les lois de son ressort ; tout le reste passe par le parlement (fiche 18).
+
+### Nommer et perdre un poste
+
+- Le président nomme et révoque les ministres depuis l’onglet Gouvernement ou le profil d’un citoyen. Il ne peut pas se nommer lui-même.
+- Un ministre doit être citoyen de l’État et n’occupe qu’un portefeuille : pour le changer de ministère, il faut d’abord le révoquer.
+- Un ministre qui prend une autre citoyenneté perd son poste immédiatement ; il peut aussi démissionner, et le ministère reste vide jusqu’à une nouvelle nomination.
+- Tout office est libéré après <R path="government.inactivityDays" decimals={0} /> jours d’inactivité, un bannissement définitif ou la suppression du compte. Un bannissement temporaire ne coûte pas le poste.
+
+### Pouvoirs directs
+
+<OfficesTable />
+
+Le Oui d’un officiel sur une loi de son ressort règle le scrutin immédiatement.
+
+### S’adresser à la nation
+
+Le président et le ministre de l’Intérieur peuvent envoyer une adresse de 5 à 200 caractères à tous les citoyens actifs. Le tour est partagé : une adresse toutes les <R path="government.addressCooldownHours" decimals={0} /> heures, par l’un ou l’autre, et chacun ne parle qu’une fois toutes les <R path="government.addressCooldownHours" decimals={0} /> heures. Un chef de parti peut s’adresser une fois à ses membres.
+
+### Permis de travail
+
+Le président et le ministre de l’Intérieur décident des demandes de citoyenneté et de permis, et peuvent révoquer un permis actif : son titulaire garde son emploi mais ne peut plus travailler tant qu’il n’a pas de nouveau permis ou la citoyenneté. Sans président ni ministre de l’Intérieur, les demandes sont approuvées aussitôt (pour la citoyenneté, seulement jusqu’à l’élection du premier président).
+
+### Gouverneurs des régions autonomes
+
+Un gouverneur fixe la taxe sur le revenu et la taxe de production de sa région, construit depuis le trésor régional, fait des transferts et s’adresse à la région une fois par jour. Il est nommé par une loi « Nommer un gouverneur » (majorité simple) ou directement par le président ou le ministre de l’Intérieur depuis la page du pays. Un gouverneur nommé par la loi ne peut être remplacé depuis le bureau pendant <R path="government.governorProtectionDays" decimals={0} /> jours.
+
+Il doit être citoyen, actif, ni chef d’État, ni ministre, ni général, et ne gouverne qu’une région. Sans gouverneur, la région garde ses taux et collecte ses taxes mais ne dépense rien.
+
+### Salaires
+
+Les salaires sont créés par le jeu, pas pris au trésor. Ils dépendent du City Score de chaque région possédée (figé à 00:00 UTC) et sont versés à la première ouverture de la page du pays dans la journée UTC ; un jour sans ouverture est perdu.
+
+<SalaryTable />
+
+Un gouverneur touche <R path="government.governorSalary.base" decimals={0} /> gold + le City Score de sa région par jour. Un officiel cumulant plusieurs rôles n’est payé que pour le plus élevé.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Un président possédant trois régions de City Score 8, 7 et 4 touche 13 + 12 + 9 = 34 gold par jour ; chaque ministre en touche la moitié, 17 (exemple du Book).
+- Le président veut construire un hôpital : il ne peut pas l’adopter seul, il doit passer par le ministre de l’Économie ou par un vote du parlement.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Nomme un ministre de l’Intérieur actif : c’est lui qui traite les demandes de citoyenneté et de permis quand le président est absent.
+</Advice>
+
+<Advice>
+Ouvre la page du pays chaque jour UTC si tu occupes un office : le salaire du jour n’est versé qu’à cette ouverture.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le président peut-il tout faire seul ?', a: 'Non : les ordres FX et les nouveaux bâtiments appartiennent au ministre de l’Économie, et de nombreuses lois (territoire, régime, taille du parlement) passent obligatoirement par un vote.' },
+  { q: 'Que deviennent les ministres sous une dictature ?', a: 'Ils perdent leur poste : la dictature supprime le cabinet. Voir la fiche Régimes politiques.' },
+  { q: 'La destitution existe-t-elle ?', a: 'La seule procédure documentée est la motion de défiance, à deux tiers des exprimés pendant 24 h complètes (fiche 18).' },
+]} />
+
+</Section>

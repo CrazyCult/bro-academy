@@ -1,0 +1,42 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Un État adopte au plus une idéologie par une loi votée à la majorité simple, sans adoption directe possible. Elle donne un bonus à plat dans **toutes** les régions qu’il détient, et ne peut être changée que <R path="ideologies.changeCooldownDays" decimals={0} /> jours après son adoption.
+
+<IdeologyEffectsTable />
+
+### Comment chaque bonus s’applique
+
+- **Nationalisme** : +10 % ajoutés au bonus de frappe, avec l’indice militaire et le commandement avancé. Il compte pour la région du front, d’après l’État qui la détient.
+- **Socialisme** : +0,15 ajouté au facteur industriel, pas une multiplication par 1,15. Dans une région sans industrie, c’est +15 % ; dans une région déjà très industrialisée, l’effet relatif est plus faible.
+- **Libéralisme** : −15 % ajoutés aux autres réductions d’entraînement (indice Éducation, académie de campagne, Premium) ; un entraînement ne descend jamais sous un dixième de sa durée.
+- **Conservatisme** : +25 % de régénération, ajoutés à l’indice Santé et à l’hôpital de campagne ; l’Heure dorée double le tout.
+
+Les bonus d’idéologie ne sont jamais multipliés par la couronne d’une ville du Top 3.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Région à 5 d’industrie et électricité pleine : le facteur industriel vaut 1,125 ; le socialisme le porte à 1,275, soit +13,3 % d’unités par poste.
+- Un entraînement de 8 h sans autre réduction passe à 6 h 48 avec le libéralisme.
+
+Compare les quatre idéologies sur ta situation dans <ToolLink id="ideologies" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Choisis l’idéologie selon l’activité de la majorité des citoyens : production (socialisme), progression (libéralisme), énergie (conservatisme) ou guerre (nationalisme). Elle est bloquée 30 jours.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le nationalisme aide-t-il en défense ?', a: 'Le bonus s’applique si l’État qui détient la région du combattant est nationaliste. Il n’est pas réservé à l’attaque.' },
+  { q: 'Une idéologie agit-elle sur les prix ?', a: 'Non. Les quatre bonus documentés portent sur les dégâts, la production, l’entraînement et la régénération.' },
+]} />
+
+</Section>

@@ -5,6 +5,7 @@ import { weaponsPer10 } from '@/lib/formulas/combat';
 import { damagePerWeaponU29 } from '@/lib/formulas/combat-u29';
 import { upgradeStep } from '@/lib/formulas/economy-u29';
 import type { Ruleset } from '@/lib/rules/u29-2026-12-06';
+import { phase3Facts } from './facts-p3';
 
 /**
  * Repères clés des fiches (Partie B §6.4) : toujours calculés depuis le référentiel,
@@ -117,6 +118,6 @@ export function sheetFacts(rs: Ruleset, sheetId: string): Fact[] {
         { value: `${rs.politics.lawHours.value} h`, unit: 'vote', label: '12 h en État à parti unique' },
       ];
     default:
-      return [];
+      return phase3Facts(rs, sheetId);
   }
 }

@@ -11,6 +11,7 @@ import { BarList, ChartPanel } from '../shared/charts';
 import { InputSection, NumericField, Segmented } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
+import { MAJORITY_DEFAULTS } from '../shared-defaults';
 
 const schema: z.ZodType<SeatInput> = z.object({
   seats: z.number(),
@@ -125,6 +126,17 @@ function SeatTable({ r }: { r: SeatResult }) {
 }
 
 export const seatsDef: ToolDef<SeatInput, SeatResult> = {
+  transfers: [
+    {
+      to: 'majorite',
+      label: 'Tester une loi avec ce parlement',
+      hint: 'Envoie la taille, les sièges vacants et les sièges du premier parti comme Oui.',
+      build: (r, i) => {
+        const lead = [...r.rows].sort((a, b) => b.seats - a.seats)[0];
+        return { ...MAJORITY_DEFAULTS, seats: i.seats, vacant: r.rows.reduce((a, x) => a + x.vacant, 0), yes: lead?.seats ?? 0, no: 0, abstain: 0 };
+      },
+    },
+  ],
   meta: getTool('sieges')!,
   schema,
   defaults: DEFAULTS,

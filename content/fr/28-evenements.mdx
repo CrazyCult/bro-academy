@@ -1,0 +1,50 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+### Rendez-vous fixes
+
+- **Heure dorée**, chaque jour <GoldenHour /> : XP de travail et de guerre ×2, régénération ×2. Les récompenses fixes (ravitaillement, missions) ne doublent pas.
+- **Gold Rush**, samedi et dimanche <GoldRushHours /> : chaque 10 énergie de frappe rapporte 1 gold, jusqu’à 100 gold par joueur et par jour. Le travail ne rapporte rien.
+- **Récompenses de presse**, chaque lundi 00:00 UTC : <R path="press.weeklyAward.journalist" decimals={0} /> gold au journaliste de la semaine, <R path="press.weeklyAward.newspaper" decimals={0} /> au propriétaire du journal de la semaine (fiche 34).
+
+### Événements en direct
+
+Lancés à la main par le staff, un à la fois, pour 1 heure à 7 jours. Tout le serveur pousse un même compteur vers un objectif.
+
+<LiveEventsTable />
+
+### Récompenses
+
+- Objectif atteint : chaque contributeur reçoit le gold et les jours de Premium de l’événement (jusqu’à <R path="liveEvents.maxRewards.gold" decimals={0} /> gold et <R path="liveEvents.maxRewards.premiumDays" decimals={0} /> jours), le Top 3 un bonus en plus.
+- Au moins la moitié : consolation de <R path="liveEvents.consolation" pct decimals={0} /> du gold, sans Premium ni bonus (sauf si le staff l’a désactivée).
+- Moins de la moitié : rien.
+- Événement majeur : il faut avoir apporté au moins 1/1000 de l’objectif ; le Top 3 reçoit une médaille si l’objectif est atteint.
+
+Atteindre l’objectif plus tôt ne termine pas l’événement : le classement continue jusqu’à la fin.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Military Drill : brûler 10 armes T5 compte autant que 100 armes T1 (contenu en matière 100 contre 10).
+- Sur un objectif majeur de 100 000, il faut apporter au moins 100 pour être récompensé.
+
+Évalue un week-end de Gold Rush dans <ToolLink id="gold-rush" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Le terrain d’exercice d’un Military Drill compte pour le Gold Rush et pour la mission d’énergie : utile un week-end sans guerre.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Faut-il s’inscrire ?', a: 'Non : toute action comptée s’ajoute dès qu’elle est réglée, mode automatique compris.' },
+  { q: 'Un événement annulé paie-t-il ?', a: 'Non. Un événement terminé en avance par le staff se règle normalement.' },
+]} />
+
+</Section>

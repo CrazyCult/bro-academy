@@ -1,4 +1,4 @@
-import { U29_2026_12_09, type Ruleset } from './u29-2026-12-09';
+import { U29_2026_12_10, type Ruleset } from './u29-2026-12-10';
 import type { Rule, RuleStatus } from './types';
 
 /**
@@ -8,13 +8,13 @@ import type { Rule, RuleStatus } from './types';
  * valeur ne demande aucune modification des composants.
  */
 export const RULESETS: Record<string, Ruleset> = {
-  [U29_2026_12_09.id]: U29_2026_12_09,
+  [U29_2026_12_10.id]: U29_2026_12_10,
 };
 
 /** Référentiels remplacés, gardés pour la traçabilité et les liens partagés anciens. */
-export const SUPERSEDED: Record<string, string> = { 'u29-2026-12-06': U29_2026_12_09.id };
+export const SUPERSEDED: Record<string, string> = { 'u29-2026-12-06': U29_2026_12_10.id, 'u29-2026-12-09': U29_2026_12_10.id };
 
-export const ACTIVE_RULESET_ID = U29_2026_12_09.id;
+export const ACTIVE_RULESET_ID = U29_2026_12_10.id;
 
 export function getRuleset(id: string = ACTIVE_RULESET_ID): Ruleset {
   const rs = RULESETS[id];

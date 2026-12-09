@@ -11,8 +11,14 @@ unités brûlées          = round(18 × (n − 1)^1,5)`}</Formula>
 
 <UpgradeCostTable />
 
-<Caution title="EXP d’entreprise">
-Formula Reference cite l’EXP requise par chaque niveau sans la chiffrer. Elle n’est donc ni calculée ni estimée ici.
+### EXP d’entreprise
+
+Chaque unité produite rapporte 1 EXP à l’entreprise, comptée sur toute la sortie avant taxe et parts. Le Book donne l’EXP requise par niveau dans un tableau ; la formule 200 × (n − 1)^1,5 (Resource Plant) ou 275 × (n − 1)^1,5 (autres) retombe exactement sur ses quatre lignes. Une Factory ou une Heavy Industry de tier supérieur en demande moins, au prorata du rendement de son tier.
+
+<CompanyExpTable />
+
+<Caution title="Formule déduite">
+La formule n’est pas écrite telle quelle dans le Book : elle reproduit son tableau et reste marquée provisoire.
 </Caution>
 
 ### Stocks
@@ -25,7 +31,7 @@ Le stock de produit et le stock de matière se multiplient par le niveau de l’
 
 <Section id="exemples" title="Exemples" kicker="Exemples">
 
-- Monter une usine du niveau 1 au niveau 5 : <UpgradeTotal from={1} to={5} /> et <UpgradeTotal from={1} to={5} what="burn" /> de fer, hors EXP.
+- Monter une usine du niveau 1 au niveau 5 : <UpgradeTotal from={1} to={5} /> et <UpgradeTotal from={1} to={5} what="burn" /> de fer, plus l’EXP.
 - Du niveau 5 au niveau 10 : <UpgradeTotal from={5} to={10} /> et <UpgradeTotal from={5} to={10} what="burn" />. Le burn croît plus vite que le gold : au-delà de quelques niveaux, c’est le prix du fer qui domine.
 
 Vérifie avec ton prix du fer dans <ToolLink id="entreprise" />.
@@ -43,7 +49,7 @@ Compare le coût total (gold + fer au prix du marché) au gain de production d�
 <Section id="faq" title="Questions fréquentes" kicker="FAQ">
 
 <Faq items={[
-  { q: 'Pourquoi le site ne donne-t-il pas l’EXP nécessaire ?', a: 'Parce qu’aucune source officielle ne la chiffre. Le site n’invente aucune valeur.' },
+  { q: 'D’où vient l’EXP nécessaire ?', a: 'Du tableau de Companies & Production (6 décembre). La formule qui le reproduit est marquée provisoire.' },
   { q: 'Une mine de fer brûle-t-elle du fer ?', a: 'Elle brûle son propre produit, qui est justement du fer. Coche « mine de fer » dans le calculateur pour l’indiquer.' },
 ]} />
 

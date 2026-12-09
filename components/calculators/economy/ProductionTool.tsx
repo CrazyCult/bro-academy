@@ -8,6 +8,7 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { AdvancedOptions, InputSection, NumericField, SelectField, ToggleField } from '../shared/fields';
 import { MetricGrid, ResultBreakdown, ResultMetric } from '../shared/results';
 import { applyFields, type ToolDef } from '../shared/types';
+import { PRODUCTION_DEFAULTS, profitFrom } from '../shared-defaults';
 
 const KINDS = Object.keys(COMPANY_LABELS) as CompanyKind[];
 const schema: z.ZodType<ProductionInput> = z.object({
@@ -15,10 +16,7 @@ const schema: z.ZodType<ProductionInput> = z.object({
   ownResource: z.boolean(), resourceBonus: z.number(), industry: z.number(), electricity: z.number(), crown: z.number(), socialism: z.boolean(), workshopLevel: z.number(),
   crowd: z.number(), pioneer: z.number(), capitalLost: z.boolean(), premium: z.boolean(), energyBefore: z.number(), shiftEnergy: z.number(), unitPrice: z.number().nullable(),
 });
-const DEFAULTS: ProductionInput = {
-  level: 25, education: 50, economy: 50, kind: 'raw', companyLevel: 1, tier: 1, ownResource: false, resourceBonus: 0, industry: 0, electricity: 0, crown: 1,
-  socialism: false, workshopLevel: 0, crowd: 1, pioneer: 1, capitalLost: false, premium: false, energyBefore: 0, shiftEnergy: 100, unitPrice: null,
-};
+const DEFAULTS: ProductionInput = PRODUCTION_DEFAULTS;
 
 function Inputs({ value: v, onChange }: { value: ProductionInput; onChange: (n: ProductionInput) => void }) {
   const set = (p: Partial<ProductionInput>) => onChange({ ...v, ...p });
@@ -97,6 +95,14 @@ export const productionDef: ToolDef<ProductionInput, ProductionResult> = {
   Results,
   formula: ['b = 0,02 Éco + 0,015 Édu + 0,005 (niveau − 1) ; Mskill = 1 + 99b/(99+b)', 'u0 = 2 × Mskill × m_entreprise × (1 + bonus ressource)', 'u = max(1, u0 × m_industrie × affluence × pionnier × y_raw)', 'unités = ⌊E_eff × u × m_capitale / 10⌋'].join('\n'),
   profile: (p, i) => applyFields(i, [['level', 'niveau', p.level], ['economy', 'Économie', p.economy], ['education', 'Éducation', p.education], ['premium', 'Premium', p.premium]]),
+  transfers: [
+    {
+      to: 'rentabilite',
+      label: 'Calculer la rentabilité de ce poste',
+      hint: 'Envoie les unités produites, l’énergie facturée et le prix ; vérifie le produit dans l’outil.',
+      build: (r, i) => profitFrom({ kind: i.kind === 'raw' ? 'raw' : i.kind === 'light' ? 'component' : i.kind === 'heavy' ? 'ship' : 'weapon', tier: i.tier, units: r.units, energy: r.energyCharged, sellPrice: i.unitPrice, workerEconomy: i.economy }),
+    },
+  ],
   compare: (r) => [
     { id: 'units', label: 'Unités produites', value: r.units, format: fmtInt, kind: 'gain' },
     { id: 'u', label: 'Unités / 10 énergie', value: r.u, format: (n) => fmtNum(n, 3), kind: 'gain' },

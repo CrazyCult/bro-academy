@@ -7,6 +7,7 @@ import { getTool } from '@/lib/tools/registry';
 import { CalculatorShell } from '../shared/CalculatorShell';
 import { InputSection, NumericField, Segmented } from '../shared/fields';
 import { MetricGrid, ResultBreakdown, ResultMetric } from '../shared/results';
+import { MILBUDGET_DEFAULTS } from '../shared-defaults';
 import { applyFields, type ToolDef } from '../shared/types';
 import { STRIKE_BASE_DEFAULTS, StrikeFields, strikeBaseShape, strikeLabels } from './StrikeFields';
 
@@ -70,6 +71,12 @@ export const damageDef: ToolDef<StrikeInput, StrikeResult> = {
       label: 'Comparer le coût par dégât des tiers',
       hint: 'Envoie niveau, Force, énergie et bonus vers le comparateur T1 à T5.',
       build: (_r, i) => ({ level: i.level, strength: i.strength, energy: i.energy, militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost, prices: [null, null, null, null, null] }),
+    },
+    {
+      to: 'budget-militaire',
+      label: 'Budgéter un groupe de combattants comme moi',
+      hint: 'Envoie niveau, Force, tier, équipement et bonus vers le budget militaire.',
+      build: (_r, i) => ({ ...MILBUDGET_DEFAULTS, level: i.level, strength: i.strength, tier: i.tier, unit: i.unit, bonuses: { militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, capitalLost: i.capitalLost } }),
     },
   ],
   compare: (r) => [

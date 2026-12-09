@@ -1,0 +1,59 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Six bâtiments publics alimentent cinq indices de région. Une loi « Nouveau bâtiment » en construit de 1 à 25 d’un type dans une région ; elle échoue si le trésor ou le stock de matières de l’État ne suffit pas. Le ministre de l’Économie peut l’adopter directement.
+
+<BuildingsTable />
+
+### Indices : un classement, pas un compteur
+
+Santé, Éducation, Industrie et Militaire sont des **rangs** : les régions jouables sont triées par nombre de bâtiments et réparties en dix tranches égales. Le dixième le mieux équipé a 10, le suivant 9, etc. Une région sans bâtiment a 0. Ton indice dépend donc aussi de ce que construisent les autres.
+
+### Électricité
+
+L’électricité n’est pas un rang : c’est l’offre divisée par la demande, plafonnée à 100 % et ramenée sur 10. Une centrale produit 10 ; une région sans centrale a 0 ; des centrales sans consommateur donnent 100 %. Elle multiplie **tous** les autres bonus de la région.
+
+### Bonus
+
+<CrownBonusTable />
+
+Chaque bonus suit l’indice puis l’électricité : maximum × (indice / 10) × (électricité / 10) × couronne. L’idéologie, le convoi et le Premium s’ajoutent ensuite, sans couronne.
+
+### City Score et couronnes
+
+Le City Score est la moyenne des cinq indices, arrondie à l’inférieur. Chaque jour à 00:00 UTC, les régions sont classées (égalités : somme des indices, nombre de bâtiments, résidents actifs). Les trois premières reçoivent une couronne ×1,30, ×1,20 et ×1,10. Le City Score sert aussi aux salaires des officiels (fiche 17).
+
+### Capacité régionale
+
+Chaque région a une réserve d’énergie de travail qui se recharge sur 24 h : 40 travailleurs de 1 500 énergie, plus 10 par point d’industrie (× électricité / 10), soit 140 à 10 d’industrie et 10 d’électricité. Sous la moitié de la réserve, la production baisse jusqu’à −50 %.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Une centrale alimente 2 hôpitaux et 2 écoles (10 de consommation) à 100 %. Ajouter une OSB (5) fait tomber l’électricité à 6,7 : tous les bonus de la région perdent un tiers.
+- 2 OSB coûtent 44 gold et 420 matières, dont 84 charbon.
+
+Calcule un chantier dans <ToolLink id="infrastructures" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Construis les centrales en même temps que les consommateurs : un bâtiment sans électricité suffisante fait baisser les bonus de toute la région.
+</Advice>
+
+<Caution title="Ce que le Book ne couvre pas">
+Aucun entretien n’est documenté. La destruction se limite à la dévastation des guerres (fiche 11).
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Pourquoi mon indice baisse sans que je démolisse ?', a: 'Parce que c’est un rang : si d’autres régions construisent plus, tu descends de tranche.' },
+  { q: 'Base militaire ou système de missiles ?', a: 'Chacun compte pour un bâtiment de l’indice militaire ; la base est moins chère et consomme moins d’électricité.' },
+]} />
+
+</Section>

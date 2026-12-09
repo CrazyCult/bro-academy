@@ -65,14 +65,14 @@ export const SOURCES: Record<SourceId, Source> = {
   politics: {
     id: 'politics',
     title: 'Politique',
-    url: 'https://book.parlamentum.org/docs/fr/politics',
+    url: 'https://book.parlamentum.org/docs/en/politics',
     usage: 'Partis, élections, sièges (relu le 9 décembre)',
   },
   offices: {
     id: 'offices',
     title: 'Government offices',
     url: 'https://book.parlamentum.org/docs/en/government-offices',
-    usage: 'Pouvoirs, à vérifier avant publication',
+    usage: 'Cabinet, régimes, gouverneurs, salaires (relu le 10 décembre)',
   },
   parliament: {
     id: 'parliament',
@@ -83,9 +83,18 @@ export const SOURCES: Record<SourceId, Source> = {
   war: {
     id: 'war',
     title: 'Guerre',
-    url: 'https://book.parlamentum.org/docs/fr/war',
-    usage: 'Guerres (déroulement non repris ; dégâts depuis Formula Reference)',
+    url: 'https://book.parlamentum.org/docs/en/war',
+    usage: 'Guerres, navale, rébellions, dévastation (relu le 10 décembre)',
   },
+  organizations: { id: 'organizations', title: 'International Organizations', url: 'https://book.parlamentum.org/docs/en/organizations', usage: 'Organisations de sécurité et de coopération' },
+  citizenship: { id: 'citizenship', title: 'Citizenship & the World Map', url: 'https://book.parlamentum.org/docs/en/citizenship-world', usage: 'Citoyenneté, formation et dissolution des États' },
+  infrastructure: { id: 'infrastructure', title: 'Infrastructure & Region Capacity', url: 'https://book.parlamentum.org/docs/en/infrastructure-regions', usage: 'Bâtiments, indices, électricité, capacité régionale' },
+  travel: { id: 'travel', title: 'Travel, Permits & Moving Abroad', url: 'https://book.parlamentum.org/docs/en/travel-permits', usage: 'Vols, frontières, permis, citoyenneté' },
+  warehouse: { id: 'warehouse', title: 'The Warehouse', url: 'https://book.parlamentum.org/docs/en/warehouse', usage: 'Entrepôt, loyers, capacités, expiration' },
+  contracts: { id: 'contracts', title: 'Contracts', url: 'https://book.parlamentum.org/docs/en/contracts', usage: 'Contrats, billets de coursier, frais de notaire' },
+  press: { id: 'press', title: 'The Press — Writing Articles', url: 'https://book.parlamentum.org/docs/en/press-articles', usage: 'Articles, journaux, récompenses hebdomadaires' },
+  'live-events': { id: 'live-events', title: 'Live Events — Community Goals', url: 'https://book.parlamentum.org/docs/en/live-events', usage: 'Événements communautaires' },
+  'getting-started': { id: 'getting-started', title: 'First Steps — the Chronicle', url: 'https://book.parlamentum.org/docs/en/getting-started', usage: 'Inscription, départ, tutoriel' },
 };
 
-export const SOURCE_CHECKED_AT = '2026-12-09';
+export const SOURCE_CHECKED_AT = '2026-12-10';

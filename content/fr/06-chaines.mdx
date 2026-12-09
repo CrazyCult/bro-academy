@@ -1,0 +1,53 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Presque tout bien du jeu sort de l’entreprise d’un joueur. Les seules exceptions sont les boissons énergétiques, achetées en gold, et les quelques biens T1 du kit de départ. La chaîne a trois étages.
+
+1. **Resource Plant** : extrait l’une des sept matières (céréales, coton, bois, fer, charbon, cuivre, pétrole). Elle seule profite du bonus de gisement de la région.
+2. **Factory** : transforme une matière en produit fini — nourriture (céréales), armes (fer), billets (pétrole), du T1 au T5.
+3. **Light Industry** puis **Heavy Industry** : deux matières font un composant ; les trois composants font des navires (Shipyard) ou des drones (Drone Factory).
+
+<FoundingTable />
+
+### Recettes
+
+<FactoryRawTable />
+
+<ComponentRecipeTable />
+
+<HeavyRecipeTable kind="ships" />
+
+<HeavyRecipeTable kind="drones" />
+
+Un navire ou un drone vaut quatre armes de son tier, en dégâts comme en matière : un navire T1 contient 40 unités de matière, comme quatre armes T1.
+
+### Stocks d’entrée
+
+Une Factory garde sa matière dans le stock de l’entreprise ; Light et Heavy Industry ont un stock séparé par intrant, alimenté et vidé un par un. Un poste s’arrête à l’intrant le plus rare : 50 fer et 15 bois ne font que 3 matériaux de construction. Quand le stock s’épuise en cours de poste, l’énergie non dépensée reste au travailleur.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- 10 navires T1 : 20 matériaux de construction, 10 carburants, 10 électroniques, soit 100 fer, 100 bois, 50 charbon, 50 pétrole, 50 cuivre et 50 coton.
+- 100 billets T3 : 9 000 pétrole.
+
+Calcule tes besoins, stocks déduits, dans <ToolLink id="recette" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Compare fabriquer et acheter : au prix du marché, acheter les composants peut coûter moins cher que de faire tourner une Light Industry.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Les composants ont-ils un tier ?', a: 'Non. Seuls les produits finis (nourriture, armes, billets, navires, drones) en ont un.' },
+  { q: 'Peut-on changer le produit d’une Heavy Industry ?', a: 'Non : Shipyard ou Drone Factory se choisit à la fondation, comme le tier, et ne change plus.' },
+]} />
+
+</Section>

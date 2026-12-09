@@ -1,0 +1,58 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Chaque objet que tu portes occupe une étagère limitée (fiche 01). L’entrepôt ajoute de la place, louée en gold pour <R path="warehouse.days" decimals={0} /> jours. Il est personnel et te suit : aucune région ni entreprise n’intervient. Le Premium n’y change rien.
+
+<Formula>{`loyer niveau n = 15 × n² gold pour 7 jours (gold détruit)
+place = capacité du niveau 1 × n, par objet et par tier`}</Formula>
+
+<WarehouseTable />
+
+### Louer, renouveler, changer de niveau
+
+- **Renouveler** au même niveau ajoute 7 jours, cumulables.
+- **Monter** : loyer complet du nouveau niveau, 7 jours qui repartent de zéro, sans remboursement des jours restants.
+- **Descendre** : seulement au renouvellement, et si tout tient au niveau inférieur.
+
+### Dépôts et retraits
+
+Depuis n’importe où. Un dépôt plus grand que la place restante est refusé ; un retrait s’arrête à la place libre sur l’étagère. Les annonces de marché puisent dans l’inventaire seulement, et l’entrepôt n’augmente pas la taille maximale d’une annonce.
+
+### À l’expiration
+
+Préavis 24 h avant. Tout revient sur les étagères dans la limite de la place ; le reste est racheté par la Banque mondiale à <R path="warehouse.endBuyback" pct decimals={0} /> du prix moyen du marché global des 7 derniers jours (30 jours s’il n’y a pas eu d’échange), au centième inférieur, hors plafond quotidien de la banque. Un objet sans aucun échange en 30 jours est perdu.
+
+### Annonces de marché
+
+Une annonce vit <R path="warehouse.listingHours" decimals={0} /> h et ne peut pas dépasser ta capacité personnelle pour cet objet. Depuis le 12 décembre 2026 à 15:00 UTC, à son expiration : retour à l’inventaire, puis à l’entrepôt s’il reste de la place ; le reste est perdu.
+
+### Transition des plafonds
+
+Les plafonds de stock des entreprises s’appliquent depuis le 5 décembre 2026 à 15:00 UTC. Jusqu’au 12 décembre 15:00 UTC, le surplus peut être vendu, retiré ou entreposé ; ensuite il part à l’entrepôt s’il y a de la place, puis est racheté à 70 % du prix moyen du 28 novembre au 5 décembre.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- 120 000 fer demandent un entrepôt de niveau 2 (150 000 de place) : 60 gold par semaine.
+- Un entrepôt de niveau 1 expire avec 1 000 fer et 400 places libres : 600 sont rachetés ; à 0,03 le fer, cela rapporte 9 gold.
+
+Planifie ta location dans <ToolLink id="entrepot" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Le loyer grimpe au carré : deux entrepôts de niveau 5 n’existent pas, mais un niveau 10 coûte 4 fois un niveau 5 pour 2 fois la place. Ne loue que ce dont tu as besoin.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'L’entrepôt suit-il mes voyages ?', a: 'Oui, comme le convoi : dépôts et retraits se font de partout.' },
+  { q: 'Puis-je vendre directement depuis l’entrepôt ?', a: 'Non, retire d’abord les biens dans ton inventaire.' },
+]} />
+
+</Section>

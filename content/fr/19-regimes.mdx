@@ -1,0 +1,49 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Tout nouvel État est une démocratie présidentielle. Quatre autres régimes existent ; on y entre par une loi de régime, presque toujours à deux tiers de **tous** les éligibles (président et élus, arrondi au supérieur ; l’abstention et le silence comptent comme Non).
+
+<RegimesTable />
+
+### Transitions
+
+<LawsTable category="regime" />
+
+### Ce qui change d’un régime à l’autre
+
+- **Durée des votes** : 24 h en démocratie et en monarchie (toujours complètes en monarchie), 12 h dans un État à parti unique, aucune en dictature (décret).
+- **Majorités** : en parti unique, les lois qui exigent deux tiers ailleurs passent à la majorité simple des exprimés, sauf les lois de régime. En régime militaire, les décrets du conseil passent avec deux Oui sur trois.
+- **Adoption directe** : supprimée en monarchie, conservée en parti unique et en régime militaire (hors lois du conseil), totale en dictature.
+- **Seuil électoral et motion de défiance** : seulement en démocratie et en monarchie.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Parlement de 20 sièges occupés plus le président : une loi de régime exige <TwoThirdsEligible seats={20} /> Oui ; avec 40 sièges, <TwoThirdsEligible seats={40} />.
+- Un président réélu trois fois d’affilée, à au moins 7 jours d’intervalle, peut proposer la dictature ; à cinq victoires d’affilée, la monarchie.
+
+Teste les seuils dans <ToolLink id="majorite" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Avant une loi de régime, compte les éligibles réels : un élu absent compte comme Non.
+</Advice>
+
+<Caution title="Ce que le Book ne dit pas">
+Le Book ne précise pas si des élections ont lieu pendant les 14 jours de régime militaire, ni l’effet d’une victoire lors d’un soulèvement de capitale. Ces points ne sont pas simulés.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le Monarque peut-il bloquer la République ?', a: 'Non : « Proclamer la République » ne peut pas être vetoée, et le Monarque vote avec les autres.' },
+  { q: 'Comment sortir d’une dictature ?', a: 'Seulement par le décret « Restaurer la démocratie » du Leader, suivi d’une élection législative.' },
+  { q: 'Qui est payé le plus ?', a: 'Le Monarque (20 par région), puis le Leader (15), puis président, Premier ministre ou chef du parti unique (10), avant pondération par le City Score.' },
+]} />
+
+</Section>

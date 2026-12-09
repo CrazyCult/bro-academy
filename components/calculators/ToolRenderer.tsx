@@ -33,6 +33,15 @@ const COMPONENTS: Record<string, ComponentType<ToolProps>> = {
   sieges: dynamic(() => import('./politics/SeatsTool'), { loading: Loading }),
   'calendrier-electoral': dynamic(() => import('./politics/CalendarTool'), { loading: Loading }),
   majorite: dynamic(() => import('./politics/MajorityTool'), { loading: Loading }),
+  recette: dynamic(() => import('./economy/RecipeTool'), { loading: Loading }),
+  rentabilite: dynamic(() => import('./economy/ProfitTool'), { loading: Loading }),
+  infrastructures: dynamic(() => import('./economy/InfrastructureTool'), { loading: Loading }),
+  entrepot: dynamic(() => import('./economy/WarehouseTool'), { loading: Loading }),
+  voyage: dynamic(() => import('./economy/TravelTool'), { loading: Loading }),
+  'combat-collectif': dynamic(() => import('./combat/TeamTool'), { loading: Loading }),
+  naval: dynamic(() => import('./combat/NavalTool'), { loading: Loading }),
+  'budget-militaire': dynamic(() => import('./combat/MilitaryBudgetTool'), { loading: Loading }),
+  ideologies: dynamic(() => import('./politics/IdeologyTool'), { loading: Loading }),
 };
 
 export function hasToolComponent(id: string): boolean {

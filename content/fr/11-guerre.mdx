@@ -1,0 +1,64 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Une guerre terrestre vise une région pendant 24 h. À l’expiration, les dégâts totaux décident : l’attaquant doit être **strictement** devant ; à égalité, la défense tient.
+
+### Déclarer
+
+<LawsTable category="defense" />
+
+- La région d’appui est une région jouable de ton État, frontalière de la cible pour une guerre terrestre ; la cible est une région d’un autre État ou indépendante.
+- Pas de guerre contre un allié actif ni contre une région protégée ; une seule guerre par région (appui comme cible) ; une déclaration par région en vote à la fois.
+- Après une attaque ratée, pas de nouvelle guerre sur cette région pendant <R path="war.failedAttackCooldownDays" decimals={0} /> jours.
+- Une guerre met fin à l’accord commercial entre les deux États.
+
+### Qui combat pour qui
+
+**Le lieu décide du camp**, pas la citoyenneté : tout joueur présent dans la région contestée combat pour la défense, tout joueur dans la région d’appui pour l’attaque. On ne frappe pas en vol : il faut donc voler vers le front avant (fiche 31).
+
+### Frapper
+
+Chaque frappe dépense toute l’énergie, au minimum 10, par blocs de 10 ; un bloc partiel compte comme un bloc entier. La barre de puissance permet de dépenser moins, par blocs entiers. Les dégâts suivent la fiche 09 ; chaque 10 énergie rapporte <R path="combat.xpPer10" decimals={0} /> XP, doublée pendant l’Heure dorée.
+
+### Après la guerre
+
+- **Attaque réussie** : la région change de mains. Une capitale prise laisse le siège vacant ; une région autonome perd son autonomie, son gouverneur et tout son trésor au profit du conquérant.
+- Les citoyens de la région deviennent citoyens du conquérant ; ceux qui y occupaient un office le perdent ; ils attendent 3 jours avant de voter.
+- La dernière région perdue dissout l’État : seul l’or du trésor passe au conquérant ; devise locale et matières sont perdues.
+
+<DevastationTable />
+
+### Capitale perdue
+
+Pendant <R path="war.capitalLossDays" decimals={0} /> jours : −10 % de production à chaque poste et −10 % de dégâts pour tous les citoyens, aucune nouvelle capitale, aucune région vendue ou libérée. Reprendre l’ancienne capitale n’écourte pas la pénalité.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Attaquants 300 000, défenseurs 150 000 : la région tombe et perd 10 % + 40 % × 0,5 = 30 % de ses bâtiments.
+- Égalité parfaite : la défense tient.
+
+Simule la mobilisation des deux camps dans <ToolLink id="combat-collectif" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Avant de déclarer, regroupe les combattants dans la région d’appui : le vol prend du temps et personne ne frappe en l’air.
+</Advice>
+
+<Caution title="Ce que le Book ne couvre pas">
+Ravitaillement, camps, médailles de guerre et guerres de libération ne sont pas documentés. Le Book ne précise pas non plus quels bâtiments sont rasés après une attaque terrestre ratée.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Mon pays est en guerre, puis-je défendre sans y être citoyen ?', a: 'Oui : il suffit d’être dans la région contestée. Inversement, un citoyen présent dans la région d’appui adverse combattrait contre son pays.' },
+  { q: 'Le simulateur prédit-il le vainqueur ?', a: 'Non : il additionne le potentiel des ressources déclarées. La mobilisation réelle et le tirage décident.' },
+]} />
+
+</Section>

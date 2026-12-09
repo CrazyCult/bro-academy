@@ -1,0 +1,44 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+L’industrie lourde produit les deux unités qui valent chacune quatre armes : les navires (Shipyard) et les drones (Drone Factory). Fonder l’une coûte <R path="companies.founding.heavy" decimals={0} /> gold ; le produit et le tier se choisissent à la fondation et ne changent plus. Une Shipyard ne s’installe et ne se déplace que sur une côte ; une Drone Factory partout.
+
+<HeavyRecipeTable kind="drones" />
+
+L’électronique compte double dans un drone. Les trois composants viennent d’une Light Industry (fiche 06) ; chaque intrant a sa propre ligne de stock (niveau × <R path="companies.inputLine" decimals={0} />), et un poste s’arrête à l’intrant le plus rare.
+
+### Au combat
+
+- Terrestre seulement (guerres, rébellions, soulèvements, guerres d’organisation, assauts navals) ; jamais au débarquement.
+- Blocs entiers de <R path="combat.heavyBlock" decimals={0} /> énergie, au moins un ; drones par bloc = même règle de niveau que les armes.
+- Chaque drone frappe comme 4 armes de son tier, avec les mêmes bonus, tirage et critiques.
+
+### Stockage
+
+Étagère de départ 90 / 54 / 30 / 18 / 9 drones selon le tier, augmentée par le niveau, la Force et l’Économie. Annonce minimale au marché : 1 drone.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Un drone T1 contient 40 unités de matière, comme 4 armes T1.
+- Avec 70 énergie, une frappe aux drones n’utilise qu’un bloc de 40 ; les 30 restantes ne partent pas.
+
+Calcule les besoins dans <ToolLink id="recette" /> et l’effet en combat dans <ToolLink id="degats" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Drones et armes de même tier font les mêmes dégâts par matière : choisis selon le prix du marché et la place de stockage, pas selon la puissance.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Les Heavy Industry d’avant l’Update 28 ?', a: 'Elles sont toutes des Shipyards.' },
+]} />
+
+</Section>

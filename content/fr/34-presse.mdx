@@ -1,0 +1,63 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+La presse raconte les guerres, les élections et les marchés, et c’est aussi une compétition : vues uniques et réactions font monter un article.
+
+### Écrire
+
+- Titre de 3 à 120 caractères, texte de 10 à 20 000, en Markdown (gras, titres, listes, citations, tableaux, liens en https, images, vidéos YouTube jusqu’à 3, alignement).
+- Images hébergées sur Hızlıresim, PostImages ou ImgBB ; une image de couverture d’un autre hébergeur est refusée.
+- Signature à ton nom ou à celui d’un journal que tu possèdes ou dont tu es rédacteur ; une langue parmi celles du jeu, que les lecteurs filtrent.
+- Un brouillon reste sur ton appareil. Un article se modifie sans limite après publication (mention « Edited ») ; sa langue et sa signature ne changent plus.
+
+### Être lu
+
+- Une vue par lecteur et par article ; ta propre lecture ne compte pas.
+- Like ou Dislike, un seul par lecteur, listes publiques ; pas sur son propre article.
+- Commentaires de 500 caractères, réponses sur un niveau.
+- « Tendances » ne regarde que les articles des dernières 24 h ; les classements Top se font sur likes − dislikes.
+- Jusqu’à 2 sujets par article : War, Economy, Politics, Diplomacy, Guide, Announcement.
+
+### Journaux
+
+Fonder un journal coûte <R path="press.newspaperCost" decimals={0} /> gold, un par joueur. Jusqu’à <R path="press.maxEditors" decimals={0} /> rédacteurs actifs ; le propriétaire peut transmettre le journal à l’un d’eux. Les abonnés sont notifiés à chaque publication.
+
+### Récompenses hebdomadaires
+
+Chaque lundi 00:00 UTC, les articles de la semaine écoulée sont notés : 3 points par like, −3 par dislike, 1 point par vue unique.
+
+- Journaliste de la semaine : <R path="press.weeklyAward.journalist" decimals={0} /> gold.
+- Journal de la semaine (total de ses articles) : <R path="press.weeklyAward.newspaper" decimals={0} /> gold au propriétaire.
+
+Il faut un score supérieur à zéro.
+
+### Gazette officielle
+
+Le président ou le ministre de l’Intérieur peut désigner le journal d’un citoyen comme Gazette officielle : ruban doré, mise en avant sur la page du pays, aucun bonus mécanique.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Un article lu par 200 joueurs avec 30 likes et 2 dislikes marque 200 + 90 − 6 = 284 points.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Publie dans la langue de ton public : le fil s’ouvre par défaut sur la langue du lecteur.
+</Advice>
+
+<Advice>
+Pour partager une simulation BRO Academy dans un article, utilise l’export PNG d’un calculateur et héberge l’image sur un des trois services acceptés.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le journal officiel de Parlamentum concourt-il ?', a: 'Non, ni lui ni l’article mis en avant par l’équipe n’entrent dans les classements et les récompenses.' },
+]} />
+
+</Section>

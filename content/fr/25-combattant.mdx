@@ -1,0 +1,54 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Un combattant efficace maximise les dégâts par énergie et par gold. Trois leviers : la Force, le niveau et le tier des armes.
+
+### La Force fixe les dégâts par arme
+
+<DamagePerWeaponTable />
+
+Chaque point de Force ajoute des dégâts à **toutes** tes frappes futures ; l’entraînement coûte du gold et du temps, jamais d’énergie (fiche 01). La Force ajoute aussi 3 % de stockage par point.
+
+### Le niveau fixe le nombre d’armes
+
+Plus de niveau, c’est plus d’armes brûlées par bloc, donc plus de dégâts mais aussi plus d’armes à acheter.
+
+### Le tier fixe le coût par dégât
+
+À énergie égale, une frappe utilise le même nombre d’armes quel que soit le tier : un tier élevé fait donc plus de dégâts par énergie. Le bon tier dépend du prix (fiche 10).
+
+### Gagner de l’XP en combattant
+
+<R path="combat.xpPer10" decimals={0} /> XP par 10 énergie, cinq fois plus qu’au travail, doublée pendant l’Heure dorée. Le terrain d’exercice d’un événement Military Drill paie la même XP sans guerre.
+
+### Routine du combattant
+
+1. Entraîne la Force en continu (une session à la fois).
+2. Garde un stock d’armes au tier le plus rentable.
+3. Frappe pendant l’Heure dorée ; le week-end, pendant le Gold Rush.
+4. Utilise les boissons quand une frappe compte (fin de guerre serrée).
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Niveau 30, Force 100, 300 énergie en armes T1 sans bonus : <StrikeDamage /> dégâts attendus ; en T3, <StrikeDamage tier={3} />.
+
+Enchaîne <ToolLink id="degats" />, <ToolLink id="armes" /> puis <ToolLink id="entrainement" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Un point de Force vaut la même chose à chaque frappe pour toujours : à long terme, l’entraînement rapporte plus que des armes de tier supérieur.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Le Premium augmente-t-il les dégâts ?', a: 'Non. Il réduit le temps d’entraînement et double certaines récompenses, mais ne touche ni aux dégâts ni aux prix.' },
+]} />
+
+</Section>

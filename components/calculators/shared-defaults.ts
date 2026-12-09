@@ -1,3 +1,7 @@
+import type { ProfitInput } from '@/lib/formulas/industry';
+import type { BudgetMilInput, SideBonuses } from '@/lib/formulas/military';
+import type { ProductionInput } from '@/lib/formulas/economy-u29';
+import type { MajorityInput } from '@/lib/formulas/politics';
 import type { BudgetInput, GoalInput } from '@/lib/formulas/gold';
 import type { RoiInput } from '@/lib/formulas/convoys';
 import { NO_REDUCTIONS, trainingCost } from '@/lib/formulas/training';
@@ -30,3 +34,27 @@ export const ROI_DEFAULTS: RoiUi = {
 };
 
 export const goalFrom = (p: Partial<GoalUi>): GoalUi => ({ reserve: 0, goal: 0, keep: 0, netPerDay: null, ...p });
+
+/* ---------- Phase 3 : valeurs d'exemple partagées pour les transferts ---------- */
+
+
+export const PROFIT_DEFAULTS: ProfitInput = {
+  kind: 'weapon', tier: 1, raw: 'iron', component: 'construction', units: 50, energy: 100, pay: 'self',
+  wageBase: 1, wageMultiplier: 1, workerEconomy: 50, share: 0.2, productionTax: 0.1,
+  sellPrice: null, sellTax: 0.1, inputPrices: {}, investment: null, shiftsPerDay: 1,
+};
+export const profitFrom = (p: Partial<ProfitInput>): ProfitInput => ({ ...PROFIT_DEFAULTS, ...p, inputPrices: { ...PROFIT_DEFAULTS.inputPrices, ...(p.inputPrices ?? {}) } });
+
+export const NO_SIDE_BONUS: SideBonuses = { militaryIndex: 0, electricity: 0, crown: 1, nationalism: false, capitalLost: false };
+
+export const PRODUCTION_DEFAULTS: ProductionInput = {
+  level: 25, education: 50, economy: 50, kind: 'raw', companyLevel: 1, tier: 1, ownResource: false, resourceBonus: 0, industry: 0, electricity: 0, crown: 1,
+  socialism: false, workshopLevel: 0, crowd: 1, pioneer: 1, capitalLost: false, premium: false, energyBefore: 0, shiftEnergy: 100, unitPrice: null,
+};
+
+export const MILBUDGET_DEFAULTS: BudgetMilInput = {
+  fighters: 10, level: 30, strength: 100, days: 1, regenEnergyPerDay: 1440, foodTier: 1, foodUnitsPerDay: 10, drinkEnergyPerDay: 0, tier: 1, unit: 'weapons',
+  weaponPrice: null, foodPrice: null, stockWeapons: 0, bonuses: { ...NO_SIDE_BONUS },
+};
+
+export const MAJORITY_DEFAULTS: MajorityInput = { rule: 'simple', seats: 20, president: true, vacant: 0, yes: 9, no: 7, abstain: 2 };

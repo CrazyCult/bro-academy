@@ -29,7 +29,16 @@ export type SourceId =
   | 'politics'
   | 'offices'
   | 'parliament'
-  | 'war';
+  | 'war'
+  | 'organizations'
+  | 'citizenship'
+  | 'infrastructure'
+  | 'travel'
+  | 'warehouse'
+  | 'contracts'
+  | 'press'
+  | 'live-events'
+  | 'getting-started';
 
 export type Source = {
   id: SourceId;

@@ -8,6 +8,10 @@ import {
   CompanyStoresTable, DamagePerWeaponTable, EnergyFillTable, FatigueTable, FoodTable, LawRulesTable, ProductionUnits, SeatExampleTable, SeatRulesTable,
   SkillMultiplierTable, StrikeDamage, TaxExamples, TierYieldTable, TwoThirdsEligible, UpgradeCostTable, UpgradeTotal, WeaponsPerBlockTable,
 } from '@/components/content/phase2Tables';
+import {
+  BuildingsTable, CompanyExpTable, ComponentRecipeTable, CourierTable, CrownBonusTable, DevastationTable, FactoryRawTable, FlightTable, FoundingTable, Gold,
+  HeavyRecipeTable, IdeologyEffectsTable, LawsTable, LiveEventsTable, OfficesTable, RegimesTable, SalaryTable, WarehouseTable,
+} from '@/components/content/phase3Tables';
 import { UtcRange } from '@/components/content/UtcRange';
 import { ToolLink } from '@/components/content/ToolLink';
 
@@ -23,6 +27,8 @@ const ALLOWED = {
   GoldenHour, GoldRushHours, ConvoyFeeAt, HospitalExtraEnergy, WeeklyGold, GoldRushGold, BankPrice, BankPayout,
   UpgradeCostTable, UpgradeTotal, CompanyStoresTable, TierYieldTable, SkillMultiplierTable, FatigueTable, ProductionUnits, TaxExamples,
   FoodTable, EnergyFillTable, WeaponsPerBlockTable, DamagePerWeaponTable, StrikeDamage, SeatRulesTable, SeatExampleTable, LawRulesTable, TwoThirdsEligible,
+  BuildingsTable, CompanyExpTable, ComponentRecipeTable, CourierTable, CrownBonusTable, DevastationTable, FactoryRawTable, FlightTable, FoundingTable, Gold,
+  HeavyRecipeTable, IdeologyEffectsTable, LawsTable, LiveEventsTable, OfficesTable, RegimesTable, SalaryTable, WarehouseTable,
 };
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {

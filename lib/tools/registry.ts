@@ -9,7 +9,8 @@ import { ACTIVE_RULESET_ID } from '@/lib/rules/registry';
 export type ToolIcon =
   | 'dumbbell' | 'list-ordered' | 'trending-up' | 'package' | 'truck' | 'scale'
   | 'coins' | 'target' | 'zap' | 'landmark'
-  | 'wrench' | 'factory' | 'arrow-left-right' | 'battery-charging' | 'swords' | 'crosshair' | 'pie-chart' | 'gavel' | 'calendar-clock';
+  | 'wrench' | 'factory' | 'arrow-left-right' | 'battery-charging' | 'swords' | 'crosshair' | 'pie-chart' | 'gavel' | 'calendar-clock'
+  | 'workflow' | 'piggy-bank' | 'users' | 'ship' | 'wallet' | 'flag' | 'building' | 'warehouse' | 'plane';
 
 export type ToolMeta = {
   id: string;
@@ -123,6 +124,51 @@ export const TOOLS: ToolMeta[] = [
     category: 'politique', icon: 'gavel', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
     keywords: ['majorité', 'loi', 'vote', 'parlement', 'deux tiers', '2/3', 'défiance', 'régime', 'souveraineté'],
   },
+  {
+    id: 'recette', sheetId: '06', title: 'Chaîne de fabrication', benefit: 'Composants et matières à réunir pour un produit, stocks déduits, coût fabriquer / acheter',
+    category: 'economie', icon: 'workflow', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['recette', 'recipe', 'chaîne', 'composants', 'navire', 'drone', 'matériaux de construction', 'carburant', 'électronique', 'matières'],
+  },
+  {
+    id: 'rentabilite', sheetId: '26', title: 'Rentabilité industrielle', benefit: 'Marge d’un poste après intrants, salaire, taxes ; amortissement de l’entreprise',
+    category: 'economie', icon: 'piggy-bank', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['rentabilité', 'profit', 'marge', 'salaire', 'wage', 'part de production', 'taxe de production', 'amortissement', 'roi'],
+  },
+  {
+    id: 'combat-collectif', sheetId: '11', title: 'Simulation de guerre collective', benefit: 'Dégâts attendus de deux camps et part de bâtiments rasés',
+    category: 'militaire', icon: 'users', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['guerre', 'war', 'camp', 'mobilisation', 'collectif', 'front', 'rébellion', 'dévastation', 'rasé'],
+  },
+  {
+    id: 'naval', sheetId: '12', title: 'Guerre navale', benefit: 'Débarquement aux navires, avance d’assaut et issue de l’assaut',
+    category: 'militaire', icon: 'ship', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['naval', 'navires', 'ships', 'débarquement', 'landing', 'assaut', 'côtier', 'mer'],
+  },
+  {
+    id: 'budget-militaire', sheetId: '15', title: 'Budget et logistique militaire', benefit: 'Armes, rations, boissons et gold pour tenir un front plusieurs jours',
+    category: 'militaire', icon: 'wallet', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['budget', 'logistique', 'armes', 'nourriture', 'boissons', 'préparer', 'guerre', 'stock'],
+  },
+  {
+    id: 'ideologies', sheetId: '20', title: 'Comparateur d’idéologies', benefit: 'Effet de chaque idéologie sur ta production, ton entraînement, ta régénération et tes dégâts',
+    category: 'politique', icon: 'flag', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['idéologie', 'ideology', 'nationalisme', 'socialisme', 'libéralisme', 'conservatisme', 'bonus'],
+  },
+  {
+    id: 'infrastructures', sheetId: '23', title: 'Coûts et effets des infrastructures', benefit: 'Facture d’un chantier, électricité avant / après et bonus d’indice',
+    category: 'economie', icon: 'building', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['infrastructure', 'bâtiment', 'hôpital', 'école', 'base militaire', 'missiles', 'osb', 'centrale', 'électricité', 'indice', 'city score'],
+  },
+  {
+    id: 'entrepot', sheetId: '30', title: 'Entrepôt et stockage', benefit: 'Loyer, place par objet, niveau minimal et rachat à l’expiration',
+    category: 'economie', icon: 'warehouse', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['entrepôt', 'warehouse', 'loyer', 'stockage', 'capacité', 'expiration', 'surplus', 'banque mondiale'],
+  },
+  {
+    id: 'voyage', sheetId: '31', title: 'Durée et coût des voyages', benefit: 'Durée de vol par tier, heure d’arrivée, coût et droit d’entrée',
+    category: 'diplomatie', icon: 'plane', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['voyage', 'travel', 'vol', 'billet', 'ticket', 'distance', 'frontières', 'permis', 'arrivée'],
+  },
 ];
 
 export const PUBLISHED_TOOLS = TOOLS.filter((t) => t.status === 'published');
@@ -145,15 +191,19 @@ export function sheetForTool(t: ToolMeta) {
   return PUBLISHED_SHEETS.find((s) => s.id === t.sheetId);
 }
 
-/** Intégrité : chaque outil cité par une fiche existe et pointe vers elle. */
+/**
+ * Intégrité : chaque outil cité par une fiche existe ; chaque outil publié a une fiche d'attache
+ * publiée qui le cite. Une fiche peut emprunter l'outil d'une autre fiche (guides).
+ */
 export function toolIssues(): string[] {
   const issues: string[] = [];
   for (const s of PUBLISHED_SHEETS) {
-    for (const c of s.calculators) {
-      const t = getTool(c);
-      if (!t) issues.push(`Fiche ${s.id} : outil ${c} inconnu ou non publié`);
-      else if (t.sheetId !== s.id) issues.push(`Outil ${c} rattaché à ${t.sheetId}, cité par ${s.id}`);
-    }
+    for (const c of s.calculators) if (!getTool(c)) issues.push(`Fiche ${s.id} : outil ${c} inconnu ou non publié`);
+  }
+  for (const t of PUBLISHED_TOOLS) {
+    const home = PUBLISHED_SHEETS.find((s) => s.id === t.sheetId);
+    if (!home) issues.push(`Outil ${t.id} : fiche d’attache ${t.sheetId} non publiée`);
+    else if (!home.calculators.includes(t.id)) issues.push(`Outil ${t.id} absent de sa fiche d’attache ${t.sheetId}`);
   }
   return issues;
 }

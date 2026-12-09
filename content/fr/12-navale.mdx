@@ -1,0 +1,52 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+Une guerre navale se déclare par la mer : toute région côtière peut en attaquer une autre de la même mer, **à n’importe quelle distance**, sans frontière commune. Elle se joue en deux phases de 24 h.
+
+### 1. Débarquement
+
+- Navires seulement, des deux côtés. Un navire frappe comme 4 armes de son tier.
+- Les navires se dépensent par blocs entiers de <R path="combat.heavyBlock" decimals={0} /> énergie (au moins un) ; le nombre de navires par bloc suit la même règle de niveau que les armes.
+- **Attaquants strictement devant** : l’assaut s’ouvre ; l’attaquant part avec une avance de ⌊(A − D) / 2⌋ dégâts, le défenseur à zéro.
+- **Égalité ou défenseurs devant** : le débarquement est repoussé, la guerre s’arrête et rien n’est rasé.
+
+### 2. Assaut
+
+Armes ou drones, aux règles terrestres. Les attaquants frappent depuis leur région côtière, les défenseurs depuis la cible. Victoire : la région est prise. Défaite : c’est la **région côtière de l’attaquant** qui est rasée.
+
+### Les navires
+
+Construits par une Shipyard (Heavy Industry, régions côtières seulement), à partir des trois composants ; échangeables sur le marché.
+
+<HeavyRecipeTable kind="ships" />
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- Débarquement 90 000 contre 50 000 : l’assaut s’ouvre avec 20 000 d’avance pour l’attaquant.
+- Débarquement 50 000 contre 50 000 : repoussé, aucune perte de bâtiment.
+
+Simule les deux phases dans <ToolLink id="naval" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+L’avance du débarquement n’est que la moitié de l’écart : il faut encore gagner l’assaut. Garde des armes ou des drones pour la deuxième phase.
+</Advice>
+
+<Advice>
+Les navires se dépensent par blocs entiers de 40 : avec 70 énergie, un seul bloc part. Ajuste ton énergie par multiples de 40.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Les drones servent-ils au débarquement ?', a: 'Non : débarquement aux navires seulement ; les drones servent à l’assaut et aux guerres terrestres.' },
+  { q: 'Que risque l’attaquant ?', a: 'Rien si le débarquement échoue ; sa région côtière est rasée s’il perd l’assaut.' },
+]} />
+
+</Section>

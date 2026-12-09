@@ -1,0 +1,63 @@
+<Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
+
+On se déplace entre régions par avion, avec un billet par vol (fabriqué à partir de pétrole et échangé sur les marchés). Le tier du billet raccourcit la partie distance du trajet.
+
+<Formula>{`durée = round(10 + km × 0,0235 × facteur) minutes
+facteur T1..T5 = 1 ; 0,75 ; 0,55 ; 0,38 ; 0,25`}</Formula>
+
+<FlightTable />
+
+- On ne vole que vers une région ouverte au jeu. En vol : ni travail, ni combat, ni prise d’emploi, ni fondation ou déplacement d’entreprise ; la demande de citoyenneté reste possible. L’énergie se régénère au rythme de la région de départ.
+- Un vol annulé ramène au départ ; le billet n’est pas remboursé.
+- Tout nouveau joueur reçoit <R path="travel.starterTickets" decimals={0} /> billets T1.
+
+### Frontières
+
+- **Ouvertes** : tout le monde entre.
+- **Fermées** : seuls les citoyens et les titulaires d’un permis de travail approuvé entrent ; les alliés n’ont aucune exception. Les garder fermées brûle <R path="travel.closedBorderCost.grain" decimals={0} /> céréales et <R path="travel.closedBorderCost.oil" decimals={0} /> pétrole par région possédée et par minute ; quand le stock ne suffit plus, elles se rouvrent seules.
+- Le contrôle a lieu au décollage : fermer les frontières ne renvoie personne.
+- Pendant un Sommet mondial, la ville hôte accepte tous les vols. Les régions indépendantes n’ont pas de frontière.
+
+### Travailler à l’étranger
+
+Pour un poste, il faut la citoyenneté du pays de l’entreprise ou un permis de travail approuvé, et être dans la région. On peut détenir <R path="travel.maxPermits" decimals={0} /> permis à la fois ; ils se demandent de n’importe où. Devenir citoyen retire le permis devenu inutile.
+
+### Changer de citoyenneté
+
+- Demande depuis n’importe où, même en vol. Dans un État qui a un gouvernement, le président ou le ministre de l’Intérieur l’approuve ; ailleurs, c’est immédiat. Une demande à la fois.
+- Une fois tous les <R path="travel.citizenshipCooldownDays" decimals={0} /> jours. Changer de région native dans le même pays compte dans ce délai mais ne relance pas les 3 jours avant de voter.
+- Un changement subi (conquête, vente, libération) ne touche pas ce délai.
+- Quitter un pays met fin à un siège au cabinet ; l’adhésion à un parti ne suit pas.
+- La citoyenneté décide du vote et des guerres « à soi », pas du camp au front : on combat pour qui tient la région où l’on se trouve.
+
+</Section>
+
+<Section id="exemples" title="Exemples" kicker="Exemples">
+
+- 1 000 km : 34 minutes en T1, 16 minutes en T5.
+- Entrer dans un pays aux frontières fermées : demande un permis depuis chez toi, attends l’approbation, puis vole.
+
+Calcule ton trajet dans <ToolLink id="voyage" />.
+
+</Section>
+
+<Section id="conseils" title="Conseils pratiques" kicker="Conseils">
+
+<Advice>
+Pour déménager : obtiens un permis ou la citoyenneté (depuis n’importe où), vole dans la région de l’entreprise, puis prends l’emploi. Quitte ton ancien parti avant.
+</Advice>
+
+<Advice>
+Sur les courtes distances, la base fixe de 10 minutes domine : un billet T1 suffit souvent.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Questions fréquentes" kicker="FAQ">
+
+<Faq items={[
+  { q: 'La durée garantit-elle que je peux entrer ?', a: 'Non : le calcul de durée ne vérifie pas les frontières. L’outil indique séparément si l’entrée est autorisée.' },
+  { q: 'Mes stocks voyagent-ils avec moi ?', a: 'Ton inventaire, ton convoi et ton entrepôt sont personnels et te suivent.' },
+]} />
+
+</Section>
