@@ -32,15 +32,15 @@ export function SheetActions({ discordText, path, sheetId, title, card }: { disc
         <ExportPngButton build={() => ({ ...card, url: fullUrl().replace(/^https?:\/\//, '') })} />
         <button type="button" className="btn btn-sm" onClick={() => copy(discordText.replace('{URL}', fullUrl()), 'Résumé Discord copié')}>
           <Copy size={15} aria-hidden="true" />
-          Résumé Discord
+          {tr("Résumé Discord")}
         </button>
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => copy(fullUrl(), 'Lien copié')}>
           <Link2 size={15} aria-hidden="true" />
-          Copier le lien
+          {tr("Copier le lien")}
         </button>
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => window.print()}>
           <Printer size={15} aria-hidden="true" />
-          Imprimer
+          {tr("Imprimer")}
         </button>
       </div>
       <span className="meta inline-flex min-h-[17px] items-center gap-1" aria-live="polite">

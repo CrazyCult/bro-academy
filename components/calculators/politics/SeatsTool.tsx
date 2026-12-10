@@ -59,7 +59,7 @@ function Inputs({ value: v, onChange }: { value: SeatInput; onChange: (n: SeatIn
                   <span className="sr-only">Nom du parti {k + 1}</span>
                   <input className="field" value={p.name} maxLength={40} onChange={(e) => setParty(k, { name: e.target.value })} />
                 </label>
-                <button type="button" className="btn btn-sm btn-ghost" aria-label={`Retirer ${p.name}`} onClick={() => set({ parties: v.parties.filter((_, j) => j !== k) })} disabled={v.parties.length <= 1}>
+                <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${p.name}`} onClick={() => set({ parties: v.parties.filter((_, j) => j !== k) })} disabled={v.parties.length <= 1}>
                   <Trash2 size={15} aria-hidden="true" />
                 </button>
               </div>
@@ -72,7 +72,7 @@ function Inputs({ value: v, onChange }: { value: SeatInput; onChange: (n: SeatIn
           ))}
           <button type="button" className="btn btn-sm self-start" disabled={v.parties.length >= 20} onClick={() => set({ parties: [...v.parties, { name: `Parti ${String.fromCharCode(65 + v.parties.length)}`, votes: 0, age: v.parties.length + 1, members: null }] })}>
             <Plus size={15} aria-hidden="true" />
-            Ajouter un parti
+            {tr("Ajouter un parti")}
           </button>
         </div>
       </fieldset>

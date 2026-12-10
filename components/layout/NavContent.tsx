@@ -113,7 +113,7 @@ export function NavContent({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
         {PLANNED_SHEETS.length ? (
           <Link href={L('/fiches/#feuille-de-route')} onClick={onNavigate} className="meta mt-2 block px-3 py-1 underline-offset-2 hover:underline">
-            Fiches en préparation : feuille de route
+            {tr("Fiches en préparation : feuille de route")}
           </Link>
         ) : null}
       </div>

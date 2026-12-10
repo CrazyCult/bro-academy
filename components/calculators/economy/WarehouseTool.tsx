@@ -46,7 +46,7 @@ function Inputs({ value: v, onChange }: { value: WarehouseInput; onChange: (n: W
                   <span className="sr-only">Nom de la ligne {k + 1}</span>
                   <input className="field" value={it.label} maxLength={40} onChange={(e) => setItem(k, { label: e.target.value })} />
                 </label>
-                <button type="button" className="btn btn-sm btn-ghost" aria-label={`Retirer ${it.label || `la ligne ${k + 1}`}`} onClick={() => set({ items: v.items.filter((_, j) => j !== k) })} disabled={v.items.length <= 1}>
+                <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${it.label || `${tr('la ligne')} ${k + 1}`}`} onClick={() => set({ items: v.items.filter((_, j) => j !== k) })} disabled={v.items.length <= 1}>
                   <Trash2 size={15} aria-hidden="true" />
                 </button>
               </div>
@@ -61,7 +61,7 @@ function Inputs({ value: v, onChange }: { value: WarehouseInput; onChange: (n: W
           ))}
           <button type="button" className="btn btn-sm self-start" disabled={v.items.length >= 20} onClick={() => set({ items: [...v.items, { label: `Objet ${v.items.length + 1}`, family: 'raw', tier: 1, quantity: 0, price: null, shelfRoom: null }] })}>
             <Plus size={15} aria-hidden="true" />
-            Ajouter un objet
+            {tr("Ajouter un objet")}
           </button>
         </div>
       </fieldset>

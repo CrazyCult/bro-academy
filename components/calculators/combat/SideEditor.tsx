@@ -56,7 +56,7 @@ export function SideEditor({ prefix, side, onChange, units = ['weapons', 'drones
                 <span className="sr-only">Nom du groupe {k + 1}</span>
                 <input className="field" value={r.label} maxLength={40} onChange={(e) => setRow(k, { label: e.target.value })} />
               </label>
-              <button type="button" className="btn btn-sm btn-ghost" aria-label={`Retirer ${r.label || `le groupe ${k + 1}`}`} disabled={side.rows.length <= 1} onClick={() => onChange({ ...side, rows: side.rows.filter((_, j) => j !== k) })}>
+              <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${r.label || `${tr('le groupe')} ${k + 1}`}`} disabled={side.rows.length <= 1} onClick={() => onChange({ ...side, rows: side.rows.filter((_, j) => j !== k) })}>
                 <Trash2 size={15} aria-hidden="true" />
               </button>
             </div>
@@ -74,7 +74,7 @@ export function SideEditor({ prefix, side, onChange, units = ['weapons', 'drones
         ))}
         <button type="button" className="btn btn-sm self-start" disabled={side.rows.length >= 20} onClick={() => onChange({ ...side, rows: [...side.rows, newRow(side.rows.length, units[0])] })}>
           <Plus size={15} aria-hidden="true" />
-          Ajouter un groupe
+          {tr("Ajouter un groupe")}
         </button>
       </div>
     </fieldset>

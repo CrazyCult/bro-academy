@@ -1,5 +1,6 @@
 'use client';
 
+import { pick, tr } from '@/lib/tr';
 import { Star } from 'lucide-react';
 import { toggleFavorite, type Favorite } from '@/lib/local/store';
 import { useFavorites } from '@/lib/local/useLocal';
@@ -13,8 +14,8 @@ export function FavoriteButton({ kind, id, label }: { kind: Favorite['kind']; id
       type="button"
       className="btn btn-sm btn-ghost"
       aria-pressed={on}
-      title={on ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-      aria-label={`${on ? 'Retirer' : 'Ajouter'} ${label} ${on ? 'des' : 'aux'} favoris`}
+      title={tr(on ? 'Retirer des favoris' : 'Ajouter aux favoris')}
+      aria-label={pick(`${on ? 'Retirer' : 'Ajouter'} ${label} ${on ? 'des' : 'aux'} favoris`, `${on ? 'Remove' : 'Add'} ${label} ${on ? 'from' : 'to'} favourites`)}
       onClick={() => toggleFavorite(kind, id)}
     >
       <Star size={16} aria-hidden="true" fill={on ? 'var(--accent-solid)' : 'none'} style={{ color: on ? 'var(--accent)' : undefined }} />

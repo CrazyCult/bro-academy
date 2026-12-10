@@ -104,12 +104,12 @@ export function ProfilePage() {
           <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-3">
             <button type="submit" className="btn btn-primary btn-sm" disabled={!valid || !available}>
               <Save size={15} aria-hidden="true" />
-              Enregistrer mon profil
+              {tr("Enregistrer mon profil")}
             </button>
             {profile ? (
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => { removeKey(KEYS.profile); setDraft(null); setMsg('Profil supprimé.'); }}>
                 <Trash2 size={15} aria-hidden="true" />
-                Supprimer le profil
+                {tr("Supprimer le profil")}
               </button>
             ) : null}
             <span className="meta" aria-live="polite">{msg}</span>
@@ -135,7 +135,7 @@ export function ProfilePage() {
                 <li key={f.kind + f.id} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2">
                   {f.kind === 'sheet' ? <BookOpen size={16} aria-hidden="true" className="text-muted" /> : <Calculator size={16} aria-hidden="true" className="text-muted" />}
                   {href ? <Link href={href} className="min-w-0 flex-1 truncate text-[14px] font-semibold no-underline hover:underline">{title}</Link> : <span className="min-w-0 flex-1 truncate text-muted">{title}</span>}
-                  <button type="button" className="btn btn-sm btn-ghost" aria-label={`Retirer ${title} des favoris`} onClick={() => toggleFavorite(f.kind, f.id)}>
+                  <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${title} ${tr('des favoris')}`} onClick={() => toggleFavorite(f.kind, f.id)}>
                     <Star size={15} aria-hidden="true" fill="var(--accent-solid)" style={{ color: 'var(--accent)' }} />
                   </button>
                 </li>
@@ -193,7 +193,7 @@ export function ProfilePage() {
           }}
         >
           <Trash2 size={15} aria-hidden="true" />
-          Tout effacer
+          {tr("Tout effacer")}
         </button>
       </section>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { clearAll } from '@/lib/local/store';
@@ -23,7 +24,7 @@ export function ClearLocalData() {
         }}
       >
         <Trash2 size={15} aria-hidden="true" />
-        Effacer les données locales
+        {tr("Effacer les données locales")}
       </button>
       <span className="meta" aria-live="polite">{msg}</span>
     </div>

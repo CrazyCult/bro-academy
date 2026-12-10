@@ -30,7 +30,7 @@ export default async function LibraryPage({ params }: { params: Promise<{ locale
       <section id="feuille-de-route" aria-labelledby="roadmap-h" className="scroll-mt-24 border-t border-line pt-6">
         <h2 id="roadmap-h" className="h2 m-0">{tr("Feuille de route")}</h2>
         <p className="meta mt-1 mb-4 max-w-[68ch]">
-          Sujets prévus, sans date de livraison. Ils ne sont pas encore publiés : ni lien, ni résultat de recherche tant que leur contenu n’est pas vérifié.
+          {tr("Sujets prévus, sans date de livraison. Ils ne sont pas encore publiés : ni lien, ni résultat de recherche tant que leur contenu n’est pas vérifié.")}
         </p>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {CATEGORIES.map((c) => {

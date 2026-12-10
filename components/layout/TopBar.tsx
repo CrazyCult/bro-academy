@@ -17,7 +17,7 @@ export function Wordmark() {
   return (
     <Link href={`/${locale}/`} className="flex items-baseline gap-1.5 no-underline" aria-label={tr('BRO Academy, accueil')}>
       <span className="text-[17px] font-extrabold tracking-tight" style={{ color: 'var(--accent)' }}>
-        BRO
+        {tr("BRO")}
       </span>
       <span className="text-[17px] font-semibold tracking-tight">{tr("Academy")}</span>
     </Link>

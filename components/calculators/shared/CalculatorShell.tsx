@@ -311,28 +311,28 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
             profile ? (
               <button type="button" className="btn btn-sm" onClick={applyProfile} title={tr("Remplit les champs pertinents du scénario affiché avec ton profil local")}>
                 <UserRound size={15} aria-hidden="true" />
-                Utiliser mon profil
+                {tr("Utiliser mon profil")}
               </button>
             ) : (
               <Link className="btn btn-sm btn-ghost" href={`/${locale}/profil/`} title={tr("Aucun profil enregistré dans ce navigateur")}>
                 <UserRound size={15} aria-hidden="true" />
-                Créer mon profil
+                {tr("Créer mon profil")}
               </Link>
             )
           ) : null}
           <button type="button" className="btn btn-sm" onClick={reset}>
             <RotateCcw size={15} aria-hidden="true" />
-            Réinitialiser
+            {tr("Réinitialiser")}
           </button>
           {context === 'sheet' ? (
             <a className="btn btn-sm btn-ghost" href={toolLink}>
               <ExternalLink size={15} aria-hidden="true" />
-              Page dédiée
+              {tr("Page dédiée")}
             </a>
           ) : sheetLink ? (
             <a className="btn btn-sm btn-ghost" href={sheetLink}>
               <BookOpen size={15} aria-hidden="true" />
-              Comprendre ce calcul
+              {tr("Comprendre ce calcul")}
             </a>
           ) : null}
         </div>
@@ -343,7 +343,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
           <Notice tone="warning" title={tr("Scénario chargé")}>
             {linkIssue}{' '}
             <button type="button" className="underline" onClick={reset}>
-              Repartir des valeurs initiales
+              {tr("Repartir des valeurs initiales")}
             </button>
           </Notice>
         </div>
@@ -363,11 +363,11 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
               </div>
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setA(b); setB(a); resetUi(); }} title={tr("Échanger A et B")}>
                 <ArrowLeftRight size={15} aria-hidden="true" />
-                Échanger
+                {tr("Échanger")}
               </button>
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setB(null); setEditing('A'); resetUi(); }}>
                 <Trash2 size={15} aria-hidden="true" />
-                Supprimer B
+                {tr("Supprimer B")}
               </button>
             </div>
           ) : (
@@ -395,7 +395,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
 
           {pendingInvalid ? (
             <Notice tone="warning" title={tr("Résultat non actualisé")}>
-              Une saisie est incomplète ou invalide : les résultats ci-dessous correspondent aux dernières valeurs valides.
+              {tr("Une saisie est incomplète ou invalide : les résultats ci-dessous correspondent aux dernières valeurs valides.")}
             </Notice>
           ) : null}
 
@@ -446,21 +446,21 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
             {!b ? (
               <button type="button" className="btn btn-primary btn-sm" onClick={() => { setB(structuredClone(a)); setEditing('B'); }}>
                 <GitCompareArrows size={15} aria-hidden="true" />
-                Comparer
+                {tr("Comparer")}
               </button>
             ) : null}
             <button type="button" className="btn btn-sm" onClick={onCopy} disabled={!calcA.ok}>
               <Copy size={15} aria-hidden="true" />
-              Copier le résultat
+              {tr("Copier le résultat")}
             </button>
             <button type="button" className="btn btn-sm" onClick={onShare}>
               <Share2 size={15} aria-hidden="true" />
-              Partager le lien
+              {tr("Partager le lien")}
             </button>
             {calcA.ok ? <ExportPngButton build={buildCard} /> : null}
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => window.print()}>
               <Printer size={15} aria-hidden="true" />
-              Imprimer
+              {tr("Imprimer")}
             </button>
             {Actions && calcA.ok ? <Actions r={calcA.value.result} input={a} /> : null}
           </div>
@@ -575,7 +575,7 @@ function ComparisonTable({
             })}
             <tr>
               <th scope="row" className="font-medium" style={{ color: 'var(--text)', fontSize: 13.5, whiteSpace: 'normal' }}>
-                Hypothèses
+                {tr("Hypothèses")}
               </th>
               <td colSpan={3} className="text-[13px]">
                 {diffs.length === 0 ? t(getRenderLocale(), 'shell.identical') : `${tr('Identiques hors :')} ${diffs.join(', ')}.`}

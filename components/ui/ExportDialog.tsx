@@ -89,7 +89,7 @@ function ExportDialog({ spec, onClose }: { spec: CardSpec; onClose: () => void }
                 <div className="flex flex-wrap gap-2">
                   <a className="btn btn-sm btn-primary" href={im.url} download={`${base}${images.length > 1 ? `-${i + 1}` : ''}.png`}>
                     <Download size={15} aria-hidden="true" />
-                    Télécharger
+                    {tr("Télécharger")}
                   </a>
                   {canCopy ? (
                     <button

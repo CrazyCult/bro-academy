@@ -27,7 +27,7 @@ export function ToolCard({ tool }: { tool: ToolMeta }) {
           </Link>
         ) : <span />}
         <Link href={toolHref(tool.id)} className="btn btn-sm btn-primary" aria-label={`Simuler : ${tr(tool.title)}`}>
-          Simuler
+          {tr("Simuler")}
           <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </div>

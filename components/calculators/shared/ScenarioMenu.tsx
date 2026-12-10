@@ -43,7 +43,7 @@ export function ScenarioMenu({
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn btn-sm btn-ghost" aria-expanded={mode === 'save'} onClick={() => { setMode(mode === 'save' ? 'idle' : 'save'); setMsg(null); }}>
           <Bookmark size={15} aria-hidden="true" />
-          Enregistrer
+          {tr("Enregistrer")}
         </button>
         <button type="button" className="btn btn-sm btn-ghost" aria-expanded={mode === 'list'} onClick={() => { setMode(mode === 'list' ? 'idle' : 'list'); setMsg(null); }} disabled={saved.length === 0} title={saved.length ? undefined : 'Aucun scénario enregistré pour cet outil'}>
           <FolderOpen size={15} aria-hidden="true" />

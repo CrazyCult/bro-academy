@@ -74,7 +74,7 @@ export function LibraryList() {
         {filtered ? (
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setCat('all'); setQ(''); }}>
             <X size={15} aria-hidden="true" />
-            Effacer les filtres
+            {tr("Effacer les filtres")}
           </button>
         ) : null}
       </div>
