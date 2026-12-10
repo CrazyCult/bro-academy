@@ -44,7 +44,7 @@ function Results({ r: calc, input: i }: { r: { result: StrikeResult }; input: St
       <ResultBreakdown
         rows={[
           { label: 'Dégâts par arme (Force)', value: fmtNum(r.damagePerWeapon, 2) },
-          { label: `Équivalent armes${i.unit !== 'weapons' ? ' (×4 par unité)' : ''}`, value: fmtInt(r.weaponEquivalent) },
+          { label: `Équivalent armes${i.unit !== 'weapons' ? tr(' (×4 par unité)') : ''}`, value: fmtInt(r.weaponEquivalent) },
           { label: `Multiplicateur de tier T${i.tier}`, value: `×${fmtNum(r.tierMultiplier, 1)}` },
           { label: 'Bonus additionnés', value: `+${fmtPct(r.bonus, 1)}`, note: `militaire ${fmtPct(r.bonusParts.military, 1)} · nationalisme ${fmtPct(r.bonusParts.nationalism, 0)} · commandement ${fmtPct(r.bonusParts.command, 1)}` },
           { label: 'Malus de capitale', value: `×${fmtNum(r.capitalFactor, 2)}` },

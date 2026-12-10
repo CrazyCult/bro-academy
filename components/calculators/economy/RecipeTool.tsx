@@ -82,10 +82,10 @@ function Results({ r: calc, input: i }: { r: { result: RecipeResult }; input: Re
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone="accent" label={tr("Coût des matières manquantes")} value={r.makeCost === null ? null : fmtGold(r.makeCost)} testId="recipe-cost"
-            sub={r.makeCost === null ? 'Prix des matières à saisir' : `${fmtInt(i.quantity)} × ${PRODUCT_LABELS[i.kind]}${i.kind === 'component' ? '' : ` T${i.tier}`}, composants fabriqués soi-même`} />
+            sub={r.makeCost === null ? 'Prix des matières à saisir' : `${fmtInt(i.quantity)} × ${tr(PRODUCT_LABELS[i.kind])}${i.kind === 'component' ? '' : ` T${i.tier}`}, composants fabriqués soi-même`} />
         </div>
         <ResultMetric label={tr("Matière par unité")} value={fmtInt(r.rawContentPerUnit)} unit="unités" sub="composants développés" />
-        <ResultMetric label={tr("Acheter les composants")} value={r.buyComponentsCost === null ? null : fmtGold(r.buyComponentsCost)} sub={r.buyComponentsCost === null ? 'navires et drones, prix à saisir' : 'au lieu de les fabriquer'} />
+        <ResultMetric label={tr("Acheter les composants")} value={r.buyComponentsCost === null ? null : fmtGold(r.buyComponentsCost)} sub={r.buyComponentsCost === null ? tr('navires et drones, prix à saisir') : tr('au lieu de les fabriquer')} />
         <ResultMetric label={tr("Acheter le produit")} value={r.buyProductCost === null ? null : fmtGold(r.buyProductCost)} />
       </MetricGrid>
       {best ? <Notice tone="info">{tr("Au prix saisi, l’option la moins chère est :")} <strong>{best.label}</strong> ({fmtGold(best.v)}). Le temps de travail et les salaires ne sont pas comptés.</Notice> : null}
@@ -143,7 +143,7 @@ export const recipeDef: ToolDef<RecipeInput, RecipeResult> = {
     { id: 'raw', label: 'Matière par unité', value: r.rawContentPerUnit, format: fmtInt, kind: 'neutral' },
   ],
   copy: (r, i) => ({
-    inputs: `${fmtInt(i.quantity)} × ${PRODUCT_LABELS[i.kind]}${i.kind === 'component' ? ` (${COMPONENT_LABELS[i.component]})` : ` T${i.tier}`}`,
+    inputs: `${fmtInt(i.quantity)} × ${tr(PRODUCT_LABELS[i.kind])}${i.kind === 'component' ? ` (${tr(COMPONENT_LABELS[i.component])})` : ` T${i.tier}`}`,
     outputs: r.lines.filter((l) => l.missing > 0).map((l) => `${l.label} ${fmtInt(l.missing)}`).join(', ') + (r.makeCost === null ? '' : ` — ${fmtGold(r.makeCost)}`),
   }),
   summary: (r) => `${r.lines.filter((l) => l.missing > 0).length} objets à réunir.`,

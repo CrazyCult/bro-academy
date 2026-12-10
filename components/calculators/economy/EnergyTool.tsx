@@ -54,7 +54,7 @@ function Results({ r: calc, input: i }: { r: { result: EnergyResult }; input: En
             sub={`${fmtInt(i.current)} / ${fmtInt(r.max)} · ${fmtNum(r.regenPerMinute, 2)} énergie par minute`} />
         </div>
         <ResultMetric label={`Énergie dans ${fmtNum(i.horizonHours, 2)} h`} value={fmtInt(Math.floor(r.energyAtHorizon))} sub={r.lostAtCap > 0 ? `${fmtInt(r.lostAtCap)} perdue(s) au plafond` : 'rien de perdu'} tone={r.lostAtCap > 0 ? 'warning' : 'neutral'} />
-        <ResultMetric label={tr("Remplir aux boissons")} value={fmtGold(r.drinksCost)} unit="gold" sub={`${fmtInt(r.drinksToFull)} boissons${i.drinkStock !== null && r.drinksToFull < r.deficit ? ' (stock insuffisant)' : ''}`} />
+        <ResultMetric label={tr("Remplir aux boissons")} value={fmtGold(r.drinksCost)} unit="gold" sub={`${fmtInt(r.drinksToFull)} boissons${i.drinkStock !== null && r.drinksToFull < r.deficit ? tr(' (stock insuffisant)') : ''}`} />
         <ResultMetric label={tr("Nourriture possible aujourd’hui")} value={fmtInt(r.foodEnergyAllowed)} unit="énergie" sub={`${fmtInt(r.foodUnitsAllowed)} rations restantes ; ${fmtInt(r.foodUnitsToFull)} pour remplir`} />
       </MetricGrid>
       <ResultBreakdown

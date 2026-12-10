@@ -79,7 +79,7 @@ function Results({ r: calc, input: i }: { r: { result: WarehouseResult }; input:
         </div>
         <ResultMetric label={tr("Niveau minimal pour tout")} value={r.minLevelAll === null ? null : String(r.minLevelAll)} sub={r.minLevelRent === null ? 'au-delà du niveau 10' : `${fmtGold(r.minLevelRent)} gold / 7 jours`} />
         <ResultMetric label={tr("Par jour")} value={fmtGold(r.rentPerDay)} unit="gold" />
-        <ResultMetric label={tr("Rachat à l’expiration")} value={r.expiryGold === null ? null : fmtGold(r.expiryGold)} unit="gold" sub={r.expiryGold === null ? 'place libre et prix à saisir' : '50 % du prix, surplus hors étagères'} />
+        <ResultMetric label={tr("Rachat à l’expiration")} value={r.expiryGold === null ? null : fmtGold(r.expiryGold)} unit="gold" sub={r.expiryGold === null ? tr('place libre et prix à saisir') : tr('50 % du prix, surplus hors étagères')} />
       </MetricGrid>
       {r.rows.some((x) => !x.fits) ? <Notice tone="warning">{tr("Le dépôt d’une ligne dépasse la place de ce niveau : le jeu refuse le surplus.")}</Notice> : null}
       <div className="scroll-x rounded-xl border border-line">

@@ -59,7 +59,7 @@ function Results({ r: calc, input: i }: { r: { result: TravelResult }; input: Ui
         </div>
         <ResultMetric label={tr("Coût du billet")} value={r.rows[i.tier - 1]?.price == null ? null : fmtGold(r.rows[i.tier - 1]!.price!)} />
         <ResultMetric label={tr("Billet de coursier (contrat)")} value={`T${r.courierTier}`} sub="à cette distance, pour chaque côté" />
-        <ResultMetric label={tr("Entrée")} value={r.allowed ? 'autorisée' : 'refusée'} tone={r.allowed ? 'positive' : 'danger'} />
+        <ResultMetric label={tr("Entrée")} value={r.allowed ? tr('autorisée') : tr('refusée')} tone={r.allowed ? 'positive' : 'danger'} />
       </MetricGrid>
       <Notice tone={r.allowed ? 'info' : 'warning'}>{r.allowedReason}</Notice>
       <div className="scroll-x rounded-xl border border-line">
@@ -95,8 +95,8 @@ export const travelDef: ToolDef<Ui, TravelResult> = {
     { id: 'min', label: 'Durée', value: r.minutes * 60, format: (s) => fmtMin(Math.round(s / 60)), kind: 'time' },
     { id: 'courier', label: 'Tier de coursier', value: r.courierTier, format: fmtInt, kind: 'neutral' },
   ],
-  copy: (r, i) => ({ inputs: `${fmtInt(i.distanceKm)} km, billet T${i.tier}`, outputs: `${fmtMin(r.minutes)}${r.arrivalUtc ? `, arrivée ${fmtUtc(r.arrivalUtc)}` : ''} ; entrée ${r.allowed ? 'autorisée' : 'refusée'}` }),
-  summary: (r) => `Vol de ${fmtMin(r.minutes)}, entrée ${r.allowed ? 'autorisée' : 'refusée'}.`,
+  copy: (r, i) => ({ inputs: `${fmtInt(i.distanceKm)} km, billet T${i.tier}`, outputs: `${fmtMin(r.minutes)}${r.arrivalUtc ? `, arrivée ${fmtUtc(r.arrivalUtc)}` : ''} ; entrée ${r.allowed ? tr('autorisée') : tr('refusée')}` }),
+  summary: (r) => `Vol de ${fmtMin(r.minutes)}, entrée ${r.allowed ? tr('autorisée') : tr('refusée')}.`,
   labels: { distanceKm: 'distance', tier: 'billet', departUtc: 'départ', bordersOpen: 'frontières ouvertes', destinationIndependent: 'destination indépendante', hasRight: 'citoyen ou permis' },
 };
 

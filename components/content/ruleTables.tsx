@@ -120,7 +120,7 @@ export function TrainingExamplesTable() {
           if (!r.ok) return null;
           return (
             <tr key={`${c.from}-${c.to}-${c.premium}`}>
-              <td>{tr("Force ")}{c.from} → {c.to}, Éducation {c.education}{c.premium ? ', Premium' : ''}</td>
+              <td>{tr("Force ")}{c.from} → {c.to}, Éducation {c.education}{c.premium ? tr(', Premium') : ''}</td>
               <td className="n">{r.value.result.points}</td>
               <td className="n">{fmtGold(r.value.result.cost)}{tr(" gold")}</td>
               <td className="n">{fmtDuration(r.value.result.seconds)}</td>
@@ -140,7 +140,7 @@ export function StorageBaseTable() {
       <tbody>
         {STORAGE_FAMILIES.map((f) => (
           <tr key={f}>
-            <td>{STORAGE_FAMILY_LABELS[f]}</td>
+            <td>{tr(STORAGE_FAMILY_LABELS[f])}</td>
             {base[f].length === 1 ? <td className="n" colSpan={5} style={{ textAlign: 'left' }}>{fmtInt(base[f][0] ?? 0)} (tous tiers)</td> : base[f].map((b, k) => <td key={k} className="n">{fmtInt(b)}</td>)}
           </tr>
         ))}
@@ -189,7 +189,7 @@ export function ConvoyCostTable() {
 export function ConvoyMaterialsTable({ level = 1 }: { level?: number }) {
   return (
     <Tbl caption={`Matériaux requis au niveau ${level}`}>
-      <thead><tr><th>{tr("Structure")}</th>{MATERIAL_ORDER.map((m) => <th key={m} className="n">{MATERIAL_LABELS[m]}</th>)}</tr></thead>
+      <thead><tr><th>{tr("Structure")}</th>{MATERIAL_ORDER.map((m) => <th key={m} className="n">{tr(MATERIAL_LABELS[m])}</th>)}</tr></thead>
       <tbody>
         {STRUCTURE_ORDER.map((t) => {
           const mats = convoyMaterials(rs, t, level);

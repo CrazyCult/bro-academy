@@ -80,7 +80,7 @@ function Results({ r: calc, input: i }: { r: { result: BankResult }; input: Bank
               <Icon size={16} aria-hidden="true" className="mt-0.5 flex-none" style={{ color }} />
               <span>
                 {c.label}
-                <span className="meta block">{c.ok === null ? 'inconnu' : c.ok ? 'rempli' : 'non rempli'}</span>
+                <span className="meta block">{c.ok === null ? 'inconnu' : c.ok ? 'rempli' : tr('non rempli')}</span>
               </span>
             </li>
           );

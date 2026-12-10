@@ -50,11 +50,11 @@ function Results({ r: calc }: { r: { result: NavalResult }; input: NavalInput })
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone={r.landingWon ? 'accent' : 'danger'} label={tr("Débarquement")} value={r.landingWon ? 'réussi' : 'repoussé'} testId="naval-landing"
+          <ResultMetric size="primary" tone={r.landingWon ? 'accent' : 'danger'} label={tr("Débarquement")} value={r.landingWon ? tr('réussi') : tr('repoussé')} testId="naval-landing"
             sub={`${fmtInt(A)} contre ${fmtInt(D)} dégâts attendus${r.landingWon ? ` ; avance d’assaut ${fmtInt(r.headStart)}` : ' : la guerre s’arrête, rien n’est rasé'}`} />
         </div>
         <ResultMetric label={tr("Avance de l’attaquant")} value={r.landingWon ? fmtInt(r.headStart) : null} sub="⌊(A − D) / 2⌋, défenseur à 0" />
-        <ResultMetric label={tr("Assaut")} value={r.assaultLeader === null ? null : r.assaultLeader === 'attacker' ? 'région prise' : 'repoussé'} tone={r.assaultLeader === 'attacker' ? 'positive' : r.assaultLeader ? 'danger' : 'neutral'}
+        <ResultMetric label={tr("Assaut")} value={r.assaultLeader === null ? null : r.assaultLeader === 'attacker' ? tr('région prise') : tr('repoussé')} tone={r.assaultLeader === 'attacker' ? 'positive' : r.assaultLeader ? 'danger' : 'neutral'}
           sub={r.assaultTotalAttacker === null ? 'non simulé' : `${fmtInt(r.assaultTotalAttacker)} (avance comprise) contre ${fmtInt(r.assaultDefender!.expected)}`} />
         <ResultMetric label={tr("Bâtiments rasés")} value={r.devastation === null ? null : fmtPct(r.devastation, 0)} sub={r.assaultLeader === 'attacker' ? 'dans la région prise' : r.assaultLeader ? 'dans la région côtière de l’attaquant' : undefined} />
       </MetricGrid>
@@ -80,8 +80,8 @@ export const navalDef: ToolDef<NavalInput, NavalResult> = {
     { id: 'D', label: 'Débarquement défenseurs', value: r.landingDefender.expected, format: fmtInt, kind: 'neutral' },
     { id: 'head', label: 'Avance d’assaut', value: r.headStart, format: fmtInt, kind: 'gain' },
   ],
-  copy: (r) => ({ inputs: `${r.landingAttacker.name} vs ${r.landingDefender.name}`, outputs: `débarquement ${r.landingWon ? `réussi, avance ${fmtInt(r.headStart)}` : 'repoussé'}${r.assaultLeader ? ` ; assaut ${r.assaultLeader === 'attacker' ? 'gagné' : 'perdu'}` : ''}` }),
-  summary: (r) => `Débarquement ${r.landingWon ? 'réussi' : 'repoussé'}.`,
+  copy: (r) => ({ inputs: `${r.landingAttacker.name} vs ${r.landingDefender.name}`, outputs: `débarquement ${r.landingWon ? `réussi, avance ${fmtInt(r.headStart)}` : 'repoussé'}${r.assaultLeader ? ` ; assaut ${r.assaultLeader === 'attacker' ? tr('gagné') : 'perdu'}` : ''}` }),
+  summary: (r) => `Débarquement ${r.landingWon ? tr('réussi') : tr('repoussé')}.`,
   labels: { includeAssault: 'assaut simulé' },
 };
 

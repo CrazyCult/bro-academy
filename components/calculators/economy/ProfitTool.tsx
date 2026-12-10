@@ -141,7 +141,7 @@ export const profitDef: ToolDef<ProfitInput, ProfitResult> = {
     { id: 'per100', label: 'Marge / 100 énergie', value: r.per100Energy, format: (n) => fmtNum(n, 2), kind: 'gain' },
     { id: 'payback', label: 'Postes pour amortir', value: r.paybackShifts, format: fmtInt, kind: 'time' },
   ],
-  copy: (r, i) => ({ inputs: `${fmtNum(i.units, 2)} ${PRODUCT_LABELS[i.kind]}, ${i.energy} énergie, paie ${i.pay}`, outputs: `marge nette ${r.net === null ? '—' : fmtGold(r.net)}` }),
+  copy: (r, i) => ({ inputs: `${fmtNum(i.units, 2)} ${tr(PRODUCT_LABELS[i.kind])}, ${i.energy} énergie, paie ${i.pay}`, outputs: `marge nette ${r.net === null ? '—' : fmtGold(r.net)}` }),
   summary: (r) => (r.net === null ? 'Marge inconnue : prix à saisir.' : `Marge nette ${fmtGold(r.net)}.`),
   labels: { kind: 'produit', tier: 'tier', raw: 'matière', component: 'composant', units: 'unités', energy: 'énergie', pay: 'mode de paie', wageBase: 'salaire de base', wageMultiplier: 'multiplicateur', workerEconomy: 'Économie', share: 'part', productionTax: 'taxe de production', sellPrice: 'prix de vente', sellTax: 'taxe sur la vente', investment: 'investissement', shiftsPerDay: 'postes par jour' },
 };

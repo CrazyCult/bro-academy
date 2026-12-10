@@ -123,7 +123,7 @@ export function SourceList({ sourceIds, sheet }: { sourceIds: SourceId[]; sheet:
           {notes.map((n) => (
             <li key={n.note} className="flex gap-2 text-[13.5px]">
               <span className="tag flex-none" style={{ color: n.status === 'conflict' ? 'var(--danger)' : 'var(--warning)' }}>
-                {n.status === 'conflict' ? 'Divergence' : 'À confirmer'}
+                {n.status === 'conflict' ? 'Divergence' : tr('À confirmer')}
               </span>
               <span>{n.note}</span>
             </li>

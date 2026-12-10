@@ -178,7 +178,7 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
               {r.days.map((d) => (
                 <tr key={d.day}>
                   <td className="n">{d.day}</td>
-                  <td>{d.played ? (d.premium ? 'joué · Premium' : 'joué') : 'manqué'}</td>
+                  <td>{d.played ? (d.premium ? tr('joué · Premium') : tr('joué')) : 'manqué'}</td>
                   <td className="n">{d.streakDay ?? '—'}</td>
                   <td className="n">{fmtGold(d.gold)}</td>
                   <td className="n">{fmtInt(d.drinks)}</td>

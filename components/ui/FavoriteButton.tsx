@@ -14,7 +14,7 @@ export function FavoriteButton({ kind, id, label }: { kind: Favorite['kind']; id
       type="button"
       className="btn btn-sm btn-ghost"
       aria-pressed={on}
-      title={tr(on ? 'Retirer des favoris' : 'Ajouter aux favoris')}
+      title={tr(on ? tr('Retirer des favoris') : tr('Ajouter aux favoris'))}
       aria-label={pick(`${on ? 'Retirer' : 'Ajouter'} ${label} ${on ? 'des' : 'aux'} favoris`, `${on ? 'Remove' : 'Add'} ${label} ${on ? 'from' : 'to'} favourites`)}
       onClick={() => toggleFavorite(kind, id)}
     >

@@ -26,8 +26,8 @@ function Inputs({ value: v, onChange }: { value: TeamInput; onChange: (n: TeamIn
       <InputSection title={tr("Guerre")}>
         <Segmented name="mode" label={tr("Type")} value={v.mode} options={[{ value: 'land', label: 'Terrestre' }, { value: 'rebellion', label: 'Rébellion' }]} onChange={(mode) => onChange({ ...v, mode })} help="Une rébellion se joue dans une seule région ; chacun choisit son camp." className="sm:col-span-2" />
       </InputSection>
-      <SideEditor prefix="attacker" side={v.attacker} onChange={(attacker) => onChange({ ...v, attacker })} legend={v.mode === 'rebellion' ? 'Rebelles' : 'Attaquants (région d’appui)'} />
-      <SideEditor prefix="defender" side={v.defender} onChange={(defender) => onChange({ ...v, defender })} legend={v.mode === 'rebellion' ? 'Loyalistes' : 'Défenseurs (région contestée)'} />
+      <SideEditor prefix="attacker" side={v.attacker} onChange={(attacker) => onChange({ ...v, attacker })} legend={v.mode === 'rebellion' ? 'Rebelles' : tr('Attaquants (région d’appui)')} />
+      <SideEditor prefix="defender" side={v.defender} onChange={(defender) => onChange({ ...v, defender })} legend={v.mode === 'rebellion' ? 'Loyalistes' : tr('Défenseurs (région contestée)')} />
     </>
   );
 }
@@ -56,7 +56,7 @@ function Results({ r: calc, input: i }: { r: { result: TeamResult }; input: Team
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone="accent" label={tr("En tête sur les dégâts attendus")} value={lead ?? 'égalité (défense tenue)'} testId="team-leader"
-            sub={r.ratio === null ? undefined : `rapport ${fmtNum(r.ratio, 2)} : 1 (${i.mode === 'rebellion' ? 'rebelles' : 'attaquants'} / ${i.mode === 'rebellion' ? 'loyalistes' : 'défenseurs'})`} />
+            sub={r.ratio === null ? undefined : `rapport ${fmtNum(r.ratio, 2)} : 1 (${i.mode === 'rebellion' ? 'rebelles' : 'attaquants'} / ${i.mode === 'rebellion' ? 'loyalistes' : tr('défenseurs')})`} />
         </div>
         <ResultMetric label={r.attacker.name} value={fmtInt(r.attacker.expected)} sub={`${fmtInt(r.attacker.min)} à ${fmtInt(r.attacker.max)}`} />
         <ResultMetric label={r.defender.name} value={fmtInt(r.defender.expected)} sub={`${fmtInt(r.defender.min)} à ${fmtInt(r.defender.max)}`} />

@@ -114,9 +114,9 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone="accent" label={tr("Coût total")} value={fmtGold(r.cost)} unit="gold" testId="training-cost"
-            sub={`${SKILL_LABELS[i.skill]} ${i.from} → ${i.to}`} />
+            sub={`${tr(SKILL_LABELS[i.skill])} ${i.from} → ${i.to}`} />
         </div>
-        <ResultMetric label={tr("Entraînements")} value={fmtInt(r.points)} unit={r.points > 1 ? 'étapes' : 'étape'} testId="training-steps" />
+        <ResultMetric label={tr("Entraînements")} value={fmtInt(r.points)} unit={r.points > 1 ? tr('étapes') : tr('étape')} testId="training-steps" />
         <ResultMetric label={tr("Durée théorique continue")} value={fmtDuration(r.seconds)} testId="training-duration"
           sub={r.savedSeconds > 0 ? `−${fmtDuration(r.savedSeconds)} grâce aux bonus` : 'Sans réduction'} />
         <ResultMetric
@@ -129,7 +129,7 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
         {r.planning ? (
           <ResultMetric label={tr("Avec tes heures de présence")} value={fmtDuration(r.planning.seconds)} sub={`dont ${fmtDuration(r.planning.idleSeconds)} d’attente hors connexion`} />
         ) : null}
-        {end !== null ? <ResultMetric size="small" label={tr("Fin estimée (heure locale)")} value={fmtDateTime(end)} sub={r.planning ? 'selon le planning' : 'relance immédiate'} /> : null}
+        {end !== null ? <ResultMetric size="small" label={tr("Fin estimée (heure locale)")} value={fmtDateTime(end)} sub={r.planning ? tr('selon le planning') : tr('relance immédiate')} /> : null}
         {r.reduction > 0 ? <ResultMetric size="small" label={tr("Réduction de durée appliquée")} value={fmtPct(1 - r.factor)} sub={`facteur ${fmtNum(r.factor, 3)}`} /> : null}
       </MetricGrid>
 
@@ -139,7 +139,7 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
           unit="gold"
           table={<StepsTable r={r} limit={12} />}
         >
-          <LineChart points={points} xLabel={`${SKILL_LABELS[i.skill]} atteinte`} yLabel="gold cumulés" formatX={(n) => fmtInt(n)} formatY={(n) => fmtInt(n)} marker={points.at(-1)} />
+          <LineChart points={points} xLabel={`${tr(SKILL_LABELS[i.skill])} atteinte`} yLabel="gold cumulés" formatX={(n) => fmtInt(n)} formatY={(n) => fmtInt(n)} marker={points.at(-1)} />
         </ChartPanel>
       ) : null}
 
@@ -152,7 +152,7 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
               <thead><tr><th>{tr("Éducation")}</th><th className="n">{tr("Durée")}</th></tr></thead>
               <tbody>
                 {r.eduComparison.map((e) => (
-                  <tr key={e.education}><td>{e.education}{e.education === i.education ? ' (actuelle)' : ''}</td><td className="n">{fmtDuration(e.seconds)}</td></tr>
+                  <tr key={e.education}><td>{e.education}{e.education === i.education ? tr(' (actuelle)') : ''}</td><td className="n">{fmtDuration(e.seconds)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -160,7 +160,7 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
         >
           <BarList
             bars={r.eduComparison.map((e) => ({
-              label: `Éducation ${e.education}${e.education === i.education ? ' · actuelle' : ''}`,
+              label: `Éducation ${e.education}${e.education === i.education ? tr(' · actuelle') : ''}`,
               value: e.seconds,
               display: fmtDuration(e.seconds),
               highlight: e.education === i.education,
@@ -250,7 +250,7 @@ export const trainingDef: ToolDef<TrainingUi, TrainingResult> = {
     ...(r.planning ? [{ id: 'planning', label: 'Durée avec présence', value: r.planning.seconds, format: fmtDuration, kind: 'time' as const }] : []),
   ],
   copy: (r, i) => ({
-    inputs: `${SKILL_LABELS[i.skill]} ${i.from} → ${i.to}${i.skill !== 'education' ? `, Éducation ${i.education}` : ''}, ${reductionsSummary(i.reductions) || 'aucun bonus'}`,
+    inputs: `${tr(SKILL_LABELS[i.skill])} ${i.from} → ${i.to}${i.skill !== 'education' ? `, Éducation ${i.education}` : ''}, ${reductionsSummary(i.reductions) || 'aucun bonus'}`,
     outputs: `${fmtGold(r.cost)} gold, ${r.points} entraînements, ${fmtDuration(r.seconds)}${r.goldMissing ? `, manque ${fmtGold(r.goldMissing)} gold` : ''}`,
   }),
   summary: (r) => `Coût total ${fmtGold(r.cost)} gold, ${r.points} entraînements, durée ${fmtDuration(r.seconds)}.`,

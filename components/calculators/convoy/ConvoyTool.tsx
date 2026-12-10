@@ -181,9 +181,9 @@ function Inputs({ value: v, onChange }: { value: ConvoyUi; onChange: (x: ConvoyU
 function MaterialRow({ m, v, set }: { m: MaterialId; v: ConvoyUi; set: (p: Partial<ConvoyUi>) => void }) {
   return (
     <>
-      <span className="self-center text-[14px] font-medium">{MATERIAL_LABELS[m]}</span>
-      <NumericField name={`stock.${m}`} label={`Stock ${MATERIAL_LABELS[m]}`} integer optional value={v.stock[m]} onChange={(x) => set({ stock: { ...v.stock, [m]: x } })} className="[&_label]:sr-only" />
-      <NumericField name={`price.${m}`} label={`Prix ${MATERIAL_LABELS[m]}`} optional value={v.prices[m]} onChange={(x) => set({ prices: { ...v.prices, [m]: x } })} className="[&_label]:sr-only" />
+      <span className="self-center text-[14px] font-medium">{tr(MATERIAL_LABELS[m])}</span>
+      <NumericField name={`stock.${m}`} label={`Stock ${tr(MATERIAL_LABELS[m])}`} integer optional value={v.stock[m]} onChange={(x) => set({ stock: { ...v.stock, [m]: x } })} className="[&_label]:sr-only" />
+      <NumericField name={`price.${m}`} label={`Prix ${tr(MATERIAL_LABELS[m])}`} optional value={v.prices[m]} onChange={(x) => set({ prices: { ...v.prices, [m]: x } })} className="[&_label]:sr-only" />
     </>
   );
 }
@@ -199,7 +199,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
           <ResultMetric size="primary" tone="accent" label={tr("Frais d’ouverture")} value={fmtGold(r.fees)} unit="gold" testId="convoy-fees"
             sub={r.items.map((x) => `${STRUCTURE_LABELS[x.type].short} niv. ${x.level}`).join(' + ') + ' · avant matériaux'} />
         </div>
-        <ResultMetric label={tr("Coût complet")} value={r.fullCost === null ? null : fmtGold(r.fullCost)} unit="gold" sub={r.fullCost === null ? 'Prix manquants' : 'frais + valeur des matériaux'} />
+        <ResultMetric label={tr("Coût complet")} value={r.fullCost === null ? null : fmtGold(r.fullCost)} unit="gold" sub={r.fullCost === null ? tr('Prix manquants') : tr('frais + valeur des matériaux')} />
         <ResultMetric label={tr("Achat des manquants")} value={r.missingCost === null ? null : fmtGold(r.missingCost)} unit="gold" sub={r.cashCost === null ? undefined : `trésorerie : ${fmtGold(r.cashCost)} gold`} />
         <ResultMetric
           label={tr("Emplacements")}
@@ -219,7 +219,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
 
       {!r.slots.feasible ? (
         <Notice tone="warning" title={tr("Scénario non réalisable pour ce profil")}>
-          {r.slots.total}{tr(" emplacement")}{r.slots.total > 1 ? 's' : ''}{tr(" au niveau ")}{i.playerLevel}{i.premium ? ' avec Premium' : ''} ({rs.convoys.slotLevels.value.join(', ')} débloquent les emplacements normaux). Les coûts restent affichés.
+          {r.slots.total}{tr(" emplacement")}{r.slots.total > 1 ? 's' : ''}{tr(" au niveau ")}{i.playerLevel}{i.premium ? tr(' avec Premium') : ''} ({rs.convoys.slotLevels.value.join(', ')} débloquent les emplacements normaux). Les coûts restent affichés.
         </Notice>
       ) : null}
 
@@ -239,7 +239,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
           <tbody>
             {r.materials.map((m) => (
               <tr key={m.material}>
-                <td>{MATERIAL_LABELS[m.material]}</td>
+                <td>{tr(MATERIAL_LABELS[m.material])}</td>
                 <td className="n">{fmtInt(m.required)}</td>
                 <td className="n">{fmtInt(m.stock)}</td>
                 <td className="n" style={{ color: m.missing > 0 ? 'var(--warning)' : undefined, fontWeight: 600 }}>{fmtInt(m.missing)}</td>
@@ -265,18 +265,18 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
         <div className="rounded-lg border border-line px-3 py-2">
           <div className="label text-muted">{tr("Échéance du chantier")}</div>
           <div className="text-[15px] font-semibold">{r.dates.buildDeadline ? fmtDateIso(r.dates.buildDeadline) : '—'}</div>
-          <div className="meta">{tr("ouverture + ")}{rs.convoys.buildDays.value}{tr(" jours")}{r.dates.buildDeadline ? '' : ' (date d’ouverture à saisir)'}</div>
+          <div className="meta">{tr("ouverture + ")}{rs.convoys.buildDays.value}{tr(" jours")}{r.dates.buildDeadline ? '' : tr(' (date d’ouverture à saisir)')}</div>
         </div>
         <div className="rounded-lg border border-line px-3 py-2">
           <div className="label text-muted">{tr("Fin du bonus")}</div>
           <div className="text-[15px] font-semibold">{r.dates.bonusEnd ? fmtDateIso(r.dates.bonusEnd) : '—'}</div>
-          <div className="meta">{tr("achèvement + ")}{rs.convoys.bonusDays.value}{tr(" jours")}{r.dates.bonusEnd ? '' : ' (date d’achèvement à saisir)'}</div>
+          <div className="meta">{tr("achèvement + ")}{rs.convoys.bonusDays.value}{tr(" jours")}{r.dates.bonusEnd ? '' : tr(' (date d’achèvement à saisir)')}</div>
         </div>
       </div>
 
       <ChartPanel
         title={`${STRUCTURE_LABELS[tableType].short} : niveaux 1 à 10`}
-        unit={rows.some((x) => x.perPoint !== null) ? 'gold par point de bonus' : 'frais en gold'}
+        unit={rows.some((x) => x.perPoint !== null) ? tr('gold par point de bonus') : tr('frais en gold')}
         table={<LevelsTable rows={rows} type={tableType} />}
       >
         {rows.some((x) => x.perPoint !== null) ? (
@@ -366,7 +366,7 @@ export const convoyDef: ToolDef<ConvoyUi, ConvoyResult> = {
   ],
   copy: (r) => ({
     inputs: r.items.map((x) => `${STRUCTURE_LABELS[x.type].short} niveau ${x.level}`).join(', '),
-    outputs: `frais ${fmtGold(r.fees)} gold ; matériaux ${MATERIAL_ORDER.map((m) => `${MATERIAL_LABELS[m]} ${fmtInt(r.materials.find((x) => x.material === m)?.required ?? 0)}`).join(', ')} ; coût complet ${r.fullCost === null ? 'inconnu (prix manquants)' : fmtGold(r.fullCost) + ' gold'}`,
+    outputs: `frais ${fmtGold(r.fees)} gold ; matériaux ${MATERIAL_ORDER.map((m) => `${tr(MATERIAL_LABELS[m])} ${fmtInt(r.materials.find((x) => x.material === m)?.required ?? 0)}`).join(', ')} ; coût complet ${r.fullCost === null ? 'inconnu (prix manquants)' : fmtGold(r.fullCost) + ' gold'}`,
   }),
   summary: (r) => `Frais ${fmtGold(r.fees)} gold, coût complet ${r.fullCost === null ? 'inconnu' : fmtGold(r.fullCost) + ' gold'}.`,
   labels: {

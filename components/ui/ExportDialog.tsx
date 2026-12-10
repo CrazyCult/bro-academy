@@ -106,7 +106,7 @@ function ExportDialog({ spec, onClose }: { spec: CardSpec; onClose: () => void }
                       }}
                     >
                       {copied === i ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-                      {copied === i ? 'Image copiée' : 'Copier l’image'}
+                      {copied === i ? tr('Image copiée') : tr('Copier l’image')}
                     </button>
                   ) : null}
                 </div>

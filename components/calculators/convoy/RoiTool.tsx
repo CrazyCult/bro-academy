@@ -129,7 +129,7 @@ function Results({ r: calc, input: i }: { r: { result: RoiResult }; input: RoiUi
             value={r.net === null ? null : (r.net >= 0 ? '+' : '−') + fmtGold(Math.abs(r.net))}
             unit="gold"
             tone={r.net === null ? 'neutral' : r.net >= 0 ? 'positive' : 'danger'}
-            sub={r.net === null ? 'Valeur ou coût manquant' : 'estimation, pas une garantie'}
+            sub={r.net === null ? tr('Valeur ou coût manquant') : tr('estimation, pas une garantie')}
           />
         ) : null}
       </MetricGrid>

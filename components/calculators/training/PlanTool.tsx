@@ -64,8 +64,8 @@ function Inputs({ value: v, onChange }: { value: PlanUi; onChange: (n: PlanUi) =
       <InputSection title={tr("Compétences : actuelles → cibles")} cols={1}>
         {SKILLS.map((s) => (
           <div key={s} className="grid grid-cols-2 gap-3">
-            <NumericField name={`current.${s}`} label={`${SKILL_LABELS[s]} actuelle`} unit="pts" integer value={v.current[s]} onChange={(x) => set({ current: { ...v.current, [s]: x ?? 0 } })} />
-            <NumericField name={`target.${s}`} label={`${SKILL_LABELS[s]} cible`} unit="pts" integer value={v.target[s]} onChange={(x) => set({ target: { ...v.target, [s]: x ?? 0 } })} />
+            <NumericField name={`current.${s}`} label={`${tr(SKILL_LABELS[s])} actuelle`} unit="pts" integer value={v.current[s]} onChange={(x) => set({ current: { ...v.current, [s]: x ?? 0 } })} />
+            <NumericField name={`target.${s}`} label={`${tr(SKILL_LABELS[s])} cible`} unit="pts" integer value={v.target[s]} onChange={(x) => set({ target: { ...v.target, [s]: x ?? 0 } })} />
           </div>
         ))}
       </InputSection>
@@ -142,7 +142,7 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
           {SKILLS.map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5">
               <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: SKILL_COLOR[s] }} aria-hidden="true" />
-              {SKILL_LABELS[s]}
+              {tr(SKILL_LABELS[s])}
             </span>
           ))}
           <span>{tr("Valeur affichée : ")}{objLabel.toLowerCase()}{tr(" · ✓ plus favorable · ● ordre étudié")}</span>
@@ -159,7 +159,7 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
               ) : (
                 c.segments.map((s) => (
                   <tr key={s.skill}>
-                    <td>{SKILL_LABELS[s.skill]} {s.from} → {s.to}</td>
+                    <td>{tr(SKILL_LABELS[s.skill])} {s.from} → {s.to}</td>
                     <td className="n">{fmtGold(s.cost)}{tr(" gold")}</td>
                     <td className="n">{fmtDuration(s.seconds)}</td>
                     <td className="n">{fmtDuration(s.endSeconds)}</td>
@@ -208,7 +208,7 @@ export const planDef: ToolDef<PlanUi, MultiResult> = {
     { id: 'b', label: 'Paramètre b final', value: r.bAfter, format: (n) => fmtNum(n, 1), unit: 'pts', kind: 'neutral' },
   ],
   copy: (r, i) => ({
-    inputs: SKILLS.map((s) => `${SKILL_LABELS[s]} ${i.current[s]} → ${i.target[s]}`).join(', ') + `, ordre ${orderLabel(i.order)}`,
+    inputs: SKILLS.map((s) => `${tr(SKILL_LABELS[s])} ${i.current[s]} → ${i.target[s]}`).join(', ') + `, ordre ${orderLabel(i.order)}`,
     outputs: `${fmtGold(r.chosen.cost)} gold, ${fmtDuration(r.chosen.seconds)}`,
   }),
   summary: (r) => `Coût global ${fmtGold(r.chosen.cost)} gold, durée ${fmtDuration(r.chosen.seconds)}.`,

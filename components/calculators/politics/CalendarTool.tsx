@@ -59,7 +59,7 @@ function Results({ r: calc }: { r: { result: CalendarResult }; input: Ui }) {
           </tbody>
         </table>
       </div>
-      <p className="meta m-0">{tr("Base : ")}{r.basis === 'last' ? 'dernier scrutin législatif saisi' : 'création de l’État'}.</p>
+      <p className="meta m-0">{tr("Base : ")}{r.basis === 'last' ? tr('dernier scrutin législatif saisi') : tr('création de l’État')}.</p>
     </>
   );
 }
@@ -74,7 +74,7 @@ export const calendarDef: ToolDef<Ui, CalendarResult> = {
   Results,
   formula: ['1er scrutin = premier minuit UTC ≥ création + 72 h', 'suivants = ouverture précédente + 14 jours ; durée 24 h', 'présidentielle = clôture des législatives + 24 h', 'droit de vote = niveau 5 et citoyenneté + 3 jours'].join('\n'),
   compare: (r) => [{ id: 'first', label: 'Premier scrutin (timestamp)', value: r.events[0] ? Date.parse(r.events[0].start) : null, format: (n) => utc(new Date(n).toISOString()), kind: 'neutral' }],
-  copy: (r) => ({ inputs: `base : ${r.basis === 'last' ? 'dernier scrutin' : 'création de l’État'}`, outputs: r.events.map((e) => `${e.label} ${utc(e.start)}`).join(' ; ') }),
+  copy: (r) => ({ inputs: `base : ${r.basis === 'last' ? tr('dernier scrutin') : tr('création de l’État')}`, outputs: r.events.map((e) => `${e.label} ${utc(e.start)}`).join(' ; ') }),
   summary: (r) => (r.events[0] ? `${r.events[0].label} le ${utc(r.events[0].start)}.` : 'Aucun scrutin.'),
   labels: { stateFormed: 'création de l’État', lastOpen: 'dernier scrutin', citizenSince: 'citoyenneté', cycles: 'cycles' },
 };

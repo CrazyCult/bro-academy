@@ -26,7 +26,7 @@ function Inputs({ value: v, onChange }: { value: TradeInput; onChange: (n: Trade
         <NumericField name="quantity" label={tr("Quantité")} integer value={v.quantity} onChange={(x) => set({ quantity: x ?? 1 })} />
         <NumericField name="buyPrice" label={tr("Prix d’achat unitaire")} value={v.buyPrice} onChange={(x) => set({ buyPrice: x ?? 0 })} />
         <NumericField name="sellPrice" label={tr("Prix de vente unitaire")} value={v.sellPrice} onChange={(x) => set({ sellPrice: x ?? 0 })} />
-        <NumericField name="sellerRate" label={v.market === 'local' ? 'Taxe sur le revenu (vendeur)' : 'Taxe à l’export (pays du vendeur)'} unit="%" scale={100} value={v.sellerRate} onChange={(x) => set({ sellerRate: x ?? 0 })} help="Taux affiché sur la page du pays (0 à 50 %)." />
+        <NumericField name="sellerRate" label={v.market === 'local' ? tr('Taxe sur le revenu (vendeur)') : tr('Taxe à l’export (pays du vendeur)')} unit="%" scale={100} value={v.sellerRate} onChange={(x) => set({ sellerRate: x ?? 0 })} help="Taux affiché sur la page du pays (0 à 50 %)." />
       </InputSection>
       {v.market === 'global' ? (
         <InputSection title={tr("Achat au marché global")}>
@@ -58,7 +58,7 @@ function Results({ r: calc, input: i }: { r: { result: TradeResult }; input: Tra
           { label: 'Taxe à l’import', value: fmtGold(r.importTax) },
           { label: 'Coût total', value: fmtGold(r.buyCost), strong: true },
           { label: 'Revente brute', value: fmtGold(r.revenue) },
-          { label: i.market === 'local' ? 'Taxe sur le revenu' : 'Taxe à l’export', value: fmtGold(r.sellerTax) },
+          { label: i.market === 'local' ? tr('Taxe sur le revenu') : tr('Taxe à l’export'), value: fmtGold(r.sellerTax) },
           { label: 'Revente nette', value: fmtGold(r.net), strong: true },
         ]}
       />

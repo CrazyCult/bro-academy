@@ -54,7 +54,7 @@ function Results({ r: calc, input: i }: { r: { result: UpgradeResult }; input: U
         <ResultMetric label={tr("Matériau brûlé")} value={fmtInt(r.burn)} unit="unités" sub={r.material} />
         <ResultMetric label={tr("EXP d’entreprise")} value={fmtInt(expTotal(i))} sub="1 EXP par unité produite ; formule déduite du tableau du Book" />
       </MetricGrid>
-      <Notice tone="info">EXP requise : tableau du Book (niveaux 2, 5, 10, 50), dont la formule {i.kind === 'raw' ? '200' : '275'} × (n − 1)^1,5{i.kind === 'factory' || i.kind === 'heavy' ? ' × rendement du tier' : ''} retombe exactement ; statut provisoire. Une entreprise gagne 1 EXP par unité produite.</Notice>
+      <Notice tone="info">EXP requise : tableau du Book (niveaux 2, 5, 10, 50), dont la formule {i.kind === 'raw' ? '200' : '275'} × (n − 1)^1,5{i.kind === 'factory' || i.kind === 'heavy' ? tr(' × rendement du tier') : ''} retombe exactement ; statut provisoire. Une entreprise gagne 1 EXP par unité produite.</Notice>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
           <caption className="meta px-3 pt-2 text-left">{tr("Stocks de l’entreprise (correctif du 6 décembre)")}</caption>
@@ -93,7 +93,7 @@ export const upgradeDef: ToolDef<UpgradeInput, UpgradeResult> = {
     { id: 'burn', label: 'Matériau brûlé', value: r.burn, format: fmtInt, unit: 'unités', kind: 'cost' },
     { id: 'total', label: 'Coût total', value: r.total, format: fmtGold, unit: 'gold', kind: 'cost' },
   ],
-  copy: (r, i) => ({ inputs: `${COMPANY_LABELS[i.kind]}, niveau ${i.from} → ${i.to}`, outputs: `${fmtGold(r.gold)} gold + ${fmtInt(r.burn)} ${r.material}${r.total !== null ? ` = ${fmtGold(r.total)} gold` : ''} + ${fmtInt(expTotal(i))} EXP` }),
+  copy: (r, i) => ({ inputs: `${tr(COMPANY_LABELS[i.kind])}, niveau ${i.from} → ${i.to}`, outputs: `${fmtGold(r.gold)} gold + ${fmtInt(r.burn)} ${r.material}${r.total !== null ? ` = ${fmtGold(r.total)} gold` : ''} + ${fmtInt(expTotal(i))} EXP` }),
   summary: (r) => `${fmtGold(r.gold)} gold et ${fmtInt(r.burn)} unités brûlées.`,
   labels: { kind: 'type', ironMine: 'mine de fer', tier: 'tier', from: 'niveau actuel', to: 'niveau visé', materialPrice: 'prix du matériau' },
 };

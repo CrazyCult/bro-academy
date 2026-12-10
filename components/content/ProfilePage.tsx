@@ -57,7 +57,7 @@ export function ProfilePage() {
       gold: values.gold ?? null, premium: d.premium, updatedAt: new Date().toISOString(),
     });
     setDraft(null);
-    setMsg(ok ? 'Profil enregistré dans ce navigateur.' : 'Stockage local indisponible : profil non enregistré.');
+    setMsg(ok ? tr('Profil enregistré dans ce navigateur.') : tr('Stockage local indisponible : profil non enregistré.'));
   };
 
   return (

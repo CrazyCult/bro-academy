@@ -86,7 +86,7 @@ export function ScenarioMenu({
                 <span className="block truncate text-[14px] font-semibold">{s.name}</span>
                 <span className="meta block">
                   {new Date(s.savedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                  {s.b ? ' · A/B' : ''}
+                  {s.b ? tr(' · A/B') : ''}
                   {s.rulesetId !== rulesetId ? ` · référentiel ${s.rulesetId}` : ''}
                 </span>
               </button>

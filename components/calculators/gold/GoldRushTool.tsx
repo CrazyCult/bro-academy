@@ -69,7 +69,7 @@ function Results({ r: calc, input: i }: { r: { result: GoldRushResult }; input: 
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone={r.margin === null ? 'neutral' : r.margin >= 0 ? 'accent' : 'danger'} label={tr("Marge")}
             value={r.margin === null ? null : (r.margin < 0 ? '−' : '') + fmtGold(Math.abs(r.margin))} unit="gold"
-            sub={r.margin === null ? 'Renseigne le prix des armes (et de la nourriture) pour la marge' : 'gain incrémental − coûts'} />
+            sub={r.margin === null ? tr('Renseigne le prix des armes (et de la nourriture) pour la marge') : tr('gain incrémental − coûts')} />
         </div>
         <ResultMetric label={tr("Gain Gold Rush incrémental")} value={fmtGold(r.incremental)} unit="gold" sub={`${r.before} → ${r.after} sur le plafond de ${rs.goldRush.dailyCap.value}`} />
         <ResultMetric label={tr("Coût total")} value={r.cost === null ? null : fmtGold(r.cost)} unit="gold" />

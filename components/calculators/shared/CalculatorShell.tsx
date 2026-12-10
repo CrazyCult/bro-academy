@@ -54,11 +54,11 @@ function deltaWord(kind: CompareMetric['kind'], d: number): string {
   if (d === 0) return 'identique';
   switch (kind) {
     case 'cost':
-      return d > 0 ? 'plus cher' : 'moins cher';
+      return d > 0 ? tr('plus cher') : tr('moins cher');
     case 'time':
-      return d > 0 ? 'plus long' : 'plus court';
+      return d > 0 ? tr('plus long') : tr('plus court');
     case 'gain':
-      return d > 0 ? 'gain supérieur' : 'gain inférieur';
+      return d > 0 ? tr('gain supérieur') : tr('gain inférieur');
     default:
       return '';
   }

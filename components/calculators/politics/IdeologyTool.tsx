@@ -57,7 +57,7 @@ function Results({ r: calc }: { r: { result: IdeologyResult }; input: IdeologyIn
           <tbody>
             {r.rows.map((x) => (
               <tr key={x.id}>
-                <td>{IDEOLOGY_LABELS[x.id]}</td>
+                <td>{tr(IDEOLOGY_LABELS[x.id])}</td>
                 <td className="n">{fmtNum(x.units, 2)}{x.id !== 'none' && x.units !== base.units ? <span className="meta block">{pct(x.units, base.units)}</span> : null}</td>
                 <td className="n">{fmtDuration(x.trainingSeconds)}{x.id !== 'none' && x.trainingSeconds !== base.trainingSeconds ? <span className="meta block">{pct(x.trainingSeconds, base.trainingSeconds)}</span> : null}</td>
                 <td className="n">{fmtNum(x.regenPerHour, 0)}{x.id !== 'none' && x.regenPerHour !== base.regenPerHour ? <span className="meta block">{pct(x.regenPerHour, base.regenPerHour)}</span> : null}</td>
@@ -81,8 +81,8 @@ export const ideologyDef: ToolDef<IdeologyInput, IdeologyResult> = {
   Inputs,
   Results,
   formula: ['Nationalisme +0,10 au bonus de frappe', 'Socialisme +0,15 au facteur industriel', 'Libéralisme −0,15 au temps d’entraînement (plancher 1/10)', 'Conservatisme +0,25 à la régénération'].join('\n'),
-  compare: (r) => r.rows.slice(1).map((x) => ({ id: `u-${x.id}`, label: `Unités (${IDEOLOGY_LABELS[x.id]})`, value: x.units, format: (n: number) => fmtNum(n, 2), kind: 'gain' as const })),
-  copy: (r) => ({ inputs: `facteur industriel ×${fmtNum(r.mIndustry, 3)}`, outputs: r.rows.map((x) => `${IDEOLOGY_LABELS[x.id]} ${fmtNum(x.units, 1)} u.`).join(' ; ') }),
+  compare: (r) => r.rows.slice(1).map((x) => ({ id: `u-${x.id}`, label: `Unités (${tr(IDEOLOGY_LABELS[x.id])})`, value: x.units, format: (n: number) => fmtNum(n, 2), kind: 'gain' as const })),
+  copy: (r) => ({ inputs: `facteur industriel ×${fmtNum(r.mIndustry, 3)}`, outputs: r.rows.map((x) => `${tr(IDEOLOGY_LABELS[x.id])} ${fmtNum(x.units, 1)} u.`).join(' ; ') }),
   summary: () => 'Comparaison des quatre idéologies.',
   labels: { industry: 'industrie', electricity: 'électricité', crown: 'couronne', workshopLevel: 'atelier', baseUnits: 'unités', trainingSeconds: 'entraînement', trainingCut: 'réductions', regenBonus: 'régénération', damageBonus: 'bonus de frappe', baseDamage: 'dégâts' },
 };

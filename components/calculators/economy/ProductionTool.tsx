@@ -68,7 +68,7 @@ function Results({ r: calc }: { r: { result: ProductionResult }; input: Producti
         </div>
         <ResultMetric label={tr("Énergie facturée")} value={fmtInt(r.energyCharged)} unit="énergie" sub="seule l’énergie des unités entières" />
         <ResultMetric label={tr("Perte de fatigue")} value={fmtNum(r.fatigueLoss, 1)} unit="énergie" tone={r.fatigueLoss > 0 ? 'warning' : 'neutral'} />
-        <ResultMetric label={tr("Valeur")} value={r.value === null ? null : fmtGold(r.value)} unit="gold" sub={r.value === null ? 'prix à saisir' : 'brute, avant parts et taxes'} />
+        <ResultMetric label={tr("Valeur")} value={r.value === null ? null : fmtGold(r.value)} unit="gold" sub={r.value === null ? tr('prix à saisir') : tr('brute, avant parts et taxes')} />
       </MetricGrid>
       <ResultBreakdown
         rows={[
@@ -109,7 +109,7 @@ export const productionDef: ToolDef<ProductionInput, ProductionResult> = {
     { id: 'u', label: 'Unités / 10 énergie', value: r.u, format: (n) => fmtNum(n, 3), kind: 'gain' },
     { id: 'value', label: 'Valeur', value: r.value, format: fmtGold, unit: 'gold', kind: 'gain' },
   ],
-  copy: (r, i) => ({ inputs: `${COMPANY_LABELS[i.kind]} niv. ${i.companyLevel}, joueur niv. ${i.level}, Éco ${i.economy}, Édu ${i.education}, ${i.shiftEnergy} énergie`, outputs: `${fmtInt(r.units)} unités (${fmtNum(r.u, 3)} / 10 énergie)` }),
+  copy: (r, i) => ({ inputs: `${tr(COMPANY_LABELS[i.kind])} niv. ${i.companyLevel}, joueur niv. ${i.level}, Éco ${i.economy}, Édu ${i.education}, ${i.shiftEnergy} énergie`, outputs: `${fmtInt(r.units)} unités (${fmtNum(r.u, 3)} / 10 énergie)` }),
   summary: (r) => `${fmtInt(r.units)} unités produites.`,
   labels: { level: 'niveau', economy: 'Économie', education: 'Éducation', kind: 'type', companyLevel: 'niveau d’entreprise', tier: 'tier', shiftEnergy: 'énergie du poste', energyBefore: 'énergie déjà dépensée', premium: 'Premium', unitPrice: 'prix', ownResource: 'ressource propre', resourceBonus: 'bonus de ressource', industry: 'industrie', electricity: 'électricité', crown: 'couronne', workshopLevel: 'atelier', socialism: 'socialisme', crowd: 'affluence', pioneer: 'pionnier', capitalLost: 'perte de capitale' },
 };
