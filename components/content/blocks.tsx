@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { fmtDateIso } from '@/lib/formatting';
 import { getSheetById, sheetHref, type PublishedSheet } from '@/lib/catalog';
-import { activeRuleset as rs } from '@/lib/rules/registry';
+import { activeRuleset as rs, listRulesByStatus } from '@/lib/rules/registry';
 import { SOURCES } from '@/lib/rules/sources';
 import type { SourceId } from '@/lib/rules/types';
 import type { Fact } from '@/lib/sheets/facts';
@@ -102,7 +102,8 @@ export function CardGrid({ children }: { children: ReactNode }) {
 /* ---------- Sources et fiches liées ---------- */
 
 export function SourceList({ sourceIds, sheet }: { sourceIds: SourceId[]; sheet: PublishedSheet }) {
-  const notes = [rs.training.roundingAfterReductions, rs.combat.energyBlock, rs.daily.referral].filter((r) => r.sourceIds.some((s) => sourceIds.includes(s)));
+  // Règles encore ouvertes (à confirmer ou en conflit) qui reposent sur une source de la fiche.
+  const notes = listRulesByStatus(rs, ['provisional', 'conflict', 'unknown']).map((x) => x.rule).filter((r) => r.note && r.sourceIds.some((s) => sourceIds.includes(s))) as { note: string; status: string }[];
   return (
     <div className="flex flex-col gap-3">
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -111,7 +112,7 @@ export function SourceList({ sourceIds, sheet }: { sourceIds: SourceId[]; sheet:
             <a href={SOURCES[id].url} className="font-semibold text-accent underline underline-offset-2" rel="noopener noreferrer">
               {SOURCES[id].title}
             </a>
-            <span className="meta">{SOURCES[id].usage}{tr(" · Parlamentum Book")}</span>
+            <span className="meta">{tr(SOURCES[id].usage)}{tr(" · Parlamentum Book")}</span>
           </li>
         ))}
       </ul>
@@ -123,9 +124,9 @@ export function SourceList({ sourceIds, sheet }: { sourceIds: SourceId[]; sheet:
           {notes.map((n) => (
             <li key={n.note} className="flex gap-2 text-[13.5px]">
               <span className="tag flex-none" style={{ color: n.status === 'conflict' ? 'var(--danger)' : 'var(--warning)' }}>
-                {n.status === 'conflict' ? 'Divergence' : tr('À confirmer')}
+                {n.status === "conflict" ? tr("Divergence") : tr("À confirmer")}
               </span>
-              <span>{n.note}</span>
+              <span>{tr(n.note)}</span>
             </li>
           ))}
         </ul>

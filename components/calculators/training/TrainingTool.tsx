@@ -250,7 +250,7 @@ export const trainingDef: ToolDef<TrainingUi, TrainingResult> = {
     ...(r.planning ? [{ id: 'planning', label: 'Durée avec présence', value: r.planning.seconds, format: fmtDuration, kind: 'time' as const }] : []),
   ],
   copy: (r, i) => ({
-    inputs: `${tr(SKILL_LABELS[i.skill])} ${i.from} → ${i.to}${i.skill !== 'education' ? `, Éducation ${i.education}` : ''}, ${reductionsSummary(i.reductions) || 'aucun bonus'}`,
+    inputs: `${tr(SKILL_LABELS[i.skill])} ${i.from} → ${i.to}${i.skill !== 'education' ? `, ${tr('Éducation')} ${i.education}` : ''}, ${reductionsSummary(i.reductions) || tr('aucun bonus')}`,
     outputs: `${fmtGold(r.cost)} gold, ${r.points} entraînements, ${fmtDuration(r.seconds)}${r.goldMissing ? `, manque ${fmtGold(r.goldMissing)} gold` : ''}`,
   }),
   summary: (r) => `Coût total ${fmtGold(r.cost)} gold, ${r.points} entraînements, durée ${fmtDuration(r.seconds)}.`,

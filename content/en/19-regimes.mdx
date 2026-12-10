@@ -1,0 +1,49 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Every new state is a presidential democracy. Four other regimes exist; you move to one by a regime law, almost always at two thirds of **all** eligible voters (president and members, rounded up; abstention and silence count as No).
+
+<RegimesTable />
+
+### Transitions
+
+<LawsTable category="regime" />
+
+### What changes from one regime to another
+
+- **Vote length**: 24 h in a democracy and a monarchy (always full in a monarchy), 12 h in a one-party state, none in a dictatorship (decree).
+- **Majorities**: in a one-party state, laws that need two thirds elsewhere pass by a simple majority of votes cast, except regime laws. Under military rule, council decrees pass with two Yes out of three.
+- **Direct adoption**: removed in a monarchy, kept in a one-party state and under military rule (except council laws), total in a dictatorship.
+- **Election threshold and no-confidence motion**: only in a democracy and a monarchy.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A parliament of 20 filled seats plus the president: a regime law needs <TwoThirdsEligible seats={20} /> Yes; with 40 seats, <TwoThirdsEligible seats={40} />.
+- A president re-elected three times in a row, at least 7 days apart, can propose a dictatorship; at five wins in a row, a monarchy.
+
+Test the thresholds in <ToolLink id="majorite" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Before a regime law, count the real eligible voters: an absent member counts as No.
+</Advice>
+
+<Caution title="What the Book does not say">
+The Book does not say whether elections are held during the 14 days of military rule, nor what a victory in a capital uprising does. These points are not simulated.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Can the Monarch block the Republic?', a: 'No: “Proclaim the Republic” cannot be vetoed, and the Monarch votes with the others.' },
+  { q: 'How do you leave a dictatorship?', a: 'Only through the Leader’s “Restore democracy” decree, followed by a parliamentary election.' },
+  { q: 'Who is paid the most?', a: 'The Monarch (20 per region), then the Leader (15), then the president, Prime Minister or single-party chief (10), before weighting by City Score.' },
+]} />
+
+</Section>

@@ -1,0 +1,63 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+The game has four ways for a region to change regime or state without a classic foreign war: a regional rebellion, a capital uprising, a voted independence and a consented union (sheet 21). This sheet covers the first two.
+
+### Regional rebellion
+
+- Every region of a state, except the capital, has a rebellion gauge of <R path="war.rebellion.points" decimals={0} /> points.
+- Any player **present in the region** can “support the rebellion” for <R path="war.rebellion.supportGold" decimals={0} /> gold, burned. One point per player.
+- No points can be added during a war on the region, under a shield, or in the <R path="war.rebellion.cooldownDays" decimals={0} /> days after a crushed rebellion.
+- Capitals do not rebel; an independent region has nothing to overthrow.
+- At 5 distinct supporters, a 24 h war starts automatically against the region’s state.
+
+### During the rebellion
+
+Both fronts are the same region: each fighter picks a side on the war page and can switch; strikes already made keep their side. Auto mode fights for the last side picked. Strike rules are those of sheet 09.
+
+### Outcome
+
+- **Rebel victory**: the region becomes independent and gets a <R path="war.rebellion.shieldDays" decimals={0} />-day shield. An autonomous region’s treasury goes back to the state it left. If at least <R path="war.rebellion.newStateCitizens" decimals={0} /> active citizens are there, a new state forms at once; otherwise its citizens stay stateless until there are five.
+- **Crushed rebellion**: no rebellion possible for <R path="war.rebellion.cooldownDays" decimals={0} /> days.
+- Either way, the rebel region is devastated: 10% + 40% × (loser’s damage / winner’s damage) of its buildings.
+
+<DevastationTable />
+
+### Capital uprising
+
+Five citizens of a capital can start a 24 h uprising **against the regime**, not against the region’s owner, under the same combat rules. The Book does not detail the effect of a victory: it is not simulated here.
+
+### A new state born from a rebellion
+
+A state formed this way is a democracy named after the region, which is its capital, using the continent’s currency; its first parliamentary election is scheduled at once (sheet 16).
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Starting a rebellion costs at least 5 × 50 = 250 gold burned, split between five players present.
+- Rebels 60,000 damage against 40,000: the region becomes independent and loses 10% + 40% × 40/60 ≈ 37% of its buildings.
+
+Simulate both sides in <ToolLink id="combat-collectif" /> (Rebellion mode).
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+A freed region without five active citizens stays stateless: line up the citizens before supporting the rebellion.
+</Advice>
+
+<Caution title="Coup">
+The Book describes neither a coup nor a removal from office other than the no-confidence motion and the capital uprising.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Must I be a citizen of the region to support?', a: 'No, you must be physically present there. One point per player.' },
+  { q: 'Can a freshly freed region be attacked?', a: 'Not during its 7-day shield, unless it declares a war itself, which ends the shield.' },
+]} />
+
+</Section>

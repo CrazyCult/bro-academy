@@ -1,0 +1,56 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A company belongs to a family — raw-material producer, factory, light industry or heavy industry — and levels up. Each level raises its production multiplier and the size of its stores.
+
+### Cost of an upgrade
+
+Going to level *n* costs <R path="companies.upgrade.goldPerLevel" decimals={0} /> × *n* gold, the company EXP that level requires, and burns units: iron for an iron mine… and for every other company too, except an iron mine, which burns its own product.
+
+<Formula>{`gold to level n   = 15 × n
+units burned      = round(18 × (n − 1)^1.5)`}</Formula>
+
+<UpgradeCostTable />
+
+### Company EXP
+
+Each unit produced gives the company 1 EXP, counted on the whole output before tax and shares. The Book gives the EXP required per level in a table; the formula 200 × (n − 1)^1.5 (Resource Plant) or 275 × (n − 1)^1.5 (others) matches its four rows exactly. A higher-tier Factory or Heavy Industry needs less, in proportion to its tier’s yield.
+
+<CompanyExpTable />
+
+<Caution title="Derived formula">
+The formula is not written as such in the Book: it reproduces its table and stays marked provisional.
+</Caution>
+
+### Stores
+
+<CompanyStoresTable />
+
+The product store and the raw store are multiplied by the company level. A full store blocks production: sell or move goods before starting long shifts.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Taking a factory from level 1 to level 5: <UpgradeTotal from={1} to={5} /> and <UpgradeTotal from={1} to={5} what="burn" /> of iron, plus the EXP.
+- From level 5 to level 10: <UpgradeTotal from={5} to={10} /> and <UpgradeTotal from={5} to={10} what="burn" />. The burn grows faster than the gold: beyond a few levels, the price of iron dominates.
+
+Check it with your iron price in <ToolLink id="entreprise" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Compare the total cost (gold + iron at market price) with a level’s production gain, computed in <ToolLink id="production" />: one more level only adds a small percentage to the company multiplier.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Where does the required EXP come from?', a: 'From the Companies & Production table (6 December). The formula that reproduces it is marked provisional.' },
+  { q: 'Does an iron mine burn iron?', a: 'It burns its own product, which happens to be iron. Tick “iron mine” in the calculator to say so.' },
+]} />
+
+</Section>

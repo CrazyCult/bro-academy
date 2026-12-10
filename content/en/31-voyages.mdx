@@ -1,0 +1,63 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+You move between regions by plane, with one ticket per flight (made from oil and traded on the markets). The ticket’s tier shortens the distance part of the trip.
+
+<Formula>{`duration = round(10 + km × 0.0235 × factor) minutes
+factor T1..T5 = 1; 0.75; 0.55; 0.38; 0.25`}</Formula>
+
+<FlightTable />
+
+- You can only fly to a region open to play. In flight: no work, no combat, no taking a job, no founding or moving a company; applying for citizenship stays possible. Energy regenerates at the rate of the departure region.
+- A cancelled flight takes you back to the start; the ticket is not refunded.
+- Every new player gets <R path="travel.starterTickets" decimals={0} /> T1 tickets.
+
+### Borders
+
+- **Open**: everyone enters.
+- **Closed**: only citizens and holders of an approved work permit enter; allies get no exception. Keeping them closed burns <R path="travel.closedBorderCost.grain" decimals={0} /> grain and <R path="travel.closedBorderCost.oil" decimals={0} /> oil per region owned per minute; when the stock runs out, they reopen by themselves.
+- The check happens at take-off: closing the borders sends nobody back.
+- During a World Summit, the host city accepts all flights. Independent regions have no border.
+
+### Working abroad
+
+For a job, you need the citizenship of the company’s country or an approved work permit, and to be in the region. You can hold <R path="travel.maxPermits" decimals={0} /> permits at a time; they are requested from anywhere. Becoming a citizen removes the permit that is no longer needed.
+
+### Changing citizenship
+
+- Apply from anywhere, even in flight. In a state with a government, the president or the interior minister approves it; elsewhere it is immediate. One application at a time.
+- Once every <R path="travel.citizenshipCooldownDays" decimals={0} /> days. Changing native region within the same country counts towards that delay but does not restart the 3 days before voting.
+- A change you undergo (conquest, sale, liberation) does not affect that delay.
+- Leaving a country ends a cabinet seat; party membership does not follow.
+- Citizenship decides your vote and your “own” wars, not your side at the front: you fight for whoever holds the region you are in.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- 1,000 km: 34 minutes in T1, 16 minutes in T5.
+- Entering a country with closed borders: request a permit from home, wait for approval, then fly.
+
+Work out your trip in <ToolLink id="voyage" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+To move: get a permit or citizenship (from anywhere), fly to the company’s region, then take the job. Leave your old party first.
+</Advice>
+
+<Advice>
+Over short distances, the fixed 10-minute base dominates: a T1 ticket is often enough.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does the duration guarantee I can enter?', a: 'No: the duration calculation does not check borders. The tool says separately whether entry is allowed.' },
+  { q: 'Do my stocks travel with me?', a: 'Your inventory, convoy and warehouse are personal and follow you.' },
+]} />
+
+</Section>

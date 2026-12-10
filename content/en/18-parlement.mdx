@@ -1,0 +1,45 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+The president and the elected members vote on laws for <R path="politics.lawHours" decimals={0} /> h. The majority required depends on the type of law.
+
+<LawRulesTable />
+
+An ordinary law is settled as soon as the outcome is certain, for example 11 Yes out of 21 voters. Deliberation laws (war, territory, early elections) and two-thirds-of-votes-cast laws always run their full length. An early election can only be called <R path="politics.earlyElectionCooldownDays" decimals={0} /> days after the last parliamentary ballot closed.
+
+Changing the size of parliament redistributes the seats according to the votes of the last election.
+
+### Catalogue of laws
+
+Each member and the president can have one law in a vote at a time. Acceptance laws (alliance, trade agreement, region purchase, admitting a state) only open from an offer received. Territory laws are detailed in sheet 21, defence in sheet 11, regimes in sheet 19.
+
+<LawsTable category={['economy', 'foreign', 'interior', 'general', 'other']} />
+
+In a constitutional monarchy, every law runs the full 24 h, none is passed directly, and the Monarch can veto: the law is then blocked for 7 days.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A parliament of 20 filled seats plus the president: a regime law needs <TwoThirdsEligible seats={20} /> Yes. With 40 seats: <TwoThirdsEligible seats={40} /> Yes.
+- Two thirds of votes cast: with 10 No, at least 20 Yes are needed, however many abstain.
+
+Test a vote in <ToolLink id="majorite" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+For a regime law, abstention and absence count as No: count your sure votes before tabling the text.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Do vacant seats count?', a: 'No: only the president and filled seats vote, including for two thirds of eligible voters.' },
+  { q: 'What about a one-party state?', a: 'Votes last 12 h and are decided by a simple majority of votes cast, except regime laws.' },
+]} />
+
+</Section>

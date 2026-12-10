@@ -1,0 +1,58 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Every item you carry takes room on a limited shelf (sheet 01). The warehouse adds room, rented in gold for <R path="warehouse.days" decimals={0} /> days. It is personal and follows you: no region or company is involved. Premium changes nothing here.
+
+<Formula>{`rent at level n = 15 × n² gold for 7 days (gold destroyed)
+room            = level 1 capacity × n, per item and per tier`}</Formula>
+
+<WarehouseTable />
+
+### Renting, renewing, changing level
+
+- **Renew** at the same level to add 7 days, which stack.
+- **Upgrade**: the full rent of the new level, 7 days starting from zero, with no refund of the remaining days.
+- **Downgrade**: only on renewal, and only if everything fits at the lower level.
+
+### Deposits and withdrawals
+
+From anywhere. A deposit larger than the remaining room is refused; a withdrawal stops at the free room on the shelf. Market listings draw on the inventory only, and the warehouse does not raise the maximum size of a listing.
+
+### On expiry
+
+A notice 24 h before. Everything goes back onto the shelves within the limit of the room; the rest is bought back by the World Bank at <R path="warehouse.endBuyback" pct decimals={0} /> of the global market’s average price over the last 7 days (30 days if there was no trade), rounded down to the hundredth, outside the bank’s daily cap. An item with no trade at all in 30 days is lost.
+
+### Market listings
+
+A listing lives for <R path="warehouse.listingHours" decimals={0} /> h and cannot exceed your personal capacity for that item. Since 12 December 2026 at 15:00 UTC, when it expires: back to the inventory, then to the warehouse if room is left; the rest is lost.
+
+### The cap transition
+
+Company store caps have applied since 5 December 2026 at 15:00 UTC. Until 12 December 15:00 UTC, the surplus could be sold, withdrawn or stored; after that it goes to the warehouse if there is room, then is bought back at 70% of the average price from 28 November to 5 December.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- 120,000 iron needs a level 2 warehouse (150,000 of room): 60 gold per week.
+- A level 1 warehouse expires with 1,000 iron and 400 free places: 600 are bought back; with iron at 0.03, that pays 9 gold.
+
+Plan your rental in <ToolLink id="entrepot" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Rent grows with the square: two level 5 warehouses do not exist, but a level 10 costs 4 times a level 5 for twice the room. Only rent what you need.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does the warehouse follow my travels?', a: 'Yes, like the convoy: deposits and withdrawals work from anywhere.' },
+  { q: 'Can I sell straight from the warehouse?', a: 'No, withdraw the goods into your inventory first.' },
+]} />
+
+</Section>

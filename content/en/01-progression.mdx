@@ -1,0 +1,85 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Level and the three skills work together. Experience unlocks features and raises the player’s general capacities. **Strength** raises damage, **Education** speeds up training and helps production, **Economy** improves yield and wages. Level stays useful even after the energy cap.
+
+<SkillEffectsTable />
+
+The “points” of the production bonus are added to parameter `b` of the production formula: they do not directly raise the quantity produced (sheet 05).
+
+### XP, levels and energy
+
+- A level threshold is **cumulative XP**: the in-game bar shows progress within the level, not necessarily the total.
+- Work gives <R path="progression.xpPer10Work" /> XP per 10 energy, combat <R path="progression.xpPer10Combat" />. Both are doubled during Golden Hour: <GoldenHour />.
+- The supply drop and each daily mission give a fixed <R path="progression.xpPerMission" /> XP, not doubled in Golden Hour.
+- Each level reached pays <R path="progression.levelRewardPerLevel" /> × the level in gold.
+- Maximum energy grows by 5 per level up to <R path="progression.energyMax.value.cap" decimals={0} />. That cap is not a level cap.
+
+<Formula>{`threshold(n) = floor(5.32 × (n − 1)^2.6986)          cumulative XP
+max energy   = min(300; 100 + 5 × (level − 1))`}</Formula>
+
+<LevelUnlocksTable />
+
+Premium can add a convoy slot from the early levels (sheet 02).
+
+### Training
+
+Only one skill progresses at a time. Each training gives one point and costs, in gold, the value of the target point; it costs no energy. Its duration depends on the target point and on Education.
+
+<Formula>{`cost(a → z)   = (z(z+1) − a(a+1)) / 2                          gold
+base(n, edu)  = max(1, round(0.2894 × n^2.5 / (1 + 0.01 × edu)))  s
+final         = max(1, round(base × max(0.1; 1 − reductions)))     s`}</Formula>
+
+Stackable reductions: effective regional Education bonus (up to <R path="training.reductions.regionalMax" pct /> before the crown effect), liberalism (<R path="training.reductions.liberalism" pct />), convoy academy (<R path="training.reductions.academyPerLevel" pct /> per level), Premium (<R path="training.reductions.premium" pct />). Enter the regional bonus as the game shows it: the site assumes none.
+
+When the skill being trained is Education, each step uses the Education reached just before it, not the final target.
+
+<EducationFactorTable />
+
+<Caution title="Rounding to be confirmed">
+The rounding after reductions still has to be checked against an in-game display. Durations are exact in the documented model, but the exact second is not guaranteed.
+</Caution>
+
+### Storage
+
+Capacity is computed **per item** (per material, per component type, per tier), not as a shared total. Energy drinks take no room.
+
+<Formula>{`capacity = floor(base × (1 + 0.15 × (level − 1) + 0.03 × Strength + 0.02 × Economy))`}</Formula>
+
+<StorageBaseTable />
+
+</Section>
+
+<Section id="exemples" title="Worked examples" kicker="Examples">
+
+These examples come from the same engine as the calculators, using the active ruleset.
+
+<TrainingExamplesTable />
+
+<XpThresholdTable />
+
+An edge case: if the target equals the current value, cost and duration are zero; a lower target gives an explicit error in the <ToolLink id="entrainement" /> tool.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Higher-tier weapons raise damage, but not XP per energy: XP depends only on the energy spent. Compare prices and available stock; T1 can be cheap for levelling without always being the cheapest on the market.
+</Advice>
+
+<Advice>
+Education is a long-term investment. Before chasing immediate Strength, compare “Education first” with “Strength first” in <ToolLink id="plan-competences" /> against your real goal (finish date, Strength reached soonest).
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'XP or Strength: which comes first?', a: 'They are not alternatives: XP comes from energy spent (work, combat, missions), Strength from trainings paid in gold. Level raises maximum energy up to the cap, then stays useful for weapons per strike, the production bonus, storage and convoy slots.' },
+  { q: 'Is level still useful after the energy cap?', a: 'Yes. The 300 energy cap is not a level cap: each level still adds to the production bonus and storage, and unlocks convoy slots at levels 50 and 100.' },
+  { q: 'Why doesn’t my XP bar match the table?', a: 'The in-game bar shows XP within the current level. The table gives cumulative XP. The XP and level calculator accepts both inputs without counting XP already earned twice.' },
+  { q: 'Does the site start my trainings?', a: 'No. The tools are manual and educational: no connection to the game, no token asked for, no action taken on your behalf.' },
+]} />
+
+</Section>

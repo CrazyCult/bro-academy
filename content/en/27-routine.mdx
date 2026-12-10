@@ -1,0 +1,53 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Everything resets at **00:00 UTC**: supply drop, missions, rations, fatigue and the contract counter. Three fixed slots shape the day.
+
+- **Golden Hour**: <GoldenHour />, work and combat XP doubled, regeneration doubled.
+- **Gold Rush** (Saturday and Sunday): <GoldRushHours />, 1 gold per 10 energy of strikes, at most 100 gold per day.
+- **Officials’ salaries**: paid the first time the country page is opened in the UTC day.
+
+### 5 minutes
+
+1. Claim the supply drop (10 XP + gold + currency; 7-day streak).
+2. Start or restart a training.
+3. Spend energy (a shift or a strike) before the bar caps out.
+
+### 15 minutes
+
+4. Do the day’s rotating missions and claim them (unclaimed at UTC midnight = lost).
+5. Eat your rations (10, or 20 with Premium) when the bar has room.
+6. Check your listings: a listing expires after 72 h.
+
+### 30 minutes
+
+7. Come back during Golden Hour to work or strike.
+8. Run your company: input stock, room in the product store, wages covered.
+9. Read the press and vote on laws if you are elected.
+
+<DailyRewardsTable />
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- The “spend energy” mission: 5 full bars in the day, i.e. 1,500 energy at level 41.
+
+Work out your regular income in <ToolLink id="budget-or" /> and your bar’s refill in <ToolLink id="energie" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+A full bar no longer regenerates: come by before it caps out, especially just before Golden Hour.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does auto mode count for missions?', a: 'Yes: its shifts and strikes count for the energy mission and for Gold Rush.' },
+]} />
+
+</Section>

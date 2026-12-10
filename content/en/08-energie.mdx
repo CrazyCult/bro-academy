@@ -1,0 +1,41 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Energy is used to work and to fight. It refills by <R path="energy.regenPerMinute" decimals={0} /> per minute up to your maximum, which depends on your level.
+
+<Formula>{`regeneration = 1/min × (1 + health share + conservatism + field hospital)
+Golden Hour (17:00–18:00 UTC): regeneration × 2`}</Formula>
+
+Bonuses add up: the regional share of the health index, conservatism (+<R path="energy.conservatismRegen" pct decimals={0} />), a convoy’s field hospital. Energy that arrives on a full bar is lost.
+
+<EnergyFillTable />
+
+### Food and drinks
+
+<FoodTable />
+
+A drink costs <R path="energy.drinkPrice" /> gold per point and fills the gap in one go; you must then wait <R path="energy.drinkCooldownMinutes" decimals={0} /> minutes.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- To plan a session, enter your current energy and the UTC time in <ToolLink id="energie" />: it tells you when the bar will be full, what you will lose at the cap and the cost of filling it.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Spend your energy before it reaches the cap, especially before Golden Hour, when it refills twice as fast.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Why enter the regional health share?', a: 'It is 50% × (Health index / 10) × (electricity / 10) × crown, but the index is a rank between regions that the site does not read. The game shows your share: copy it.' },
+  { q: 'Do rations stack?', a: 'Rations are counted per UTC day; the calculator subtracts those already eaten.' },
+]} />
+
+</Section>

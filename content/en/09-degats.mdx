@@ -1,0 +1,50 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A strike spends all your energy, at least <R path="combat.energyBlock.minEnergy" decimals={0} />, in blocks of <R path="combat.energyBlock.size" decimals={0} />. Each block uses a number of weapons that depends on your level.
+
+<Formula>{`weapons / block  = 1 + ⌊15 × (level / 120)^0.9⌋
+damage / weapon  = 5 + 300 × (Strength / 300)^0.9
+damage           = weapons × damage/weapon × tier × (1 + military + nationalism + command) × capital
+roll             = ±10%, critical ×1.5 with a 5% chance, rounded down, minimum 1`}</Formula>
+
+<WeaponsPerBlockTable />
+
+<DamagePerWeaponTable />
+
+### Bonuses
+
+- Military index: up to +<R path="combat.militaryIndexBonus.coef" pct decimals={0} />, depending on the region’s military index, electricity and crown.
+- Nationalism: +<R path="combat.nationalismBonus" pct decimals={0} />; a convoy’s forward command: up to +<R path="combat.forwardCommandMax" pct decimals={0} />.
+- Country that lost its capital: ×<R path="combat.capitalLossFactor" /> for 30 days.
+
+Drones and ships are used in whole blocks of <R path="combat.heavyBlock" decimals={0} /> energy; each counts as <R path="combat.heavyWeaponEquivalent" decimals={0} /> weapons of its tier.
+
+War & the Front (5 December) confirms it: a partial block counts as a whole block.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Level 30, Strength 100, 300 energy with T1 weapons, no bonus: <StrikeDamage what="weapons" /> weapons and about <StrikeDamage /> expected damage.
+- The same strike in T3: about <StrikeDamage tier={3} /> damage.
+
+Simulate your strike in <ToolLink id="degats" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Check your stock before striking: if weapons are missing, only fully covered blocks count.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Is the result exact?', a: 'The expected value follows the official formula; each real strike varies by ±10% and can be critical.' },
+  { q: 'Does the site strike for me?', a: 'No. No game action is automated.' },
+]} />
+
+</Section>

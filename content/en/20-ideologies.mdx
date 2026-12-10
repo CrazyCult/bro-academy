@@ -1,0 +1,42 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A state adopts at most one ideology through a law passed by simple majority, with no direct adoption possible. It gives a flat bonus in **every** region the state holds, and can only be changed <R path="ideologies.changeCooldownDays" decimals={0} /> days after it was adopted.
+
+<IdeologyEffectsTable />
+
+### How each bonus applies
+
+- **Nationalism**: +10% added to the strike bonus, alongside the military index and the forward command. It counts for the front region, based on the state that holds it.
+- **Socialism**: +0.15 added to the industry factor, not a multiplication by 1.15. In a region with no industry, that is +15%; in a region that is already highly industrialised, the relative effect is smaller.
+- **Liberalism**: −15% added to the other training reductions (Education index, field academy, Premium); a training never drops below one tenth of its duration.
+- **Conservatism**: +25% regeneration, added to the Health index and the field hospital; Golden Hour doubles the lot.
+
+Ideology bonuses are never multiplied by the crown of a Top 3 city.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A region with industry 5 and full electricity: the industry factor is 1.125; socialism raises it to 1.275, i.e. +13.3% units per shift.
+- An 8 h training with no other reduction drops to 6 h 48 with liberalism.
+
+Compare the four ideologies on your own situation in <ToolLink id="ideologies" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Choose the ideology for what most citizens do: production (socialism), progression (liberalism), energy (conservatism) or war (nationalism). It is locked for 30 days.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does nationalism help in defence?', a: 'The bonus applies if the state holding the fighter’s region is nationalist. It is not reserved for attack.' },
+  { q: 'Does an ideology affect prices?', a: 'No. The four documented bonuses cover damage, production, training and regeneration.' },
+]} />
+
+</Section>

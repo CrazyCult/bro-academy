@@ -1,0 +1,32 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A weapon’s tier multiplies its damage, but a high-tier weapon costs more. The right choice depends on current prices: compare the cost per 1,000 damage.
+
+<Formula>{`tier multiplier       = 1; 1.5; 2; 2.5; 3   (T1 → T5)
+cost per 1,000 damage = weapon cost of the strike / expected damage × 1,000`}</Formula>
+
+At equal energy, a strike uses the same number of weapons whatever the tier: a higher tier therefore does more damage per energy.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- If a T3 weapon costs less than twice a T1, it does more damage for the same gold *and* for the same energy. Enter your prices in <ToolLink id="armes" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+When energy is scarce (bought drinks, Gold Rush), favour damage per energy; when gold is scarce, the cost per 1,000 damage.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Why no default price?', a: 'Prices change constantly and the site does not fetch them: enter the market’s.' },
+]} />
+
+</Section>

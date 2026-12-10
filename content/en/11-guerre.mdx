@@ -1,0 +1,64 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A land war targets a region for 24 h. When it expires, total damage decides: the attacker must be **strictly** ahead; on a tie, the defence holds.
+
+### Declaring
+
+<LawsTable category="defense" />
+
+- The staging region is a playable region of your state, bordering the target for a land war; the target is a region of another state or an independent one.
+- No war against an active ally or a protected region; one war per region (staging or target); one declaration per region in a vote at a time.
+- After a failed attack, no new war on that region for <R path="war.failedAttackCooldownDays" decimals={0} /> days.
+- A war ends the trade agreement between the two states.
+
+### Who fights for whom
+
+**Location decides the side**, not citizenship: every player in the contested region fights for the defence, every player in the staging region for the attack. Nobody strikes in flight: you have to fly to the front first (sheet 31).
+
+### Striking
+
+Each strike spends all your energy, at least 10, in blocks of 10; a partial block counts as a whole block. The power bar lets you spend less, in whole blocks. Damage follows sheet 09; each 10 energy gives <R path="combat.xpPer10" decimals={0} /> XP, doubled during Golden Hour.
+
+### After the war
+
+- **Successful attack**: the region changes hands. A captured capital leaves the seat vacant; an autonomous region loses its autonomy, its governor and its whole treasury to the conqueror.
+- The region’s citizens become citizens of the conqueror; those who held an office lose it; they wait 3 days before voting.
+- Losing the last region dissolves the state: only the treasury’s gold goes to the conqueror; local currency and materials are lost.
+
+<DevastationTable />
+
+### Lost capital
+
+For <R path="war.capitalLossDays" decimals={0} /> days: −10% production on every shift and −10% damage for all citizens, no new capital, no region sold or released. Retaking the old capital does not shorten the penalty.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Attackers 300,000, defenders 150,000: the region falls and loses 10% + 40% × 0.5 = 30% of its buildings.
+- A perfect tie: the defence holds.
+
+Simulate both sides’ mobilisation in <ToolLink id="combat-collectif" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Before declaring, gather the fighters in the staging region: flying takes time and nobody strikes in the air.
+</Advice>
+
+<Caution title="What the Book does not cover">
+Supply, camps, war medals and liberation wars are not documented. Nor does the Book say which buildings are razed after a failed land attack.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'My country is at war — can I defend without being a citizen?', a: 'Yes: you only need to be in the contested region. Conversely, a citizen in the enemy’s staging region would fight against their own country.' },
+  { q: 'Does the simulator predict the winner?', a: 'No: it adds up the potential of the declared resources. Real mobilisation and the rolls decide.' },
+]} />
+
+</Section>

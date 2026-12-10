@@ -192,23 +192,40 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     const fb = flatten(b);
     return Object.keys({ ...fa, ...fb })
       .filter((k) => fa[k] !== fb[k])
-      .map((k) => def.labels[k] ?? k);
+      .map((k) => tr(def.labels[k] ?? k));
   }, [a, b, def.labels]);
+
+  /** Résumé d'entrées : texte propre à l'outil en français ; en anglais, champs nommés par def.labels. */
+  const inputsText = (inp: I, fallback: string): string => {
+    if (getRenderLocale() === 'fr') return fallback;
+    const f = flatten(inp);
+    const parts = Object.entries(f)
+      .filter(([k, v]) => def.labels[k] && v !== 'null' && v !== undefined)
+      .slice(0, 14)
+      .map(([k, v]) => {
+        const raw = JSON.parse(v) as unknown;
+        const val = typeof raw === 'boolean' ? (raw ? 'yes' : 'no') : typeof raw === 'number' ? raw.toLocaleString('en-GB') : tr(String(raw));
+        return `${tr(def.labels[k] ?? k)} ${val}`;
+      });
+    return parts.join(', ') || fallback;
+  };
+  const outputsText = (fallback: string): string =>
+    getRenderLocale() === 'fr' || !metricsA ? fallback : metricsA.map((m) => `${tr(m.label)} ${fmtMetric(m)}`).join(' ; ');
 
   const buildCopy = () => {
     const lines = [`BRO Academy · ${tr(def.meta.title)} (${tr('Fiche')} ${def.meta.sheetId}) · ${tr('Référentiel')} ${rs.label} · ${todayFr()}`];
     if (b && metricsA && metricsB) {
-      lines.push('Comparaison de scénarios :');
+      lines.push(tr('Comparaison de scénarios :'));
       for (const m of metricsA) {
         const mb = metricsB.find((x) => x.id === m.id);
-        lines.push(`• ${m.label} : A ${fmtMetric(m)} | B ${mb ? fmtMetric(mb) : '—'}`);
+        lines.push(`• ${tr(m.label)} : A ${fmtMetric(m)} | B ${mb ? fmtMetric(mb) : '—'}`);
       }
-      lines.push(`Différences d’entrée : ${diffs.join(', ') || 'aucune'}`);
+      lines.push(`${tr('Différences d’entrée :')} ${diffs.join(', ') || tr('aucune')}`);
     } else if (calcA.ok) {
       const c = def.copy(calcA.value.result, a);
-      lines.push(`Entrées : ${c.inputs}`, `Résultats : ${c.outputs}`, `Hypothèses : ${calcA.value.assumptions.join(' ')}`);
+      lines.push(`${tr('Entrées :')} ${inputsText(a, c.inputs)}`, `${tr('Résultats :')} ${outputsText(c.outputs)}`, `${tr('Hypothèses :')} ${calcA.value.assumptions.map((x) => tr(x)).join(' ')}`);
     }
-    lines.push(`Lien : ${shareUrl()}`);
+    lines.push(`${tr('Lien :')} ${shareUrl()}`);
     return lines.join('\n');
   };
 
@@ -220,7 +237,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
       panels.push({ title: t(getRenderLocale(), 'shell.inputDiff'), text: [diffs.join(', ') || tr('aucune')] });
     } else if (calcA.ok) {
       const c = def.copy(calcA.value.result, a);
-      panels.push({ title: t(getRenderLocale(), 'shell.inputs'), text: [c.inputs] });
+      panels.push({ title: t(getRenderLocale(), 'shell.inputs'), text: [inputsText(a, c.inputs)] });
       panels.push({ title: t(getRenderLocale(), 'shell.results'), rows: (metricsA ?? []).map((m) => ({ label: tr(m.label), value: fmtMetric(m) })) });
       panels.push({ title: t(getRenderLocale(), 'shell.assumptions'), text: calcA.value.assumptions.slice(0, 4).map((x) => tr(x)) });
     }

@@ -1,0 +1,61 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Each 10-energy block of work produces *u* units. *u* depends on your skill, on the company’s type and level, then on the state of the region.
+
+<Formula>{`b      = 0.02 × Economy + 0.015 × Education + 0.005 × (level − 1)
+Mskill = 1 + 99 × b / (99 + b)
+u0     = 2 × Mskill × m_company × (1 + resource bonus)
+u      = max(1; u0 × m_industry × crowding × pioneer × y_raw)
+units  = ⌊ effective energy × u × m_capital / 10 ⌋`}</Formula>
+
+<SkillMultiplierTable />
+
+### Company
+
+A raw-material producer gains <R path="production.rawCompanyPerLevel" pct decimals={0} /> per level after the first and applies y_raw = <R path="production.rawYield" />. A factory starts from its tier’s yield, then gains <R path="production.mfgPerLevel" pct decimals={0} /> per level.
+
+<TierYieldTable />
+
+### Region
+
+- Industry and electricity: up to +<R path="production.industry.coef" pct decimals={0} />, multiplied by the crown of the top three cities.
+- Socialism: +<R path="production.industry.socialism" pct decimals={0} />; mobile workshop: up to +<R path="production.industry.workshopMax" pct decimals={0} />.
+- Crowding: 1 while the regional reserve is at least half full, dropping linearly to <R path="production.crowdMin" /> as the reserve empties (the Book’s wording is still to be confirmed in game: enter the value shown).
+- Pioneer: ×<R path="production.pioneer.full" /> up to <R path="production.pioneer.fullUpTo" decimals={0} /> active players, gone at <R path="production.pioneer.goneAt" decimals={0} />.
+- Country that lost its capital: ×<R path="production.capitalLossFactor" /> for 30 days.
+
+### Fatigue
+
+Beyond <R path="production.fatigue.F" decimals={0} /> energy of work in the day (<R path="production.fatigue.premiumF" decimals={0} /> with Premium), energy counts for less and less. Only the energy of whole units is charged; work XP (<R path="production.workXpPer10" decimals={0} /> per 10 energy) is not reduced.
+
+<FatigueTable />
+
+Energy & Work (5 December) confirms this curve, with no steps and no floor: the next point counts K / (K + E − F), i.e. half at 15,000 and a quarter at 25,000. The steps of the 9 November fix are replaced.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Level 25, Economy and Education 50, raw producer level 1, region with no bonus: <ProductionUnits per10 /> units per block, i.e. <ProductionUnits /> units for 100 energy.
+- The same player in a level 5 T3 factory: <ProductionUnits kind="factory" tier={3} companyLevel={5} /> units for 100 energy.
+
+Try your own situation in <ToolLink id="production" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Economy weighs more than Education in *b*. The big bonuses still come from the region: industry, electricity and crown multiply together.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Why enter crowding and pioneer?', a: 'They depend on the region’s reserve and on the number of active players, which the site does not read. The pioneer bonus falls linearly from 1.10 (10 active) to 1 (20 active); the game shows both factors.' },
+  { q: 'Where are the recipes?', a: 'In sheet 06, Production chains, with its requirements calculator.' },
+]} />
+
+</Section>

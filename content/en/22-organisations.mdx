@@ -1,0 +1,61 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+There are two kinds of international organisation: **security** and **cooperation** (trade bloc). A state can belong to one of each kind, not to two of the same kind.
+
+### Founding and joining
+
+- Only the head of state founds one, for <R path="organizations.foundingGold" decimals={0} /> gold taken from the treasury and burned. A name of 3 to 40 characters and an abbreviation of 2 to 6, both unique. The first Secretary-General is a citizen of the founding state other than the founder.
+- A head of state applies from the organisation’s page; there are no invitations. One pending application per kind, void after <R path="organizations.applicationDays" decimals={0} /> days. Admission is voted.
+- Leaving is immediate; expulsion is by law. After leaving or being expelled: <R path="organizations.rejoinDays" decimals={0} /> days before applying to the same kind again.
+
+### Secretary-General
+
+A <R path="organizations.sgTermDays" decimals={0} />-day term, renewable without limit. Nominations two days before the end (24 h), each head of state nominates a citizen; then a 24 h vote, one vote per state. On a tie the incumbent wins, otherwise the oldest nomination. A Secretary-General cannot stand in their country’s presidential election. Vacancy: 24 h of nominations + 24 h of voting; an authoritarian organisation cannot vote on anything meanwhile.
+
+### Governance and laws
+
+Eight laws: admit, expel, put on a list, remove from a list, identity, dismiss the Secretary-General, governance, dissolution.
+
+- **Authoritarian**: only the Secretary-General proposes, with immediate effect.
+- **Democratic**: heads of state and the Secretary-General propose; a 24 h vote, one vote per state plus the Secretary-General; **two thirds of votes cast** (Yes ≥ 2 × No), abstentions ignored.
+- Dismissing the Secretary-General, changing governance and dissolving: voted by the heads of state alone, at two thirds of votes cast, even in an authoritarian organisation.
+
+### White and red lists
+
+- **Security**: white list = no member may declare war on that state; red list = a war decision, each member may then declare its own organisation war.
+- **Cooperation**: white list = no embargo possible; red list = a mandatory common embargo for all members.
+- At most <R path="organizations.lists.perMember" decimals={0} /> states per member and <R path="organizations.lists.max" decimals={0} /> per list; a state on one list only; once removed from a list, it cannot return to it for <R path="organizations.lists.relistDays" decimals={0} /> days.
+
+### Organisation war
+
+Declared by each member (president, defence minister or vote) from **its capital**, against a region of the red-listed state that touches a member’s territory by land. A 24 h land war; one at a time; the conquered region goes to the declarer; a failure razes the declarer’s capital.
+
+### Tax-free trade
+
+Between members of the same cooperation organisation, purchases on the **global** market pay neither import nor export tax. Local markets, contracts and FX are not affected.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Six member states vote: 4 Yes, 2 No, 1 abstention (the Secretary-General) → passed (4 ≥ 2 × 2).
+- A state that leaves a security organisation on Monday cannot apply to another before the following Monday.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+A failed organisation war razes **your** capital: only declare it with a mobilisation you can count on (simulate it in <ToolLink id="combat-collectif" />).
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does an organisation have a shared treasury?', a: 'The Book describes none: beyond tax-free trade, there is no collective advantage.' },
+  { q: 'Do bilateral alliances disappear?', a: 'No, alliances and trade agreements between two states remain possible outside organisations.' },
+]} />
+
+</Section>

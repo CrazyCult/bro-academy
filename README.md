@@ -2,7 +2,7 @@
 
 > **Le savoir fait notre force.** Guide communautaire non officiel et laboratoire de calculateurs pour Parlamentum.
 
-Première version fonctionnelle : accueil, bibliothèque, catalogue des calculateurs, recherche locale, fiches **01 Progression**, **02 Convois**, **03 Or** et leurs **10 calculateurs** (comparaison A/B, copie, lien partagé, impression). Référentiel : **U29 + correctifs du 6 décembre 2026**.
+Collection complète : **34 fiches** et **28 calculateurs**, en **français et en anglais** (`/fr/…`, `/en/…`). Chaque calculateur offre comparaison A/B, profil local, favoris, scénarios enregistrés, lien partagé, transferts vers d’autres outils et export PNG. Référentiel actif : **`u29-2026-12-10`** (U29 + correctifs du 6 décembre 2026, Parlamentum Book relu en entier le 10 décembre).
 
 ## Démarrer
 
@@ -16,9 +16,9 @@ Contrôles avant déploiement :
 ```bash
 npm run lint
 npm run typecheck
-npm test               # 61 tests unitaires (dont tous les cas de référence du §15)
+npm test               # 110 tests unitaires (formules, référentiel, recherche FR/EN, i18n)
 npm run build          # export statique dans out/
-npm run test:e2e       # 22 tests Playwright (desktop + mobile) sur out/
+npm run test:e2e       # 18 scénarios Playwright × 2 (desktop + mobile) sur out/, dont la version anglaise
 ```
 
 Pour les E2E : `npx playwright install chromium`, ou `CHROME_PATH=/chemin/vers/chrome npm run test:e2e`.
@@ -36,19 +36,23 @@ Le site est un export statique (`output: 'export'`) : il peut aussi être servi 
 ## Architecture
 
 ```
-app/[locale]/…              routes /fr (EN prévu, non activé)
+app/[locale]/…              routes /fr et /en (mêmes slugs, hreflang, sitemap des deux langues)
 components/layout           AppShell, TopBar, NavContent, SearchDialog, thème
 components/calculators      CalculatorShell + shared/ (champs, résultats, graphiques) + 1 dossier par outil
 components/content          gabarit de fiche, shortcodes MDX alimentés par le référentiel
-content/catalog.json        34 fiches (11 publiées, 23 en feuille de route), validé par Zod au build
-content/fr/*.mdx            corps éditoriaux des fiches
+content/catalog.json        34 fiches publiées, validé par Zod au build
+content/fr/*.mdx            corps éditoriaux des fiches (français)
+content/en/*.mdx            corps éditoriaux des fiches (anglais), mêmes shortcodes
 lib/rules                   référentiels datés (Rule<T> : valeur, unité, sources, statut, note)
 lib/formulas                fonctions pures, testées, sans React ni réseau
 lib/tools/registry.ts       registre typé des calculateurs (ToolMeta)
 lib/scenario.ts             codec URL versionné des scénarios (?s=…, &de=<outil> pour un transfert)
 lib/local                   profil, favoris et scénarios en localStorage (préfixe bro-academy:, validés par Zod)
 lib/export/card.ts          rendu canvas des cartes PNG 1200 × 1600 (fiches et résultats)
-messages/                   chaînes d'interface fr/en + t() ; l'anglais n'est pas publié
+messages/ui-en.ts           dictionnaire d’interface (clé = texte français) utilisé par tr()
+messages/fr.ts, en.ts       messages du shell de calculateur, t()
+lib/i18n.ts, lib/tr.ts      langues, langue de rendu, tr() / pick()
+scripts/i18n-audit.mjs      audit : relève tout texte d’allure française sur les pages /en/ exportées
 tests/unit, tests/e2e
 ```
 
@@ -70,12 +74,20 @@ Principes tenus :
 - Référentiel `u29-2026-12-09` (Formula Reference, Parties & Elections, Parliament & Laws, Minor updates relus le 9 décembre) ; l’ancien identifiant est déclaré remplacé, les liens partagés restent valides.
 - Préparation de l’anglais : `messages/fr.ts` / `messages/en.ts`, `t()` utilisé par le shell de calculateur. Reste : contenus `content/en/*.mdx`, titres du catalogue, activation de `en` dans `lib/i18n.ts`.
 
-## Ajouter une fiche (ex. 06 Chaînes de production)
+## Phase 3 (10 décembre 2026)
 
-1. Vérifier les règles dans le Book ; les ajouter au ruleset (`lib/rules/…`) avec leur statut. Les règles P2 déjà saisies sont dans `p2` (statut `provisional`).
+- **23 nouvelles fiches** : politique (13, 17, 19–22, 31), économie (06, 23, 26, 30, 32), militaire (11, 12, 14, 15, 25, 33), guides (24, 27–29, 34). Les pouvoirs, lois, majorités, délais et interactions entre régimes viennent d’un registre bilingue unique (`lib/politics/laws.ts`), affiché par les fiches 11, 17, 18, 19 et 21.
+- **9 nouveaux calculateurs** : chaîne de fabrication, rentabilité industrielle, guerre collective (et rébellion), guerre navale, budget militaire, idéologies, infrastructures, entrepôt, voyages. 28 au total.
+- **Écosystème de transferts** : recette → rentabilité / financement / armes ; production → rentabilité ; énergie → production ; rentabilité → budget or / financement ; dégâts et armes → budget militaire ; sièges → majorités ; infrastructures, entrepôt et budget militaire → financement ; entraînement → financement.
+- **Version anglaise** activée : interface, calculateurs, résultats, avertissements, sources, métadonnées SEO, recherche et 34 fiches. Ajouter une langue : l’ajouter à `LOCALES` / `LOCALE_META` (`lib/i18n.ts`), fournir un dictionnaire `messages/ui-<lang>.ts` branché dans `lib/tr.ts`, des messages `messages/<lang>.ts` et des corps `content/<lang>/*.mdx` enregistrés dans `content/index.ts`. Les moteurs et les référentiels sont communs.
+- Référentiel `u29-2026-12-10` : toutes les pages du Book relues ; notes de lecture datées dans `docs/book/`.
+
+## Ajouter une fiche
+
+1. Vérifier les règles dans le Book ; les ajouter au ruleset (`lib/rules/…`) avec leur statut et leurs sources.
 2. Écrire les fonctions pures dans `lib/formulas`, puis leurs tests dans `tests/unit` (cas limites compris).
 3. Créer l’outil : `components/calculators/<outil>/<Outil>Tool.tsx` qui exporte un `ToolDef` (schéma Zod, valeurs d’exemple, `compute`, `Inputs`, `Results`, `compare`, `copy`, `summary`, `labels`) et rend `<CalculatorShell>` ; l’enregistrer dans `ToolRenderer.tsx` et dans `lib/tools/registry.ts`.
-4. Écrire `content/fr/04-entreprises.mdx` avec les shortcodes, l’enregistrer dans `content/index.ts`.
+4. Écrire `content/fr/NN-slug.mdx` et `content/en/NN-slug.mdx` avec les shortcodes, les enregistrer dans `content/index.ts` ; ajouter au dictionnaire anglais les titres et repères nouveaux (vérifier avec `node scripts/i18n-audit.mjs` sur l’export servi par `node scripts/serve.mjs`).
 5. Dans `content/catalog.json`, compléter l’entrée 04 (slug, sous-titre, outils, sources…) et passer `status` à `published`. Ajouter ses repères clés dans `lib/sheets/facts.ts`.
 6. Ajouter une entrée au journal (`content/changelog.ts`), puis `lint`, `typecheck`, `test`, `build`, `test:e2e`.
 
@@ -87,21 +99,15 @@ Créer `lib/rules/u30-AAAA-MM-JJ.ts` (copie du précédent), l’enregistrer dan
 
 Visibles aussi sur la page `/fr/sources/` (générée depuis les statuts du référentiel) :
 
+- **Affluence sous la moitié de la réserve** : le Book dit « baisse linéaire jusqu’à −50 % » ; lecture retenue facteur = 0,5 + remplissage, statut `provisional`. La valeur affichée en jeu reste saisissable.
+- **EXP d’entreprise** : formule 200 / 275 × (n − 1)^1,5 (× rendement du tier pour Factory et Heavy Industry) déduite du tableau du Book, qu’elle reproduit exactement ; statut `provisional`.
 - **Arrondi des durées d’entraînement après réductions** : `round` retenu, à confronter à un affichage en jeu.
-- **Blocs d’énergie de 10** : arrondi supérieur (Formula Reference du 6 décembre) retenu depuis le 9 décembre, statut `provisional` ; l’annonce U29 parlait de blocs entiers. À confirmer sur une frappe non multiple de 10.
-- **Fatigue** : courbe logarithmique (Formula Reference) contre paliers (correctif du 9 novembre), statut `conflict`.
-- **Pionnier entre 10 et 20 actifs, affluence sous la moitié de la réserve** : forme non documentée, valeurs saisies par l’utilisateur.
-- **EXP d’entreprise** requise par niveau : non chiffrée, non calculée.
-- **Industrie légère** : matières exactes de chaque composant non listées ; fiche 06 maintenue en feuille de route.
-- **Indice de santé** : formule de la page Theory non reprise ; part régionale saisie.
-- **Parrainage** : conditions contradictoires, aucune éligibilité simulée (saisie manuelle).
-- **Bonus Éducation régional** « jusqu’à 25 % hors effet crown » : saisi par l’utilisateur.
-- **Régénération et nourriture** : confirmées par Formula Reference le 9 décembre.
-- **Amortissement atelier/commandement** : estimations (arrondis de production, limites d’inputs ignorés).
-- **Entrepôts et voyages** : implémentés et testés, non publiés (fiches 30 et suivantes).
-- **Logo BRO** : aucun logo approuvé fourni, le wordmark seul est affiché (Partie B §2.4).
+- **Capacité régionale** : la formule retenue (40 + 10 × industrie × électricité/10) suit l’exemple chiffré du Book (140) ; son raccourci « ÷ 10 » le contredit, la note le signale.
+- **Non documentés, donc non simulés** : effet d’une victoire lors d’un soulèvement de capitale ; bâtiments rasés après une attaque terrestre ratée ; élections pendant les 14 jours de régime militaire ; entretien des bâtiments ; ravitaillement, camps et médailles de guerre ; coup d’État.
+- **Levés en phase 3** : blocs d’énergie (un bloc partiel compte entier, War & the Front), fatigue (courbe confirmée par Energy & Work), pionnier linéaire, parrainage (Acte I du tutoriel), recettes de la Light Industry.
+- **Logo BRO** : aucun logo approuvé fourni, le wordmark seul est affiché.
 - **Police** : Inter Variable auto-hébergée via `@fontsource-variable/inter` (licence OFL).
-- **Document de design** `BRO_Academy_Game_Laboratory_Design.md` : non fourni pour la phase 2 ; la partie B du document complet sert de référence.
+- **Document de design** `BRO_Academy_Game_Laboratory_Design.md` : toujours non fourni ; la partie B du document complet sert de référence.
 
 ## Choix techniques
 

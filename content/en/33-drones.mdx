@@ -1,0 +1,44 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Heavy industry makes the two units that are each worth four weapons: ships (Shipyard) and drones (Drone Factory). Founding one costs <R path="companies.founding.heavy" decimals={0} /> gold; the product and tier are chosen at founding and never change. A Shipyard can only be set up or moved on a coast; a Drone Factory anywhere.
+
+<HeavyRecipeTable kind="drones" />
+
+Electronics count double in a drone. The three components come from a Light Industry (sheet 06); each input has its own store line (level × <R path="companies.inputLine" decimals={0} />), and a shift stops at the scarcest input.
+
+### In combat
+
+- Land only (wars, rebellions, uprisings, organisation wars, naval assaults); never in the landing.
+- Whole blocks of <R path="combat.heavyBlock" decimals={0} /> energy, at least one; drones per block = the same level rule as weapons.
+- Each drone strikes like 4 weapons of its tier, with the same bonuses, roll and criticals.
+
+### Storage
+
+A starting shelf of 90 / 54 / 30 / 18 / 9 drones depending on the tier, raised by level, Strength and Economy. Minimum market listing: 1 drone.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A T1 drone holds 40 units of raw material, like 4 T1 weapons.
+- With 70 energy, a drone strike only uses one block of 40; the remaining 30 do not go out.
+
+Work out the requirements in <ToolLink id="recette" /> and the effect in combat in <ToolLink id="degats" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Drones and weapons of the same tier do the same damage per raw material: choose by market price and storage room, not by power.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'What about Heavy Industries from before Update 28?', a: 'They are all Shipyards.' },
+]} />
+
+</Section>

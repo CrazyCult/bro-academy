@@ -1,3 +1,4 @@
+import { companyLevelExp } from '@/lib/formulas/industry';
 import { fmtInt, fmtNum } from '@/lib/formatting';
 import { energyCapLevel } from '@/lib/formulas/progression';
 import { budget } from '@/lib/formulas/gold';
@@ -53,7 +54,7 @@ export function sheetFacts(rs: Ruleset, sheetId: string): Fact[] {
         { value: `${u.goldPerLevel} × n`, unit: 'gold', label: 'pour passer au niveau n' },
         { value: fmtInt(upgradeStep(rs, 5).burn), unit: 'unités brûlées', label: 'pour passer au niveau 5 (fer ou produit)' },
         { value: `${fmtInt(rs.companies.productStore.value.factory)} × L`, unit: 'unités', label: 'stock de produit d’une usine' },
-        { value: '?', unit: 'EXP', label: 'EXP d’entreprise requise, non chiffrée' },
+        { value: fmtInt(companyLevelExp(rs, 'raw', 1, 5)), unit: 'EXP', label: 'requise au niveau 5 (Resource Plant, formule déduite)' },
       ];
     }
     case '05': {

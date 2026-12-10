@@ -1,0 +1,50 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A state elects its parliament every <R path="politics.cycleDays" decimals={0} /> days. The first ballot opens at the first UTC midnight at least <R path="politics.firstBallotDelayHours" decimals={0} /> h after the state is created. Each ballot lasts <R path="politics.ballotHours" decimals={0} /> h; the presidential ballot opens <R path="politics.presidentialDelayHours" decimals={0} /> h after the parliamentary one closes.
+
+<SeatRulesTable />
+
+In the presidential election, each party with seats puts forward a candidate (its choice, otherwise its leader); the list is frozen when the ballot opens, and with no candidate the presidency stays vacant. Only citizens of the state can sit.
+
+Founding a party requires level <R path="politics.partyFounding.minLevel" decimals={0} /> and <R path="politics.partyFounding.gold" decimals={0} /> gold.
+
+### Seat allocation
+
+Seats are allocated by largest remainder. Parties below the threshold are excluded, unless no party reaches it. A party with no votes gets no seat. On a tie for the last seat, the party with more votes wins, then the older one. Seats are filled by the leader, then the secretaries, then members in order of joining; surplus seats stay vacant.
+
+<Formula>{`quota  = valid votes counted / seats
+seats  = ⌊ votes / quota ⌋, then one seat per largest remainder`}</Formula>
+
+<SeatExampleTable />
+
+<SeatExampleTable seats={40} />
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Enter each list’s votes in <ToolLink id="sieges" />: it gives the seats, the votes needed for the next seat and the majority thresholds.
+- To find the next ballot dates and the day a new citizen will be able to vote, use <ToolLink id="calendrier-electoral" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+A new citizen only votes after <R path="politics.voter.citizenDays" decimals={0} /> days and from level <R path="politics.voter.minLevel" decimals={0} />: mobilise the players who are already eligible first.
+</Advice>
+
+<Advice title="No automation">
+The site does not vote, does not stand for election and sends no message. It only computes.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'What happens if nobody votes?', a: 'If there is no parliament yet, a new ballot is tried three days after the close.' },
+  { q: 'Are the dates guaranteed?', a: 'They are estimates drawn from the published rules; an early election or a rule change can move them.' },
+]} />
+
+</Section>

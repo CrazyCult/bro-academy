@@ -1,0 +1,55 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A strike’s damage is multiplied by (1 + military bonus + nationalism + forward command), then by 0.9 if your country lost its capital less than 30 days ago. The bonuses add up together.
+
+<Formula>{`damage   = weapons × damage per weapon × tier × (1 + military + nationalism + command) × capital
+military = 0.20 × (military index / 10) × (electricity / 10) × crown`}</Formula>
+
+### The region’s military index
+
+It counts military bases and missile systems (sheet 23). It is a rank between regions, multiplied by the region’s electricity and by the crown of a Top 3 city.
+
+<CrownBonusTable />
+
+### Nationalism
+
++<R path="combat.nationalismBonus" pct decimals={0} /> if the state holding the region follows the nationalist ideology (sheet 20).
+
+### Forward command (convoy)
+
+Up to +<R path="combat.forwardCommandMax" pct decimals={0} /> depending on its level (sheet 02).
+
+### Penalty
+
+Capital lost less than 30 days ago: ×<R path="combat.capitalLossFactor" />.
+
+### What does not count
+
+Strength and level are not bonuses: they set damage per weapon and weapons per block. Premium does not affect damage.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A region at the maximum (index 10, full electricity) in the first city: +26%; with nationalism and a maxed forward command, +44%.
+- The same strike in a country that just lost its capital: ×0.9 on the total.
+
+Check the effect on your strike in <ToolLink id="degats" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+The military bonus depends on the front region, not on your home region: it changes with whoever holds the region where you strike.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does the crown multiply nationalism?', a: 'No: ideology, convoy and Premium are never multiplied by the crown.' },
+]} />
+
+</Section>

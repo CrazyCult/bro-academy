@@ -1,0 +1,69 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+In a democracy, the elected president forms a cabinet of at most four ministers: Economy, Foreign Affairs, Interior and Defence. Each passes the laws in their remit directly; everything else goes through parliament (sheet 18).
+
+### Appointing and losing an office
+
+- The president appoints and dismisses ministers from the Government tab or a citizen’s profile. They cannot appoint themselves.
+- A minister must be a citizen of the state and holds a single portfolio: to move them to another ministry, they must be dismissed first.
+- A minister who takes another citizenship loses the office at once; they can also resign, and the ministry stays empty until a new appointment.
+- Any office is freed after <R path="government.inactivityDays" decimals={0} /> days of inactivity, a permanent ban or the deletion of the account. A temporary ban does not cost the office.
+
+### Direct powers
+
+<OfficesTable />
+
+An official’s Yes on a law in their remit settles the vote immediately.
+
+### Addressing the nation
+
+The president and the interior minister can send an address of 5 to 200 characters to all active citizens. The turn is shared: one address every <R path="government.addressCooldownHours" decimals={0} /> hours, by one or the other, and each speaks only once every <R path="government.addressCooldownHours" decimals={0} /> hours. A party leader can address their members once.
+
+### Work permits
+
+The president and the interior minister decide citizenship and permit applications, and can revoke an active permit: its holder keeps their job but cannot work until they have a new permit or citizenship. With neither president nor interior minister, applications are approved at once (for citizenship, only until the first president is elected).
+
+### Governors of autonomous regions
+
+A governor sets their region’s income tax and production tax, builds from the regional treasury, makes transfers and addresses the region once a day. They are appointed by an “Appoint a governor” law (simple majority) or directly by the president or the interior minister from the country page. A governor appointed by law cannot be replaced from the office for <R path="government.governorProtectionDays" decimals={0} /> days.
+
+They must be a citizen, active, not head of state, minister or general, and govern only one region. Without a governor, the region keeps its rates and collects its taxes but spends nothing.
+
+### Salaries
+
+Salaries are created by the game, not taken from the treasury. They depend on the City Score of each region owned (frozen at 00:00 UTC) and are paid the first time the country page is opened in the UTC day; a day without opening it is lost.
+
+<SalaryTable />
+
+A governor earns <R path="government.governorSalary.base" decimals={0} /> gold + their region’s City Score per day. An official holding several roles is paid only for the highest.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A president owning three regions with City Scores 8, 7 and 4 earns 13 + 12 + 9 = 34 gold per day; each minister earns half, 17 (the Book’s example).
+- The president wants to build a hospital: they cannot pass it alone and must go through the economy minister or a parliament vote.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Appoint an active interior minister: they handle citizenship and permit applications when the president is away.
+</Advice>
+
+<Advice>
+Open the country page every UTC day if you hold an office: the day’s salary is only paid on that opening.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Can the president do everything alone?', a: 'No: FX orders and new buildings belong to the economy minister, and many laws (territory, regime, parliament size) must go through a vote.' },
+  { q: 'What happens to ministers under a dictatorship?', a: 'They lose their posts: a dictatorship abolishes the cabinet. See the Political regimes sheet.' },
+  { q: 'Is there impeachment?', a: 'The only documented procedure is the no-confidence motion, at two thirds of votes cast over a full 24 hours (sheet 18).' },
+]} />
+
+</Section>

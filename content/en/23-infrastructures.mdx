@@ -1,0 +1,59 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Six public buildings feed five region indices. A “New building” law builds 1 to 25 of one type in a region; it fails if the state’s treasury or material stock is not enough. The economy minister can pass it directly.
+
+<BuildingsTable />
+
+### Indices: a ranking, not a counter
+
+Health, Education, Industry and Military are **ranks**: playable regions are sorted by number of buildings and split into ten equal brackets. The best-equipped tenth gets 10, the next 9, and so on. A region with no building gets 0. Your index therefore also depends on what others build.
+
+### Electricity
+
+Electricity is not a rank: it is supply divided by demand, capped at 100% and brought onto a scale of 10. A power plant produces 10; a region with no power plant gets 0; power plants with no consumer give 100%. It multiplies **all** the region’s other bonuses.
+
+### Bonuses
+
+<CrownBonusTable />
+
+Each bonus follows the index, then electricity: maximum × (index / 10) × (electricity / 10) × crown. Ideology, convoy and Premium are added afterwards, without the crown.
+
+### City Score and crowns
+
+The City Score is the average of the five indices, rounded down. Every day at 00:00 UTC, regions are ranked (ties: sum of indices, number of buildings, active residents). The top three get a crown of ×1.30, ×1.20 and ×1.10. The City Score is also used for officials’ salaries (sheet 17).
+
+### Regional capacity
+
+Each region has a reserve of work energy that refills over 24 h: 40 workers of 1,500 energy, plus 10 per industry point (× electricity / 10), i.e. 140 at industry 10 and electricity 10. Below half the reserve, production falls by up to −50%.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- One power plant supplies 2 hospitals and 2 schools (10 of consumption) at 100%. Adding an OSB (5) drops electricity to 6.7: every bonus in the region loses a third.
+- 2 OSBs cost 44 gold and 420 materials, including 84 coal.
+
+Work out a build in <ToolLink id="infrastructures" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Build power plants along with the consumers: a building without enough electricity lowers the bonuses of the whole region.
+</Advice>
+
+<Caution title="What the Book does not cover">
+No maintenance is documented. Destruction is limited to war devastation (sheet 11).
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Why does my index drop when I demolish nothing?', a: 'Because it is a rank: if other regions build more, you drop a bracket.' },
+  { q: 'Military base or missile system?', a: 'Each counts as one military-index building; the base is cheaper and uses less electricity.' },
+]} />
+
+</Section>

@@ -1,5 +1,7 @@
 import { PUBLISHED_SHEETS, categoryLabel, sheetHref } from '@/lib/catalog';
 import { PUBLISHED_TOOLS, toolHref } from '@/lib/tools/registry';
+import type { Locale } from '@/lib/i18n';
+import { tr } from '@/lib/tr';
 
 /**
  * Index de recherche local, construit à partir du catalogue publié (Partie A §3).
@@ -54,20 +56,58 @@ const ALIASES: Record<string, string[]> = {
   energie: ['energy', 'regen'],
   entreprise: ['company upgrade', 'burn'],
   commerce: ['trade', 'margin', 'tax'],
+  '06': ['recipe', 'recipes', 'chain', 'components', 'light industry', 'heavy industry'],
+  '11': ['war', 'front', 'devastation', 'declare war', 'land war'],
+  '12': ['naval', 'ships', 'landing', 'sea'],
+  '13': ['rebellion', 'uprising', 'revolt', 'independence'],
+  '14': ['military bonus', 'military index', 'nationalism', 'crown'],
+  '15': ['war budget', 'logistics', 'rations', 'mobilisation'],
+  '17': ['government', 'ministers', 'cabinet', 'governor', 'salary', 'president'],
+  '19': ['regimes', 'monarchy', 'dictatorship', 'one party', 'military rule', 'republic'],
+  '20': ['ideology', 'socialism', 'liberalism', 'conservatism', 'nationalism'],
+  '21': ['autonomy', 'independence', 'union', 'sell region', 'reunification'],
+  '22': ['organisation', 'organization', 'alliance', 'bloc', 'secretary general', 'red list'],
+  '23': ['infrastructure', 'buildings', 'hospital', 'school', 'power plant', 'electricity', 'city score'],
+  '24': ['beginner', 'getting started', 'tutorial', 'chronicle', 'new player'],
+  '25': ['fighter', 'combat guide', 'pvp'],
+  '26': ['industrialist', 'profit', 'wages', 'salary'],
+  '27': ['daily routine', 'checklist', 'reset'],
+  '28': ['events', 'live events', 'golden hour', 'gold rush', 'military drill'],
+  '29': ['mistakes', 'errors', 'pitfalls', 'traps'],
+  '30': ['warehouse', 'storage', 'rent', 'listing expiry'],
+  '31': ['travel', 'flight', 'ticket', 'borders', 'citizenship', 'work permit'],
+  '32': ['contracts', 'barter', 'courier', 'notary'],
+  '33': ['drones', 'drone factory', 'heavy industry'],
+  '34': ['press', 'newspaper', 'articles', 'journalist'],
+  recette: ['recipe', 'requirements', 'bill of materials'],
+  rentabilite: ['profitability', 'profit', 'margin', 'wages'],
+  'combat-collectif': ['team battle', 'war simulation', 'rebellion'],
+  naval: ['naval war', 'ships', 'landing'],
+  'budget-militaire': ['military budget', 'war budget', 'logistics'],
+  ideologies: ['ideology'],
+  infrastructures: ['infrastructure', 'buildings', 'electricity'],
+  entrepot: ['warehouse', 'storage rent'],
+  voyage: ['travel', 'flight', 'courier'],
 };
 
-export function buildIndex(locale = 'fr'): SearchDoc[] {
+/**
+ * Index dans la langue demandée (titres, résumés, catégories traduits) ; les termes gardent les
+ * deux langues, si bien qu'une recherche en français trouve aussi les pages anglaises et inversement.
+ */
+export function buildIndex(locale: Locale = 'fr'): SearchDoc[] {
   const docs: SearchDoc[] = [];
+  const both = (x: string) => [x, tr(x, 'en')];
   for (const s of PUBLISHED_SHEETS) {
+    const cat = tr(categoryLabel(s.category), locale);
     docs.push({
       kind: 'sheet',
       id: s.id,
       number: s.id,
-      title: s.title,
-      summary: s.summary,
+      title: tr(s.title, locale),
+      summary: tr(s.summary, locale),
       href: sheetHref(s, locale),
-      category: categoryLabel(s.category),
-      terms: [...s.keywords, ...(ALIASES[s.id] ?? []), categoryLabel(s.category), s.slug].map(normalize),
+      category: cat,
+      terms: [...s.keywords, ...(ALIASES[s.id] ?? []), ...both(categoryLabel(s.category)), ...both(s.title), ...both(s.shortTitle), s.slug].map(normalize),
     });
   }
   for (const t of PUBLISHED_TOOLS) {
@@ -75,11 +115,11 @@ export function buildIndex(locale = 'fr'): SearchDoc[] {
       kind: 'tool',
       id: t.id,
       number: t.sheetId,
-      title: t.title,
-      summary: t.benefit,
+      title: tr(t.title, locale),
+      summary: tr(t.benefit, locale),
       href: toolHref(t.id, locale),
-      category: categoryLabel(t.category),
-      terms: [...t.keywords, ...(ALIASES[t.id] ?? []), t.id.replace(/-/g, ' ')].map(normalize),
+      category: tr(categoryLabel(t.category), locale),
+      terms: [...t.keywords, ...(ALIASES[t.id] ?? []), ...both(t.title), t.id.replace(/-/g, ' ')].map(normalize),
     });
   }
   return docs;

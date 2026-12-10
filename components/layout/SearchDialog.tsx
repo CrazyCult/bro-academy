@@ -5,6 +5,7 @@ import { BookOpen, Calculator, Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { buildIndex, search, type SearchDoc } from '@/lib/search';
+import { useLocale } from '@/components/i18n/LocaleProvider';
 
 type Ctx = { open: (trigger?: HTMLElement | null) => void };
 const SearchCtx = createContext<Ctx>({ open: () => {} });
@@ -13,7 +14,7 @@ export function useSearch() {
   return useContext(SearchCtx);
 }
 
-const INDEX = buildIndex('fr');
+const INDEXES = { fr: buildIndex('fr'), en: buildIndex('en') } as const;
 const EXAMPLES = ['01', 'force', 'gold', 'T5', 'heure dorée', 'convoi'];
 
 export function SearchProvider({ children }: { children: ReactNode }) {
@@ -50,12 +51,13 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 }
 
 function SearchDialog({ onClose }: { onClose: () => void }) {
+  const INDEX = INDEXES[useLocale()];
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const listId = useId();
-  const res = useMemo(() => search(INDEX, q), [q]);
+  const res = useMemo(() => search(INDEX, q), [q, INDEX]);
   const flat: SearchDoc[] = [...res.sheets, ...res.tools];
 
   useEffect(() => {

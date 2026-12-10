@@ -1,6 +1,6 @@
 'use client';
 
-import { tr } from '@/lib/tr';
+import { pick, tr } from '@/lib/tr';
 import { Check, Copy, Link2, Printer } from 'lucide-react';
 import { useState } from 'react';
 import type { CardSpec } from '@/lib/export/card';
@@ -28,9 +28,9 @@ export function SheetActions({ discordText, path, sheetId, title, card }: { disc
   return (
     <div className="no-print flex flex-col items-start gap-2 md:items-end">
       <div className="flex flex-wrap gap-1.5">
-        <FavoriteButton kind="sheet" id={sheetId} label={`la fiche ${sheetId}, ${title},`} />
+        <FavoriteButton kind="sheet" id={sheetId} label={pick(`la fiche ${sheetId}, ${title},`, `sheet ${sheetId}, ${tr(title)},`)} />
         <ExportPngButton build={() => ({ ...card, url: fullUrl().replace(/^https?:\/\//, '') })} />
-        <button type="button" className="btn btn-sm" onClick={() => copy(discordText.replace('{URL}', fullUrl()), 'Résumé Discord copié')}>
+        <button type="button" className="btn btn-sm" onClick={() => copy(discordText.replace('{URL}', fullUrl()), tr('Résumé Discord copié'))}>
           <Copy size={15} aria-hidden="true" />
           {tr("Résumé Discord")}
         </button>

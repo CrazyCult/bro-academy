@@ -55,6 +55,29 @@ describe('Recherche locale', () => {
     expect(search(idx, 'chaînes de production').sheets[0]?.id).toBe('06');
     expect(idx.every((d) => d.href.startsWith('/fr/'))).toBe(true);
   });
+  it('index anglais : titres traduits, liens /en/, recherche dans les deux langues', () => {
+    const en = buildIndex('en');
+    expect(en.every((d) => d.href.startsWith('/en/'))).toBe(true);
+    expect(search(en, 'gold').sheets[0]?.title).toBe('How to earn gold');
+    expect(search(en, 'warehouse').sheets[0]?.id).toBe('30');
+    expect(search(en, 'entrepôt').sheets[0]?.id).toBe('30');
+    expect(search(en, 'rebellion').sheets.map((d) => d.id)).toContain('13');
+    expect(search(en, 'naval war').tools.map((t) => t.id)).toContain('naval');
+    // Aucun titre anglais ne reste en français.
+    expect(en.filter((d) => /[éèàç]/.test(d.title)).map((d) => d.title)).toEqual([]);
+  });
+  it('toutes les fiches publiées ont un corps français et anglais, enregistrés', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const index = readFileSync('content/index.ts', 'utf8');
+    for (const lang of ['fr', 'en'] as const) {
+      const files = readdirSync(`content/${lang}`);
+      for (const s of PUBLISHED_SHEETS) {
+        const f = files.find((x) => x.startsWith(`${s.id}-`));
+        expect(f, `${lang} ${s.id}`).toBeTruthy();
+        expect(index).toContain(`'./${lang}/${f}'`);
+      }
+    }
+  });
 });
 
 describe('Codec de scénario', () => {

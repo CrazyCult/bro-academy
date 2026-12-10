@@ -1,0 +1,60 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A convoy gives personal bonuses that travel with the player. Structures are temporary, have a level from 1 to 10 and need a build site, a gold fee and then a delivery of materials. Pick the level for the use you expect over the seven days, not only for the maximum bonus.
+
+<ConvoyStructuresTable />
+
+These bonuses are added to the factors concerned, without being multiplied by the city ranking.
+
+### Slots and durations
+
+- A normal slot unlocks at player levels 25, 50 and 100; Premium adds one.
+- The build site and the finished structure each take their own slot; only one structure of each type at a time.
+- The build site must be finished within <R path="convoys.buildDays" decimals={0} /> days; the bonus then lasts <R path="convoys.bonusDays" decimals={0} /> days.
+- Spending is not refunded if you abandon it.
+
+### U29 costs
+
+<Formula>{`fee(L)        = 3 × L²                 gold
+materials(L)  = level 1 base × L²      units`}</Formula>
+
+An older build site may keep its pre-U29 quote.
+
+<ConvoyCostTable />
+
+<ConvoyMaterialsTable level={1} />
+
+</Section>
+
+<Section id="exemples" title="Worked examples" kicker="Examples">
+
+Field Hospital level 5: a fee of <ConvoyFeeAt level={5} />, and level 1 materials multiplied by 5², i.e. 25. At level 10: <ConvoyFeeAt level={10} />, materials multiplied by 100.
+
+<ConvoyMaterialsTable level={5} />
+
+Hospital level 10 in a no-loss scenario: seven continuous days at +20% on 1 energy per minute give <HospitalExtraEnergy level={10} /> extra, if the bar is never full and with no other time modifier. This scenario is not a guarantee: the <ToolLink id="amortissement-convoi" /> tool lets you enter the time spent at the cap.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+The marginal return does not grow like the cost: fees and materials follow L², the bonus follows L. A lower level can fit better, especially if you will not use the bonus all week. Compare the cost per bonus point in <ToolLink id="convoi" /> once prices are entered.
+</Advice>
+
+<Advice>
+For the academy, import your real training plan: the gain only counts for steps started during the seven active days.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Can I have two hospitals at the same time?', a: 'No: only one structure of each type at a time. The Convoys tool prevents it in the simulation basket.' },
+  { q: 'Why does the full cost show “—”?', a: 'A required material price is missing. The site invents no price and never replaces a missing price with zero; quantities are still computed.' },
+  { q: 'Is the Forward Command converted into gold?', a: 'No. The payback compares damage at equal budget; converting it into gold would depend on assumptions the site does not make.' },
+  { q: 'Full cost or cash cost?', a: 'Full cost values every required material, including those already in stock. Cash cost only counts the fees and the purchase of what is missing.' },
+]} />
+
+</Section>

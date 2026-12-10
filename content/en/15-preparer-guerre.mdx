@@ -1,0 +1,48 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Preparing a war means gathering three stocks: energy, weapons and fighters in the right place. All are worked out from the rules of sheets 08, 09 and 11.
+
+### Available energy
+
+Per fighter and per day: regeneration (<R path="energy.regenPerMinute" decimals={0} /> per minute with no bonus, i.e. 1,440 per day), plus rations (10 per day, 20 with Premium, 10 to 50 energy depending on the tier), plus drinks (<R path="energy.drinkPrice" /> gold per point, 10 minutes between two).
+
+<FoodTable />
+
+### Weapons needed
+
+Each 10-energy block burns a number of weapons set by level; drones and ships are spent in blocks of 40.
+
+<WeaponsPerBlockTable />
+
+### Before the declaration
+
+- Check that the target is neither an ally nor a protected region, and that no war already targets it.
+- Place the fighters in the staging region (sheet 31): nobody strikes in flight.
+- Keep weapons in stock: without at least one block of weapons, you cannot strike.
+- Aim for Golden Hour (17:00–18:00 UTC) to double XP and regeneration, and the weekend Gold Rush (15:00–17:00 UTC) to earn up to 100 gold per player.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- 10 fighters at level 30, one day of regeneration and 10 T1 rations each: 1,540 energy per player, i.e. 154 blocks of 5 weapons, 770 T1 weapons per player and 7,700 for the group.
+
+Draw up the full budget in <ToolLink id="budget-militaire" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Drinks cost 0.10 gold per point: during Gold Rush, 10 energy of strikes pays 1 gold, so the drink pays for itself exactly.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Should food be counted like a weapon?', a: 'No: food gives energy, weapons turn it into damage. The budget keeps the two apart.' },
+]} />
+
+</Section>

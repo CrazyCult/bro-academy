@@ -1,0 +1,71 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Regular income comes from rewards, missions and logging in. Extra income comes from progression, achievements, events and trade. Work out your **net** income rather than just the gold received.
+
+### Recurring income
+
+<DailyRewardsTable />
+
+The supply drop also includes local currency, not counted here. Totals assume seven full days and a complete login cycle; free drinks are never counted as gold received.
+
+<StreakTable />
+
+Daily missions are claimed before the UTC day changes. One asks you to spend five bars of energy, two others rotate; the target depends on your state at the start of the day.
+
+### Gold Rush
+
+<GoldRushHours />: every 10 energy spent on strikes pays 1 gold, up to <R path="goldRush.dailyCap" decimals={0} /> gold per day. Work no longer counts since U29; eligible military training strikes count. The gross maximum for a weekend is therefore twice the cap.
+
+A drink bought for <R path="energy.drinkPrice" /> gold covers one point of energy: if all the energy comes from bought drinks, the gain is cancelled by their cost even before the weapons.
+
+<GoldRushExamples />
+
+### Market and World Bank
+
+The global market sells for gold; the local market and the FX market need you to keep currencies apart. There are six continental currencies: NAM, SAM, EUC, AFR, ASI, OCE. The World Bank converts 1 gold into <R path="worldBank.fxUnitsPerGold" decimals={0} /> units of currency; that is not a guaranteed buy-back rate the other way.
+
+It also buys raw materials, under conditions: level <R path="worldBank.minLevel" decimals={0} />, at least <R path="worldBank.minQuantity" decimals={0} /> units, and a limited daily shared pool.
+
+<Formula>{`bank price /100 = clamp(0.70 × 7-day global average; 2.50; 5.00)
+proceeds        = floor(quantity × price / 100 × 100) / 100          gold`}</Formula>
+
+<BankExamples />
+
+### Other income
+
+- Level gained: <R path="progression.levelRewardPerLevel" /> × the level reached, in gold.
+- Achievements: up to <R path="daily.achievementsMaxGold" decimals={0} /> gold in total across the current categories, not recurring.
+- Referrals: gold and/or Premium by tiers. A recruit qualifies once they claim the tutorial’s Act I reward (Daily Systems and First Steps, 5 December). Entered by hand, never simulated.
+- Selling production, buying and reselling, converted wages, public offices: variable, with no fixed amount for lack of an up-to-date source.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A full week without Premium: <WeeklyGold /> gross recurring and <WeeklyGold what="drinks" />; with Premium: <WeeklyGold premium /> and <WeeklyGold premium what="drinks" />. Check it in <ToolLink id="budget-or" />.
+- Two Gold Rush days at 1,000 energy each: <GoldRushGold energy={1000} days={2} /> gross, before the cost of energy and weapons.
+- An average price of 5 gold per 100 units: a bank price of <BankPrice p100={5} />, i.e. <BankPayout quantity={1000} p100={5} /> for 1,000 units, if today’s pool allows it.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice title="Daily routine (to do yourself)">
+Supply drop, missions, training, work, today’s event and a storage check. The site claims nothing and sends no message.
+</Advice>
+
+<Advice>
+The World Bank is a buyer of last resort: compare its proceeds with the market sale net of taxes, and with your real production cost, in <ToolLink id="banque-mondiale" />.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Why separate gross and net?', a: 'Rewards are received, but bought energy, weapons and taxes cost money. Net gold removes the spending you enter; with no known spending, no net figure is guaranteed.' },
+  { q: 'What happens if I miss a day?', a: 'You get nothing that day and the login streak restarts at day 1. The Gold income tool simulates it with the numbers of the missed days.' },
+  { q: 'Does the site know how much of the World Bank pool is left?', a: 'No. No real-time data is shown without an official source: enter the pool if you know it, otherwise the result stays conditional.' },
+]} />
+
+</Section>

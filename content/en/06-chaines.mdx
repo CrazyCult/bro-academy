@@ -1,0 +1,53 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+Almost every good in the game comes out of a player’s company. The only exceptions are energy drinks, bought with gold, and the few T1 goods of the starter kit. The chain has three stages.
+
+1. **Resource Plant**: extracts one of the seven raws (grain, cotton, timber, iron, coal, copper, oil). Only it benefits from the region’s deposit bonus.
+2. **Factory**: turns one raw into a finished product — food (grain), weapons (iron), tickets (oil), from T1 to T5.
+3. **Light Industry** then **Heavy Industry**: two raws make a component; the three components make ships (Shipyard) or drones (Drone Factory).
+
+<FoundingTable />
+
+### Recipes
+
+<FactoryRawTable />
+
+<ComponentRecipeTable />
+
+<HeavyRecipeTable kind="ships" />
+
+<HeavyRecipeTable kind="drones" />
+
+A ship or a drone is worth four weapons of its tier, in damage as in material: a T1 ship holds 40 units of raw material, like four T1 weapons.
+
+### Input stores
+
+A Factory keeps its raw in the company store; Light and Heavy Industry have a separate store per input, filled and emptied one by one. A shift stops at the scarcest input: 50 iron and 15 timber only make 3 construction materials. When a store runs out mid-shift, the unspent energy stays with the worker.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- 10 T1 ships: 20 construction materials, 10 fuel, 10 electronics, i.e. 100 iron, 100 timber, 50 coal, 50 oil, 50 copper and 50 cotton.
+- 100 T3 tickets: 9,000 oil.
+
+Work out your needs, minus your stocks, in <ToolLink id="recette" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Compare making and buying: at market prices, buying the components can cost less than running a Light Industry.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Do components have a tier?', a: 'No. Only finished products (food, weapons, tickets, ships, drones) have one.' },
+  { q: 'Can a Heavy Industry change its product?', a: 'No: Shipyard or Drone Factory is chosen at founding, like the tier, and never changes.' },
+]} />
+
+</Section>

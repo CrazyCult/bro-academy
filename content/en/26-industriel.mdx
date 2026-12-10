@@ -1,0 +1,63 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A company pays off if selling its output covers inputs, wages and taxes. This guide puts sheets 04, 05, 06 and 07 together into a decision path.
+
+### 1. Pick the class
+
+<FoundingTable />
+
+A Resource Plant has no input but pays the production tax in kind (<R path="companies.productionTaxDefault" pct decimals={0} /> by default) and yields 0.9 of its output. A Factory pays no production tax but buys its raw material: its yield falls with the tier.
+
+### 2. Pay the workers
+
+- **Wage**: base + Economy × multiplier ÷ 100 per 10-energy block, rounded down to the cent, paid in the currency of the company’s country. Income tax is withheld from the wage. If your wallet cannot cover a shift, it does not start.
+- **Production share**: 10 to 100% of the output in kind, capped at what remains after the production tax.
+- **Working yourself**: no wage, the output stays in the company.
+
+A company employs up to its level in workers, at most <R path="companies.maxWorkers" decimals={0} />.
+
+### 3. Level up
+
+Each unit produced gives the company 1 EXP. A level costs 15 × n gold, the required EXP and burned iron (sheet 04).
+
+<CompanyExpTable />
+
+### 4. Keep room
+
+A full store stops the shift. Product: level × 2,000 (Resource Plant) or × 3,000 (others); a Factory’s raw material: level × 18,000 to 36,000 depending on the tier.
+
+### 5. Move or close
+
+Moving a company to your region of citizenship costs <R path="companies.move" decimals={0} /> gold. Closing refunds half the founding and upgrade costs; stocks come back within the limit of your storage.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- A base wage of 1 per 10 energy, multiplier 1, a worker with Economy 50: 1.50 per block, i.e. 15 for a 100-energy shift.
+- A T1 factory: 50 weapons sold at 2 with a 10% tax, iron at 0.05 and a wage of 15 → 100 − 10 − 25 − 15 = 50 of margin.
+
+Chain <ToolLink id="production" />, <ToolLink id="rentabilite" /> and <ToolLink id="financer-objectif" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Work out the margin per 100 energy, not per unit: energy is what is scarce, and it is what compares a Resource Plant shift with a factory shift.
+</Advice>
+
+<Advice>
+A base wage below 1 unit of currency per 10 energy is flagged “pays almost nothing” on the job board.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Where does the EXP formula come from?', a: 'The Book gives a table (levels 2, 5, 10, 50). The formula 200 or 275 × (n − 1)^1.5 matches it exactly; it stays marked provisional.' },
+  { q: 'Does fatigue reduce the wage?', a: 'Yes: beyond 10,000 energy of work per day (12,500 with Premium), units and wage follow the energy that counts.' },
+]} />
+
+</Section>

@@ -1,0 +1,57 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A contract is a barter offer between two players: two lists, what you give and what you receive. The other player has 24 h to accept or refuse; with no answer, the offer expires. You can cancel your own offer while it is open.
+
+### What can be traded
+
+Gold, the six continental currencies, the seven raws, the three components, and food, weapons, tickets, ships and drones of any tier. Energy drinks cannot be traded. Each side must give something; at most <R path="contracts.maxLines" decimals={0} /> lines per side, each item or currency only once. A 200-character note can go with the offer.
+
+### Who can trade
+
+- Both players at level <R path="contracts.minLevel" decimals={0} /> with an account at least <R path="contracts.minAccountDays" decimals={0} /> days old.
+- <R path="contracts.perDay.base" decimals={0} /> contracts sent per UTC day (<R path="contracts.perDay.premium" decimals={0} /> with Premium), including cancelled, refused or expired ones.
+- Not to yourself, nor to a player who is inactive, banned or has blocked you.
+- Embargoes apply; so do export bans, even towards a stateless player.
+
+### What it costs
+
+No tax. Instead:
+
+<CourierTable />
+
+Only the exact tier counts: without it, the contract cannot be accepted. Notary fees (5, 10, 15 or 20 gold depending on the country) are paid by **the sender**, for their country and for the other player’s; only once between citizens of the same country. A stateless side costs <R path="contracts.statelessFee" decimals={0} /> gold, burned.
+
+### On acceptance
+
+Nothing is locked while waiting. On acceptance, everything is exchanged at once or nothing is: the game rechecks holdings, storage room, embargoes and both players’ status.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- The Book’s example: a player from Türkiye (fee 10) offers 5 gold to a player from the USA (fee 15) for 10 coal and 5 iron, about 8,000 km apart. The sender pays 25 gold of notary fees; each burns a T4 ticket.
+
+The courier tier by distance also appears in <ToolLink id="voyage" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Keep a ticket of the right tier before sending or accepting: without it, the exchange fails.
+</Advice>
+
+<Caution title="Multiple accounts">
+The staff reviews unbalanced transfers; moving value to a second account breaks the rules.
+</Caution>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Can I give a gift?', a: 'No, a contract is always an exchange: each side must give something.' },
+  { q: 'Can currencies be traded by contract?', a: 'Yes, the six continental currencies. The FX market remains a separate market (sheet 07).' },
+]} />
+
+</Section>

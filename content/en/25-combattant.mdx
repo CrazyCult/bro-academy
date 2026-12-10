@@ -1,0 +1,54 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+An effective fighter maximises damage per energy and per gold. Three levers: Strength, level and weapon tier.
+
+### Strength sets damage per weapon
+
+<DamagePerWeaponTable />
+
+Each Strength point adds damage to **all** your future strikes; training costs gold and time, never energy (sheet 01). Strength also adds 3% storage per point.
+
+### Level sets the number of weapons
+
+More level means more weapons burned per block, so more damage but also more weapons to buy.
+
+### Tier sets the cost per damage
+
+At equal energy, a strike uses the same number of weapons whatever the tier: a high tier therefore does more damage per energy. The right tier depends on the price (sheet 10).
+
+### Earning XP by fighting
+
+<R path="combat.xpPer10" decimals={0} /> XP per 10 energy, five times more than work, doubled during Golden Hour. The training ground of a Military Drill event pays the same XP with no war.
+
+### A fighter’s routine
+
+1. Train Strength continuously (one session at a time).
+2. Keep a stock of weapons at the most cost-effective tier.
+3. Strike during Golden Hour; at the weekend, during Gold Rush.
+4. Use drinks when a strike matters (a close end of war).
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Level 30, Strength 100, 300 energy with T1 weapons and no bonus: <StrikeDamage /> expected damage; in T3, <StrikeDamage tier={3} />.
+
+Chain <ToolLink id="degats" />, <ToolLink id="armes" /> then <ToolLink id="entrainement" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+A Strength point is worth the same at every strike forever: in the long run, training pays more than higher-tier weapons.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does Premium raise damage?', a: 'No. It cuts training time and doubles some rewards, but touches neither damage nor prices.' },
+]} />
+
+</Section>

@@ -1,9 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const SHEETS = ['progression', 'convois', 'or', 'entreprises', 'production', 'marches', 'energie', 'degats', 'armes', 'elections', 'parlement'];
+import catalog from '../../content/catalog.json' with { type: 'json' };
+
+/** Toutes les fiches publiées et les 28 outils (phase 3 : collection complète). */
+const SHEETS = catalog.sheets.filter((x) => x.status === 'published').map((x) => x.slug);
 const TOOLS = [
   'entrainement', 'plan-competences', 'xp-niveau', 'stockage', 'convoi', 'amortissement-convoi', 'budget-or', 'financer-objectif', 'gold-rush', 'banque-mondiale',
   'entreprise', 'production', 'commerce', 'energie', 'degats', 'armes', 'sieges', 'calendrier-electoral', 'majorite',
+  'recette', 'rentabilite', 'combat-collectif', 'naval', 'budget-militaire', 'ideologies', 'infrastructures', 'entrepot', 'voyage',
 ];
 
 /** Attendre l'hydratation : l'outil actif écrit son scénario dans l'URL une fois monté. */
@@ -22,9 +26,11 @@ test('1. Accueil, fiches publiées et outils accessibles sans erreur', async ({ 
   await page.goto('/fr/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Comprends les mécaniques');
   await noGlobalOverflow(page);
+  expect(SHEETS).toHaveLength(34);
   for (const s of SHEETS) {
     await page.goto(`/fr/fiches/${s}/`);
-    await expect(page.locator('[data-tool]').first()).toBeVisible();
+    await expect(page.locator('article[data-sheet] h1')).toBeVisible();
+    if (await page.locator('[data-tool]').count()) await expect(page.locator('[data-tool]').first()).toBeVisible();
     await noGlobalOverflow(page);
   }
   for (const t of TOOLS) {
@@ -215,4 +221,53 @@ test('16. Export PNG d’une fiche et d’un résultat', async ({ page }) => {
   expect(src).toMatch(/^(blob:|data:image\/png)/);
   await dialog.getByRole('button', { name: 'Fermer' }).click();
   await expect(dialog).toHaveCount(0);
+});
+
+test('17. Version anglaise : pages, fiches, calculateurs, langue et recherche', async ({ page, isMobile }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/en/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Understand the mechanics');
+  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveCount(1);
+  for (const s of SHEETS) {
+    await page.goto(`/en/fiches/${s}/`);
+    await expect(page.locator('#comprendre')).toBeVisible();
+    await expect(page.locator('#comprendre')).not.toContainText('Comment ça fonctionne');
+  }
+  for (const t of TOOLS) {
+    await page.goto(`/en/calculateurs/${t}/`);
+    await expect(page.locator(`[data-tool="${t}"]`)).toBeVisible();
+    await expect(page.getByText('Cannot calculate with these inputs')).toHaveCount(0);
+  }
+  // Changement de langue : même page dans l'autre langue.
+  await page.goto('/en/calculateurs/degats/');
+  await hydrated(page);
+  await page.locator('a[hreflang="fr"][lang="fr"]').first().click();
+  await expect(page).toHaveURL(/\/fr\/calculateurs\/degats\//);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  // Recherche en anglais.
+  await page.goto('/en/');
+  if (isMobile) await page.getByRole('button', { name: /Search/ }).first().click();
+  else await page.keyboard.press('Control+k');
+  const box = page.getByRole('combobox');
+  await box.fill('warehouse');
+  await expect(page.getByRole('option').first()).toContainText('Storage and warehouses');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/en\/fiches\/entrepots\//);
+  expect(errors).toEqual([]);
+});
+
+test('18. Chaînes de transfert : recette → rentabilité, sièges → majorité', async ({ page }) => {
+  await page.goto('/fr/calculateurs/recette/');
+  await hydrated(page);
+  await page.getByRole('link', { name: /rentabilité de ce produit/ }).first().click();
+  await expect(page).toHaveURL(/\/fr\/calculateurs\/rentabilite\/.*de=recette/);
+  await expect(page.locator('[data-tool="rentabilite"]')).toBeVisible();
+  await expect(page.getByText(/Valeurs transmises/)).toBeVisible();
+  await page.goto('/fr/calculateurs/sieges/');
+  await hydrated(page);
+  await page.getByRole('link', { name: /Tester une loi avec ce parlement/ }).first().click();
+  await expect(page).toHaveURL(/\/fr\/calculateurs\/majorite\/.*de=sieges/);
+  await expect(page.getByTestId('majority-outcome')).toBeVisible();
 });

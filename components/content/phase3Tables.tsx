@@ -1,4 +1,5 @@
 import { fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
+import { getRenderLocale } from '@/lib/i18n';
 import { BUILDING_ORDER, companyLevelExp } from '@/lib/formulas/industry';
 import { devastation } from '@/lib/formulas/military';
 import { courierTier, travelMinutesU29 } from '@/lib/formulas/logistics';
@@ -14,13 +15,15 @@ import type { BuildingId, ComponentId } from '@/lib/rules/u29-2026-12-10';
  */
 
 type L = { lang?: Lang };
-const t = (lang: Lang | undefined, fr: string, en: string) => (lang === 'en' ? en : fr);
+/** Langue explicite (prop lang) ou, à défaut, celle de la page en cours de rendu. */
+const L_ = (lang: Lang | undefined): Lang => lang ?? (getRenderLocale() === 'en' ? 'en' : 'fr');
+const t = (lang: Lang | undefined, fr: string, en: string) => (L_(lang) === 'en' ? en : fr);
 
 const MAT: Record<string, [string, string]> = {
   grain: ['Céréales', 'Grain'], cotton: ['Coton', 'Cotton'], wood: ['Bois', 'Timber'], iron: ['Fer', 'Iron'], coal: ['Charbon', 'Coal'], copper: ['Cuivre', 'Copper'], oil: ['Pétrole', 'Oil'],
   construction: ['Matériaux de construction', 'Construction materials'], fuel: ['Carburant', 'Fuel'], electronics: ['Électronique', 'Electronics'],
 };
-const mat = (lang: Lang | undefined, k: string) => (lang === 'en' ? MAT[k]?.[1] : MAT[k]?.[0]) ?? k;
+const mat = (lang: Lang | undefined, k: string) => (L_(lang) === 'en' ? MAT[k]?.[1] : MAT[k]?.[0]) ?? k;
 const BLD: Record<BuildingId, [string, string]> = {
   hospital: ['Hôpital', 'Hospital'], school: ['École', 'School'], militaryBase: ['Base militaire', 'Military Base'], missileSystem: ['Système de missiles', 'Missile System'], industrialZone: ['Zone industrielle (OSB)', 'Industrial Zone (OSB)'], powerPlant: ['Centrale électrique', 'Power Plant'],
 };
@@ -88,7 +91,7 @@ export function FoundingTable({ lang }: L) {
   return (
     <Tbl caption={t(lang, `Fonder une entreprise (niveau ${f.minLevel}, présent dans la région)`, `Founding a company (level ${f.minLevel}, standing in the region)`)}>
       <thead><tr><th>{t(lang, 'Classe', 'Class')}</th><th>{t(lang, 'Produit', 'Makes')}</th><th className="n">Gold</th><th>{t(lang, 'Où', 'Where')}</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r[0]}><td>{lang === 'en' ? r[1] : r[0]}</td><td>{r[3]}</td><td className="n">{r[2]}</td><td>{r[4]}</td></tr>)}</tbody>
+      <tbody>{rows.map((r) => <tr key={r[0]}><td>{L_(lang) === 'en' ? r[1] : r[0]}</td><td>{r[3]}</td><td className="n">{r[2]}</td><td>{r[4]}</td></tr>)}</tbody>
     </Tbl>
   );
 }
@@ -113,11 +116,11 @@ export function BuildingsTable({ lang }: L) {
       <tbody>
         {BUILDING_ORDER.map((id) => (
           <tr key={id}>
-            <td>{lang === 'en' ? BLD[id][1] : BLD[id][0]}</td>
+            <td>{L_(lang) === 'en' ? BLD[id][1] : BLD[id][0]}</td>
             <td className="n">{b[id].gold}</td>
             {b[id].raws.map((q, k) => <td key={k} className="n">{q}</td>)}
             <td className="n">{b[id].electricity > 0 ? `+${b[id].electricity}` : b[id].electricity}</td>
-            <td>{lang === 'en' ? IDX[b[id].index]?.[1] : IDX[b[id].index]?.[0]}</td>
+            <td>{L_(lang) === 'en' ? IDX[b[id].index]?.[1] : IDX[b[id].index]?.[0]}</td>
           </tr>
         ))}
       </tbody>
@@ -162,7 +165,7 @@ export function IdeologyEffectsTable({ lang }: L) {
 
 export function LawsTable({ category, lang }: L & { category: LawCategory | LawCategory[] }) {
   const cats = Array.isArray(category) ? category : [category];
-  const l = lang ?? 'fr';
+  const l = L_(lang);
   const rows = LAWS.filter((x) => cats.includes(x.category));
   return (
     <Tbl caption={cats.map((c) => CATEGORY_LABELS[c][l]).join(' · ')}>
@@ -182,7 +185,7 @@ export function LawsTable({ category, lang }: L & { category: LawCategory | LawC
 }
 
 export function RegimesTable({ lang }: L) {
-  const l = lang ?? 'fr';
+  const l = L_(lang);
   const fields: [keyof (typeof REGIMES)[number], string, string][] = [
     ['head', 'Chef de l’État', 'Head of state'], ['cabinet', 'Cabinet', 'Cabinet'], ['elections', 'Élections', 'Elections'], ['laws', 'Lois', 'Laws'], ['direct', 'Adoption directe', 'Direct enactment'], ['salary', 'Salaires (base)', 'Salaries (base)'], ['specials', 'Particularités', 'Specifics'], ['enter', 'Entrée', 'How it begins'], ['leave', 'Sortie', 'How it ends'],
   ];
@@ -198,7 +201,7 @@ export function RegimesTable({ lang }: L) {
 }
 
 export function OfficesTable({ lang }: L) {
-  const l = lang ?? 'fr';
+  const l = L_(lang);
   return (
     <Tbl caption={t(lang, 'Pouvoirs directs des offices (démocratie)', 'Direct powers of offices (democracy)')}>
       <thead><tr><th>{t(lang, 'Office', 'Office')}</th><th>{t(lang, 'Pouvoirs', 'Powers')}</th><th>{t(lang, 'Limites', 'Limits')}</th></tr></thead>

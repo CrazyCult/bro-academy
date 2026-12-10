@@ -1,0 +1,43 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+The local market is paid in local currency, the global market in gold. Each sale is taxed by the country concerned, at a rate between <R path="market.tax.minRate" pct decimals={0} /> and <R path="market.tax.maxRate" pct decimals={0} />.
+
+<Formula>{`tax = ⌊ amount × rate ⌋ to the cent, minimum 0.01 if the rate is positive`}</Formula>
+
+<TaxExamples />
+
+### Who pays what
+
+- Local market: the seller pays their country’s income tax.
+- Global market: the seller pays their country’s export tax; the buyer pays, on top of the price, their own country’s import tax.
+- An active trade agreement brings the import tax down to zero.
+- A stateless player pays a <R path="market.frontierLevy" pct decimals={0} /> levy.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Buy 100 units at 1 and resell them at 1.30 on the local market with a 10% tax: the tax takes 13 gold, leaving a margin of 17. The break-even price and the exact margin are in <ToolLink id="commerce" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+Always reason on the break-even price including taxes. A small price gap quickly vanishes between the import tax and the export tax.
+</Advice>
+
+<Advice title="No automation">
+The site computes; it buys and sells nothing. No trading bot is offered.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Does the site show prices?', a: 'No. No real-time price is fetched: enter the prices you see in game.' },
+  { q: 'What about the FX market?', a: 'Currency conversions are still to be documented; the World Bank is covered in the How to earn gold sheet.' },
+]} />
+
+</Section>

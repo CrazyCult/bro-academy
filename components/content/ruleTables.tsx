@@ -120,7 +120,7 @@ export function TrainingExamplesTable() {
           if (!r.ok) return null;
           return (
             <tr key={`${c.from}-${c.to}-${c.premium}`}>
-              <td>{tr("Force ")}{c.from} → {c.to}, Éducation {c.education}{c.premium ? tr(', Premium') : ''}</td>
+              <td>{tr("Force ")}{c.from} → {c.to}, {tr('Éducation')} {c.education}{c.premium ? tr(', Premium') : ''}</td>
               <td className="n">{r.value.result.points}</td>
               <td className="n">{fmtGold(r.value.result.cost)}{tr(" gold")}</td>
               <td className="n">{fmtDuration(r.value.result.seconds)}</td>
@@ -141,7 +141,7 @@ export function StorageBaseTable() {
         {STORAGE_FAMILIES.map((f) => (
           <tr key={f}>
             <td>{tr(STORAGE_FAMILY_LABELS[f])}</td>
-            {base[f].length === 1 ? <td className="n" colSpan={5} style={{ textAlign: 'left' }}>{fmtInt(base[f][0] ?? 0)} (tous tiers)</td> : base[f].map((b, k) => <td key={k} className="n">{fmtInt(b)}</td>)}
+            {base[f].length === 1 ? <td className="n" colSpan={5} style={{ textAlign: 'left' }}>{fmtInt(base[f][0] ?? 0)} {tr("(tous tiers)")}</td> : base[f].map((b, k) => <td key={k} className="n">{fmtInt(b)}</td>)}
           </tr>
         ))}
       </tbody>
@@ -161,7 +161,7 @@ export function ConvoyStructuresTable() {
           const sign = t === 'academy' ? '−' : '+';
           return (
             <tr key={t}>
-              <td><strong>{STRUCTURE_LABELS[t].name}</strong><div className="meta">{STRUCTURE_LABELS[t].effect}</div></td>
+              <td><strong>{tr(STRUCTURE_LABELS[t].name)}</strong><div className="meta">{tr(STRUCTURE_LABELS[t].effect)}</div></td>
               <td className="n">{sign}{fmtPct(b, 1)}</td>
               <td className="n">{sign}{fmtPct(b * 5, 0)}</td>
               <td className="n">{sign}{fmtPct(b * 10, 0)}</td>
@@ -194,7 +194,7 @@ export function ConvoyMaterialsTable({ level = 1 }: { level?: number }) {
         {STRUCTURE_ORDER.map((t) => {
           const mats = convoyMaterials(rs, t, level);
           return (
-            <tr key={t}><td>{STRUCTURE_LABELS[t].short}</td>{MATERIAL_ORDER.map((m) => <td key={m} className="n">{fmtInt(mats[m])}</td>)}</tr>
+            <tr key={t}><td>{tr(STRUCTURE_LABELS[t].short)}</td>{MATERIAL_ORDER.map((m) => <td key={m} className="n">{fmtInt(mats[m])}</td>)}</tr>
           );
         })}
       </tbody>
@@ -227,7 +227,7 @@ export function DailyRewardsTable() {
     <Tbl caption="Revenus récurrents (gold), sept jours complets et cycle de connexion complet">
       <thead><tr><th>{tr("Source")}</th><th className="n">{tr("Sans Premium")}</th><th className="n">{tr("Premium")}</th></tr></thead>
       <tbody>
-        {rows.map(([l, v]) => <tr key={l}><td>{l}</td><td className="n">{fmtGold(v)}</td><td className="n">{fmtGold(v * m)}</td></tr>)}
+        {rows.map(([l, v]) => <tr key={l}><td>{tr(l)}</td><td className="n">{fmtGold(v)}</td><td className="n">{fmtGold(v * m)}</td></tr>)}
       </tbody>
       <tfoot>
         <tr><td>{tr("Total hebdomadaire hors autres activités")}</td><td className="n">{a ? fmtGold(a.recurring) : '—'}</td><td className="n">{b ? fmtGold(b.recurring) : '—'}</td></tr>

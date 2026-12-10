@@ -1,0 +1,50 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+### Fixed appointments
+
+- **Golden Hour**, every day <GoldenHour />: work and war XP ×2, regeneration ×2. Fixed rewards (supply drop, missions) do not double.
+- **Gold Rush**, Saturday and Sunday <GoldRushHours />: every 10 energy of strikes pays 1 gold, up to 100 gold per player per day. Work pays nothing.
+- **Press awards**, every Monday at 00:00 UTC: <R path="press.weeklyAward.journalist" decimals={0} /> gold to the journalist of the week, <R path="press.weeklyAward.newspaper" decimals={0} /> to the owner of the newspaper of the week (sheet 34).
+
+### Live events
+
+Started by hand by the staff, one at a time, for 1 hour to 7 days. The whole server pushes a single counter towards a goal.
+
+<LiveEventsTable />
+
+### Rewards
+
+- Goal reached: every contributor gets the event’s gold and Premium days (up to <R path="liveEvents.maxRewards.gold" decimals={0} /> gold and <R path="liveEvents.maxRewards.premiumDays" decimals={0} /> days), the Top 3 an extra bonus.
+- At least half: a consolation of <R path="liveEvents.consolation" pct decimals={0} /> of the gold, with no Premium or bonus (unless the staff turned it off).
+- Less than half: nothing.
+- Major event: you must have contributed at least 1/1000 of the goal; the Top 3 get a medal if the goal is reached.
+
+Reaching the goal early does not end the event: the ranking goes on until the end.
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Military Drill: burning 10 T5 weapons counts as much as 100 T1 weapons (material content 100 against 10).
+- On a major goal of 100,000, you must contribute at least 100 to be rewarded.
+
+Assess a Gold Rush weekend in <ToolLink id="gold-rush" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+A Military Drill training ground counts for Gold Rush and for the energy mission: handy on a weekend with no war.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Do I need to sign up?', a: 'No: every counted action is added as soon as it settles, auto mode included.' },
+  { q: 'Does a cancelled event pay?', a: 'No. An event ended early by the staff settles normally.' },
+]} />
+
+</Section>

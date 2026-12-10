@@ -16,7 +16,7 @@ function Tbl({ children, caption }: { children: React.ReactNode; caption: string
   return (
     <div className="scroll-x my-4 rounded-xl border border-line bg-surface" style={{ maxWidth: '100%' }}>
       <table className="tbl">
-        <caption className="meta px-3 pt-2 text-left">{caption}</caption>
+        <caption className="meta px-3 pt-2 text-left">{tr(caption)}</caption>
         {children}
       </table>
     </div>
@@ -31,7 +31,7 @@ export function UpgradeCostTable({ to = 10 }: { to?: number }) {
   let gold = 0;
   let burn = 0;
   return (
-    <Tbl caption="Coût d’amélioration par niveau (hors EXP d’entreprise, non chiffrée)">
+    <Tbl caption="Coût d’amélioration par niveau (EXP d’entreprise : tableau suivant)">
       <thead><tr><th className="n">{tr("Vers le niveau")}</th><th className="n">{tr("Gold")}</th><th className="n">{tr("Unités brûlées")}</th><th className="n">{tr("Cumul gold depuis 1")}</th><th className="n">{tr("Cumul brûlé depuis 1")}</th></tr></thead>
       <tbody>
         {rows.map((n) => {
@@ -48,7 +48,7 @@ export function UpgradeCostTable({ to = 10 }: { to?: number }) {
 export function UpgradeTotal({ from, to, what = 'gold' }: { from: number; to: number; what?: 'gold' | 'burn' }) {
   const r = companyUpgrade(rs, { kind: 'factory', ironMine: false, tier: 1, from, to, materialPrice: null });
   if (!r.ok) throw new Error('UpgradeTotal : entrée invalide');
-  return <Num>{what === 'gold' ? `${fmtGold(r.value.result.gold)} gold` : `${fmtInt(r.value.result.burn)} unités`}</Num>;
+  return <Num>{what === 'gold' ? `${fmtGold(r.value.result.gold)} gold` : tr(`${fmtInt(r.value.result.burn)} unités`)}</Num>;
 }
 
 export function CompanyStoresTable() {
@@ -98,7 +98,7 @@ export function SkillMultiplierTable({ profiles = [[1, 0, 0], [10, 25, 25], [25,
 
 export function FatigueTable({ energies = [10000, 12500, 15000, 20000, 30000] }: { energies?: number[] }) {
   return (
-    <Tbl caption="Énergie de travail effective dans la journée (courbe Formula Reference, statut : conflit de sources)">
+    <Tbl caption="Énergie de travail effective dans la journée (courbe confirmée par Energy & Work)">
       <thead><tr><th className="n">{tr("Énergie dépensée")}</th><th className="n">{tr("Effective")}</th><th className="n">{tr("Effective Premium")}</th></tr></thead>
       <tbody>
         {energies.map((e) => <tr key={e}><td className="n">{fmtInt(e)}</td><td className="n">{fmtInt(effectiveEnergy(rs, e, false))}</td><td className="n">{fmtInt(effectiveEnergy(rs, e, true))}</td></tr>)}
@@ -233,7 +233,7 @@ export function SeatExampleTable({ seats = 20, threshold = 0 }: { seats?: number
       <thead><tr><th>{tr("Parti")}</th><th className="n">{tr("Voix")}</th><th className="n">{tr("Quota")}</th><th className="n">{tr("Sièges entiers")}</th><th className="n">{tr("Reste")}</th><th className="n">{tr("Total")}</th></tr></thead>
       <tbody>
         {r.rows.map((x) => (
-          <tr key={x.name}><td>{x.name}</td><td className="n">{x.votes}</td><td className="n">{fmtNum(x.quota, 3)}</td><td className="n">{x.automatic}</td><td className="n">{fmtNum(x.remainder, 3)}{x.remainderSeat ? ' +1' : ''}</td><td className="n"><strong>{x.seats}</strong></td></tr>
+          <tr key={x.name}><td>{tr(x.name)}</td><td className="n">{x.votes}</td><td className="n">{fmtNum(x.quota, 3)}</td><td className="n">{x.automatic}</td><td className="n">{fmtNum(x.remainder, 3)}{x.remainderSeat ? ' +1' : ''}</td><td className="n"><strong>{x.seats}</strong></td></tr>
         ))}
       </tbody>
     </Tbl>
@@ -247,7 +247,7 @@ export function LawRulesTable() {
   return (
     <Tbl caption="Majorités requises selon le type de vote">
       <thead><tr><th>{tr("Type")}</th><th>{tr("Règle")}</th></tr></thead>
-      <tbody>{order.map((k) => <tr key={k}><td><strong>{LAW_RULES[k].label}</strong></td><td>{LAW_RULES[k].detail}</td></tr>)}</tbody>
+      <tbody>{order.map((k) => <tr key={k}><td><strong>{tr(LAW_RULES[k].label)}</strong></td><td>{tr(LAW_RULES[k].detail)}</td></tr>)}</tbody>
     </Tbl>
   );
 }

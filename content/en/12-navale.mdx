@@ -1,0 +1,52 @@
+<Section id="comprendre" title="How it works" kicker="Understand">
+
+A naval war is declared by sea: any coastal region can attack another on the same sea, **at any distance**, without a shared border. It is played in two 24 h phases.
+
+### 1. Landing
+
+- Ships only, on both sides. A ship strikes like 4 weapons of its tier.
+- Ships are spent in whole blocks of <R path="combat.heavyBlock" decimals={0} /> energy (at least one); the number of ships per block follows the same level rule as weapons.
+- **Attackers strictly ahead**: the assault opens; the attacker starts with a head start of ⌊(A − D) / 2⌋ damage, the defender at zero.
+- **Tie or defenders ahead**: the landing is repelled, the war stops and nothing is razed.
+
+### 2. Assault
+
+Weapons or drones, under land rules. Attackers strike from their coastal region, defenders from the target. Win: the region is taken. Loss: the **attacker’s coastal region** is razed.
+
+### Ships
+
+Built by a Shipyard (Heavy Industry, coastal regions only) from the three components; tradeable on the market.
+
+<HeavyRecipeTable kind="ships" />
+
+</Section>
+
+<Section id="exemples" title="Examples" kicker="Examples">
+
+- Landing 90,000 against 50,000: the assault opens with a 20,000 head start for the attacker.
+- Landing 50,000 against 50,000: repelled, no building lost.
+
+Simulate both phases in <ToolLink id="naval" />.
+
+</Section>
+
+<Section id="conseils" title="Practical advice" kicker="Advice">
+
+<Advice>
+The landing’s head start is only half the gap: the assault still has to be won. Keep weapons or drones for the second phase.
+</Advice>
+
+<Advice>
+Ships are spent in whole blocks of 40: with 70 energy, only one block goes out. Adjust your energy in multiples of 40.
+</Advice>
+
+</Section>
+
+<Section id="faq" title="Frequently asked questions" kicker="FAQ">
+
+<Faq items={[
+  { q: 'Are drones used in the landing?', a: 'No: the landing is ships only; drones are for the assault and for land wars.' },
+  { q: 'What does the attacker risk?', a: 'Nothing if the landing fails; their coastal region is razed if they lose the assault.' },
+]} />
+
+</Section>
