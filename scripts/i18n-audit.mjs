@@ -13,7 +13,7 @@ const pages = [];
 const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + p.replace(/^out\//, '').replace(/index\.html$/, '')); } };
 walk('out/en');
 
-const FR = /[éèêàçùœâîôûëïÉÈÀÇ]|(?:^|[\s(])(?:[ldnsjc]|qu)’|\b(le|la|les|des|du|une|et|pour|avec|sans|dans|sur|par|est|sont|jours?|niveau|énergie|sièges?|armes?|coût|prix|selon|entre|ou|aux?|fiches?|simuler|outils?|calculateurs?|scénarios?|joueurs?|matières?|parti|partis|voix|oui|tous|toutes|moins|mon|ma|mes|ton|ta|tes|cette|ces|qui|quand|pas|au|en|ne|un|il|elle|si|depuis|avant|après|jusqu|chaque|aucun|aucune)\b/i;
+const FR = /[éèêàçùœâîôûëïÉÈÀÇ]|(?:^|[\s(])(?:[ldnsjc]|qu)’|\b(le|la|les|des|du|une|et|pour|avec|sans|dans|sur|par|est|sont|jours?|niveau|énergie|sièges?|armes?|coût|prix|selon|entre|ou|aux?|fiches?|simuler|outils?|calculateurs?|scénarios?|joueurs?|matières?|parti|partis|voix|oui|tous|toutes|moins|mon|ma|mes|ton|ta|tes|cette|ces|qui|quand|pas|au|en|ne|un|il|elle|si|depuis|avant|après|jusqu|chaque|aucun|aucune|de|que|voir|tout|loi|lois|votants|seuil|favori|calculer|victoires?|ordinaire|fictifs?|hypothèse|décompte|j|h|min|sem|mois|ans?|cible|actuel|actuelle|prochain|prochaine|gagner|dépenser|joueur|région|régions|pays|ville|nombre|valeur|valeurs|taux|taxe|taxes|vente|achat|marché|ligne|lignes|ajouter|retirer|copier|imprimer|partager|enregistrer|charger|réinitialiser|exemple|résultat|résultats|entrée|entrées|sortie)\b/i;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const found = new Map();

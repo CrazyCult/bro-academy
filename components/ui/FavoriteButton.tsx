@@ -19,7 +19,7 @@ export function FavoriteButton({ kind, id, label }: { kind: Favorite['kind']; id
       onClick={() => toggleFavorite(kind, id)}
     >
       <Star size={16} aria-hidden="true" fill={on ? 'var(--accent-solid)' : 'none'} style={{ color: on ? 'var(--accent)' : undefined }} />
-      <span className="hidden sm:inline">{on ? 'Favori' : 'Favori'}</span>
+      <span className="hidden sm:inline">{tr('Favori')}</span>
     </button>
   );
 }

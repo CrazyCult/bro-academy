@@ -526,7 +526,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
           <span className="text-muted">{t(getRenderLocale(), 'shell.noResult')}</span>
         )}
         <span className="text-muted">
-          Sources :{' '}
+          {tr('Sources :')}{' '}
           {(calcA.ok ? calcA.value.sourceIds : []).map((id, k, arr) => (
             <span key={id}>
               <a href={SOURCES[id].url} className="underline underline-offset-2" rel="noopener noreferrer">

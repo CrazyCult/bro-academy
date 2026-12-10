@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 /**
  * Export PNG Discord (Partie A §13, Partie B §12) — rendu canvas déterministe, sans IA.
  * Gabarit portrait 1200 × 1600, padding 64, fond uni, corps ≥ 28 px.
@@ -113,14 +114,14 @@ function drawFooter(ctx: Ctx, s: CardSpec) {
   ctx.fillRect(pad, h - pad - 92, w - 2 * pad, 2);
   ctx.font = f(24);
   ctx.fillStyle = C.muted;
-  const src = wrap(ctx, `Sources : ${s.sources}`, w - 2 * pad).slice(0, 2);
+  const src = wrap(ctx, `${tr('Sources :')} ${s.sources}`, w - 2 * pad).slice(0, 2);
   src.forEach((l, i) => ctx.fillText(l, pad, h - pad - 54 + i * 30));
   ctx.font = f(24, 700);
   ctx.fillStyle = C.accent;
   ctx.fillText(s.url, pad, h - pad + 12);
   ctx.font = f(22);
   ctx.fillStyle = C.muted;
-  const note = 'Guide communautaire non officiel';
+  const note = tr('Guide communautaire non officiel');
   ctx.fillText(note, w - pad - ctx.measureText(note).width, h - pad + 12);
 }
 

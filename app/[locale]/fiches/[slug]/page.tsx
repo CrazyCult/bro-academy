@@ -44,7 +44,7 @@ export default async function SheetPage({ params }: { params: Promise<{ locale: 
   const outdated = sheet.ruleset !== rs.id || sheet.status === 'outdated';
   const discord = [
     `**BRO Academy · ${tr('FICHE')} ${sheet.id} — ${tr(sheet.title)}** (${tr(rs.label)})`,
-    ...facts.map((f) => `• ${f.value} ${tr(f.unit)} — ${tr(f.label)}`),
+    ...facts.map((f) => `• ${tr(f.value)} ${tr(f.unit)} — ${tr(f.label)}`),
     `${tr('Calculateurs')} : ${tools.map((t) => tr(t.title)).join(', ')}`,
     `{URL}`,
     `${tr('Guide communautaire non officiel')} · ${tr('référentiel')} ${tr(rs.gameVersion)}`,
@@ -90,7 +90,7 @@ export default async function SheetPage({ params }: { params: Promise<{ locale: 
               title: tr(sheet.title),
               subtitle: tr(sheet.subtitle),
               panels: [
-                { title: tr('Repères clés'), rows: facts.map((f) => ({ label: tr(f.label), value: `${f.value} ${tr(f.unit)}` })) },
+                { title: tr('Repères clés'), rows: facts.map((f) => ({ label: tr(f.label), value: `${tr(f.value)} ${tr(f.unit)}` })) },
                 { title: tr('Calculateurs'), text: tools.map((t) => `${tr(t.title)} : ${tr(t.benefit)}.`) },
                 { title: tr('À retenir'), text: [tr(sheet.summary)] },
               ],

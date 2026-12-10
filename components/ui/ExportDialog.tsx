@@ -69,7 +69,7 @@ function ExportDialog({ spec, onClose }: { spec: CardSpec; onClose: () => void }
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
             <h2 className="h3 m-0">{tr("Image PNG pour Discord")}</h2>
-            <p className="meta m-0">1200 × 1600 px · {images ? `${images.length} carte${images.length > 1 ? 's' : ''}` : 'rendu en cours…'}</p>
+            <p className="meta m-0">1200 × 1600 px · {images ? tr(`${images.length} carte${images.length > 1 ? 's' : ''}`) : tr('rendu en cours…')}</p>
           </div>
           <button ref={closeBtn} type="button" className="btn btn-sm btn-ghost" onClick={onClose} aria-label={tr("Fermer")}>
             <X size={16} aria-hidden="true" />
