@@ -81,7 +81,7 @@ export const ideologyDef: ToolDef<IdeologyInput, IdeologyResult> = {
   Inputs,
   Results,
   formula: ['Nationalisme +0,10 au bonus de frappe', 'Socialisme +0,15 au facteur industriel', 'Libéralisme −0,15 au temps d’entraînement (plancher 1/10)', 'Conservatisme +0,25 à la régénération'].join('\n'),
-  compare: (r) => r.rows.slice(1).map((x) => ({ id: `u-${x.id}`, label: `Unités (${tr(IDEOLOGY_LABELS[x.id])})`, value: x.units, format: (n: number) => fmtNum(n, 2), kind: 'gain' as const })),
+  compare: (r) => r.rows.slice(1).map((x) => ({ id: `u-${x.id}`, label: `${tr('Unités')} (${tr(IDEOLOGY_LABELS[x.id])})`, value: x.units, format: (n: number) => fmtNum(n, 2), kind: 'gain' as const })),
   copy: (r) => ({ inputs: `facteur industriel ×${fmtNum(r.mIndustry, 3)}`, outputs: r.rows.map((x) => `${tr(IDEOLOGY_LABELS[x.id])} ${fmtNum(x.units, 1)} u.`).join(' ; ') }),
   summary: () => 'Comparaison des quatre idéologies.',
   labels: { industry: 'industrie', electricity: 'électricité', crown: 'couronne', workshopLevel: 'atelier', baseUnits: 'unités', trainingSeconds: 'entraînement', trainingCut: 'réductions', regenBonus: 'régénération', damageBonus: 'bonus de frappe', baseDamage: 'dégâts' },

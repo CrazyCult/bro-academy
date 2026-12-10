@@ -160,7 +160,7 @@ function Results({ r: calc, input: i }: { r: { result: TrainingResult }; input: 
         >
           <BarList
             bars={r.eduComparison.map((e) => ({
-              label: `Éducation ${e.education}${e.education === i.education ? tr(' · actuelle') : ''}`,
+              label: `${tr('Éducation')} ${e.education}${e.education === i.education ? tr(' · actuelle') : ''}`,
               value: e.seconds,
               display: fmtDuration(e.seconds),
               highlight: e.education === i.education,

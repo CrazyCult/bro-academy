@@ -1,4 +1,4 @@
-import { getRenderLocale, setRenderLocale, type Locale } from '@/lib/i18n';
+import { setRenderLocale, type Locale } from '@/lib/i18n';
 import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { ProfilePage } from '@/components/content/ProfilePage';

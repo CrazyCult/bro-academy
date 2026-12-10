@@ -48,12 +48,12 @@ function Results({ r: calc, input: i }: { r: { result: MajorityResult }; input: 
         <Icon size={28} aria-hidden="true" style={{ color: r.passes ? 'var(--positive)' : 'var(--danger)' }} />
         <div>
           <div className="result-secondary" data-testid="majority-outcome">{r.passes ? tr('Adoptée') : tr('Rejetée')}{tr(" avec ces votes")}</div>
-          <div className="meta">{r.explanation}</div>
+          <div className="meta">{tr(r.explanation)}</div>
         </div>
       </div>
       <MetricGrid cols={3}>
         <ResultMetric label={tr("Oui nécessaires")} value={fmtInt(r.yesNeeded)} sub={`${r.margin >= 0 ? '+' : '−'}${fmtInt(Math.abs(r.margin))} par rapport aux Oui saisis`} tone={r.margin >= 0 ? 'positive' : 'danger'} />
-        <ResultMetric label={tr("Votants éligibles")} value={fmtInt(r.voters)} sub={`${i.seats - i.vacant} sièges occupés${i.president ? tr(' + président') : ''}`} />
+        <ResultMetric label={tr("Votants éligibles")} value={fmtInt(r.voters)} sub={`${tr(`${i.seats - i.vacant} sièges occupés`)}${i.president ? tr(' + président') : ''}`} />
         <ResultMetric label={tr("N’ont pas voté")} value={fmtInt(r.notVoted)} />
       </MetricGrid>
       {r.certain ? (
@@ -83,7 +83,7 @@ export const majorityDef: ToolDef<MajorityInput, MajorityResult> = {
     inputs: `${LAW_RULES[i.rule].label}, ${i.seats} sièges (${i.vacant} vacants)${i.president ? tr(' + président') : ''} ; Oui ${i.yes}, Non ${i.no}, Abst. ${i.abstain}`,
     outputs: `${r.passes ? tr('adoptée') : tr('rejetée')} ; ${r.yesNeeded} Oui nécessaires`,
   }),
-  summary: (r) => `${r.passes ? tr('Adoptée') : tr('Rejetée')} ; ${r.yesNeeded} Oui nécessaires.`,
+  summary: (r) => `${r.passes ? 'Adoptée' : 'Rejetée'} ; ${r.yesNeeded} Oui nécessaires.`,
   labels: { rule: 'type de loi', seats: 'sièges', president: 'président', vacant: 'vacants', yes: 'Oui', no: 'Non', abstain: 'abstentions' },
 };
 

@@ -46,7 +46,7 @@ function Inputs({ value: v, onChange }: { value: WarehouseInput; onChange: (n: W
                   <span className="sr-only">{tr("Nom de la ligne ")}{k + 1}</span>
                   <input className="field" value={it.label} maxLength={40} onChange={(e) => setItem(k, { label: e.target.value })} />
                 </label>
-                <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${it.label || `${tr('la ligne')} ${k + 1}`}`} onClick={() => set({ items: v.items.filter((_, j) => j !== k) })} disabled={v.items.length <= 1}>
+                <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${tr(it.label) || `${tr('la ligne')} ${k + 1}`}`} onClick={() => set({ items: v.items.filter((_, j) => j !== k) })} disabled={v.items.length <= 1}>
                   <Trash2 size={15} aria-hidden="true" />
                 </button>
               </div>

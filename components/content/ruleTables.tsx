@@ -19,7 +19,7 @@ function Tbl({ children, caption }: { children: React.ReactNode; caption: string
   return (
     <div className="scroll-x my-4 rounded-xl border border-line bg-surface" style={{ maxWidth: '100%' }}>
       <table className="tbl">
-        <caption className="meta px-3 pt-2 text-left">{caption}</caption>
+        <caption className="meta px-3 pt-2 text-left">{tr(caption)}</caption>
         {children}
       </table>
     </div>
@@ -62,7 +62,7 @@ export function LevelUnlocksTable() {
       <thead><tr><th className="n">{tr("Niveau")}</th><th>{tr("Déblocage")}</th><th className="n">{tr("Énergie max")}</th></tr></thead>
       <tbody>
         {rs.progression.unlocks.value.map((u) => (
-          <tr key={u.level}><td className="n">{u.level}</td><td>{u.label}</td><td className="n">{energyMax(rs, u.level)}</td></tr>
+          <tr key={u.level}><td className="n">{u.level}</td><td>{tr(u.label)}</td><td className="n">{energyMax(rs, u.level)}</td></tr>
         ))}
       </tbody>
     </Tbl>

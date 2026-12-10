@@ -66,7 +66,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 id="tools-h" className="micro m-0 text-muted">{tr("Que veux-tu calculer ?")}</h2>
           <Link href={`/${getRenderLocale()}/calculateurs/`} className="text-[13.5px] font-semibold text-accent underline-offset-2 hover:underline">
-            Tous les calculateurs ({PUBLISHED_TOOLS.length})
+            {tr('Tous les calculateurs')} ({PUBLISHED_TOOLS.length})
           </Link>
         </div>
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
@@ -106,7 +106,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <p className="m-0 text-[14.5px] font-semibold">{tr(c.title)}</p>
               <p className="meta m-0 mb-2">{fmtDateIso(c.date)}{tr(" · fiches ")}{c.sheets.join(', ')}</p>
               <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[13.5px]">
-                {c.items.slice(1, 4).map((i) => <li key={i}>{i}</li>)}
+                {c.items.slice(1, 4).map((i) => <li key={i}>{tr(i)}</li>)}
               </ul>
               <Link href={`/${getRenderLocale()}/mises-a-jour/`} className="mt-2 inline-block text-[13.5px] font-semibold text-accent underline-offset-2 hover:underline">{tr("Journal complet")}</Link>
             </div>

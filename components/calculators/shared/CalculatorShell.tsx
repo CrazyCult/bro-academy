@@ -81,10 +81,23 @@ function fmtMetric(m: CompareMetric): string {
   return m.value === null ? '—' : `${m.format(m.value)}${m.unit ? ` ${tr(m.unit)}` : ''}`;
 }
 
+/** Noms d'exemple (lignes, groupes, partis) traduits dans la langue de la page ; les autres valeurs restent intactes. */
+function localizeExample<T>(v: T): T {
+  if (getRenderLocale() === 'fr') return v;
+  const walk = (x: unknown, key?: string): unknown => {
+    if (typeof x === 'string') return key === 'label' || key === 'name' ? tr(x) : x;
+    if (Array.isArray(x)) return x.map((y) => walk(y));
+    if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, walk(y, k)]));
+    return x;
+  };
+  return walk(v) as T;
+}
+
 export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const locale = useLocale();
   const uid = useId().replace(/[:«»]/g, '');
-  const [a, setA] = useState<I>(def.defaults);
+  const defaults = useMemo(() => localizeExample(def.defaults), [def.defaults]);
+  const [a, setA] = useState<I>(defaults);
   const [b, setB] = useState<I | null>(null);
   const [editing, setEditing] = useState<'A' | 'B'>('A');
   const [invalid, setInvalid] = useState<Record<string, boolean>>({});
@@ -157,7 +170,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
 
   useEffect(() => {
     if (!calcCurrent.ok) return;
-    const t = setTimeout(() => setAnnounce(def.summary(calcCurrent.value.result, current)), 900);
+    const t = setTimeout(() => setAnnounce(tr(def.summary(calcCurrent.value.result, current))), 900);
     return () => clearTimeout(t);
   }, [calcCurrent, current, def]);
 
@@ -240,7 +253,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   };
 
   const reset = () => {
-    setA(def.defaults);
+    setA(defaults);
     setB(null);
     setEditing('A');
     setLinkIssue(null);
@@ -261,7 +274,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const loadSaved = (s: SavedScenario): string | null => {
     const pa = def.schema.safeParse(s.a);
     const pb = s.b === undefined ? null : def.schema.safeParse(s.b);
-    if (!pa.success || (pb && !pb.success)) return 'Scénario illisible : il a été enregistré avec une version différente de l’outil.';
+    if (!pa.success || (pb && !pb.success)) return tr('Scénario illisible : il a été enregistré avec une version différente de l’outil.');
     setA(pa.data);
     setB(pb && pb.success ? pb.data : null);
     setEditing('A');
@@ -275,12 +288,12 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const Results = def.Results;
   const Actions = def.Actions;
   const headingId = `${uid}-title`;
-  const originLabel = { example: 'Exemple', link: received ? `Reçu de ${received}` : 'Lien partagé', saved: 'Scénario enregistré', profile: 'Mon profil' }[origin];
+  const originLabel = { example: tr('Exemple'), link: received ? `${tr('Reçu de')} ${tr(received)}` : tr('Lien partagé'), saved: tr('Scénario enregistré'), profile: tr('Mon profil') }[origin];
   const originText = {
     example: tr(def.exampleNote),
     link: received ? tr('Valeurs transmises par l’autre outil : vérifie-les avant de conclure.') : t(getRenderLocale(), 'shell.loadedFromLink'),
     saved: t(getRenderLocale(), 'shell.loadedLocal'),
-    profile: 'Champs pertinents remplis depuis ton profil local ; les autres restent ceux de l’exemple.',
+    profile: tr('Champs pertinents remplis depuis ton profil local ; les autres restent ceux de l’exemple.'),
   }[origin];
 
   const transfers = calcA.ok
@@ -357,7 +370,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
               <div className="seg" role="tablist" aria-label={tr("Scénario modifié")}>
                 {(['A', 'B'] as const).map((s) => (
                   <button key={s} type="button" role="tab" aria-selected={editing === s} onClick={() => setEditing(s)}>
-                    Scénario {s}
+                    {tr("Scénario")} {s}
                   </button>
                 ))}
               </div>
@@ -506,7 +519,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
             </span>
           ))}
         </span>
-        <span className="text-muted">{tr("Version ")}{rs.gameVersion}</span>
+        <span className="text-muted">{tr("Version ")}{tr(rs.gameVersion)}</span>
       </div>
       <div className="sr-only" aria-live="polite">
         {announce}
@@ -561,7 +574,7 @@ function ComparisonTable({
                 <tr key={m.id}>
                   <th scope="row" className="font-medium" style={{ color: 'var(--text)', fontSize: 13.5, whiteSpace: 'normal' }}>
                     {tr(m.label)}
-                    {m.unit ? <span className="meta ml-1">({m.unit})</span> : null}
+                    {m.unit ? <span className="meta ml-1">({tr(m.unit)})</span> : null}
                   </th>
                   <td className="n">{fmt(va)}</td>
                   <td className="n">{fmt(vb)}</td>

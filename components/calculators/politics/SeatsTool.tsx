@@ -59,7 +59,7 @@ function Inputs({ value: v, onChange }: { value: SeatInput; onChange: (n: SeatIn
                   <span className="sr-only">{tr("Nom du parti ")}{k + 1}</span>
                   <input className="field" value={p.name} maxLength={40} onChange={(e) => setParty(k, { name: e.target.value })} />
                 </label>
-                <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${p.name}`} onClick={() => set({ parties: v.parties.filter((_, j) => j !== k) })} disabled={v.parties.length <= 1}>
+                <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${tr(p.name)}`} onClick={() => set({ parties: v.parties.filter((_, j) => j !== k) })} disabled={v.parties.length <= 1}>
                   <Trash2 size={15} aria-hidden="true" />
                 </button>
               </div>
@@ -87,7 +87,7 @@ function Results({ r: calc, input: i }: { r: { result: SeatResult }; input: Seat
     <>
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
-          <ResultMetric size="primary" tone="accent" label={`Sièges de ${lead?.name ?? '—'}`} value={lead ? `${lead.seats} / ${i.seats}` : null} testId="seats-lead"
+          <ResultMetric size="primary" tone="accent" label={`${tr('Sièges de')} ${lead ? tr(lead.name) : '—'}`} value={lead ? `${lead.seats} / ${i.seats}` : null} testId="seats-lead"
             sub={lead ? `${fmtPct(lead.share, 1)} des voix → ${fmtPct(lead.seatShare, 1)} des sièges` : undefined} />
         </div>
         <ResultMetric label={tr("Majorité absolue")} value={fmtInt(r.majority)} unit="sièges" />
@@ -96,7 +96,7 @@ function Results({ r: calc, input: i }: { r: { result: SeatResult }; input: Seat
       </MetricGrid>
 
       <ChartPanel title={tr("Répartition des sièges")} unit="sièges" table={<SeatTable r={r} />}>
-        <BarList max={i.seats} bars={r.rows.map((x, k) => ({ label: x.name, value: x.seats, display: `${x.seats} sièges`, segments: [{ value: 1, color: COLORS[k % COLORS.length]!, label: x.name }] }))} />
+        <BarList max={i.seats} bars={r.rows.map((x, k) => ({ label: tr(x.name), value: x.seats, display: tr(`${x.seats} sièges`), segments: [{ value: 1, color: COLORS[k % COLORS.length]!, label: x.name }] }))} />
       </ChartPanel>
       <SeatTable r={r} />
       {!r.thresholdApplied && i.threshold > 0 ? <Notice tone="info">{tr("Aucun parti n’atteint le seuil : il est ignoré pour ce scrutin.")}</Notice> : null}
@@ -112,12 +112,12 @@ function SeatTable({ r }: { r: SeatResult }) {
         <tbody>
           {r.rows.map((x, k) => (
             <tr key={x.name + k}>
-              <td>{x.name}{!x.eligible && x.votes > 0 ? <span className="tag ml-2">{tr("sous le seuil")}</span> : null}{x.vacant ? <span className="tag ml-2" style={{ color: 'var(--warning)' }}>{x.vacant}{tr(" vacant")}{x.vacant > 1 ? 's' : ''}</span> : null}</td>
+              <td>{tr(x.name)}{!x.eligible && x.votes > 0 ? <span className="tag ml-2">{tr("sous le seuil")}</span> : null}{x.vacant ? <span className="tag ml-2" style={{ color: 'var(--warning)' }}>{x.vacant}{tr(" vacant")}{x.vacant > 1 ? 's' : ''}</span> : null}</td>
               <td className="n">{fmtInt(x.votes)}</td>
               <td className="n">{fmtPct(x.share, 1)}</td>
               <td className="n">{fmtNum(x.quota, 3)}{x.remainderSeat ? <span className="meta block">{tr("+1 au reste")}</span> : null}</td>
               <td className="n font-bold">{x.seats}</td>
-              <td className="n">{r.nextSeatVotes[k]?.votes == null ? '—' : `+${fmtInt(r.nextSeatVotes[k]!.votes!)} voix`}</td>
+              <td className="n">{r.nextSeatVotes[k]?.votes == null ? '—' : tr(`+${fmtInt(r.nextSeatVotes[k]!.votes!)} voix`)}</td>
             </tr>
           ))}
         </tbody>
@@ -147,15 +147,15 @@ export const seatsDef: ToolDef<SeatInput, SeatResult> = {
   Results,
   formula: ['quotient = voix du parti × sièges / voix des partis au-dessus du seuil', 'sièges = partie entière, puis 1 siège par plus fort reste', 'égalité : plus de voix, puis parti le plus ancien'].join('\n'),
   compare: (r, i) => [
-    ...r.rows.slice(0, 4).map((x) => ({ id: `seats-${x.name}`, label: `Sièges ${x.name}`, value: x.seats, format: fmtInt, kind: 'neutral' as const })),
+    ...r.rows.slice(0, 4).map((x) => ({ id: `seats-${x.name}`, label: `${tr('Sièges')} ${tr(x.name)}`, value: x.seats, format: fmtInt, kind: 'neutral' as const })),
     { id: 'quota', label: 'Quotient', value: r.quota, format: (n: number) => fmtNum(n, 2), unit: 'voix', kind: 'neutral' },
     { id: 'size', label: 'Taille du parlement', value: i.seats, format: fmtInt, kind: 'neutral' },
   ],
   copy: (r, i) => ({
     inputs: `${i.seats} sièges, seuil ${fmtPct(i.threshold, 0)} ; ${i.parties.map((p) => `${p.name} ${p.votes} voix`).join(', ')}`,
-    outputs: r.rows.map((x) => `${x.name} ${x.seats} sièges`).join(', '),
+    outputs: r.rows.map((x) => `${tr(x.name)} ${tr(`${x.seats} sièges`)}`).join(', '),
   }),
-  summary: (r) => r.rows.map((x) => `${x.name} ${x.seats} sièges`).join(', '),
+  summary: (r) => r.rows.map((x) => `${tr(x.name)} ${tr(`${x.seats} sièges`)}`).join(', '),
   labels: { seats: 'taille du parlement', threshold: 'seuil', parties: 'partis' },
 };
 

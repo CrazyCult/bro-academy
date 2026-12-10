@@ -46,7 +46,7 @@ export function BarList({ bars, max }: { bars: Bar[]; max?: number }) {
                 <span className="absolute inset-y-0 left-0 flex" style={{ width: `${w}%` }}>
                   {b.segments.map((s, i) => {
                     const total = b.segments!.reduce((a, x) => a + x.value, 0) || 1;
-                    return <span key={i} title={s.label} style={{ width: `${(s.value / total) * 100}%`, background: s.color }} />;
+                    return <span key={i} title={s.label ? tr(s.label) : undefined} style={{ width: `${(s.value / total) * 100}%`, background: s.color }} />;
                   })}
                 </span>
               ) : (

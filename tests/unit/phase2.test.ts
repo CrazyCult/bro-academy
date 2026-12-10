@@ -207,13 +207,21 @@ describe('Phase 2 — fiches publiées', () => {
 });
 
 describe('i18n préparée', () => {
-  it('le dictionnaire anglais couvre toutes les clés françaises et l’anglais reste non publié', async () => {
+  it('le dictionnaire anglais couvre toutes les clés françaises et les deux langues sont publiées', async () => {
     const { fr } = await import('@/messages/fr');
     const { en } = await import('@/messages/en');
     const { t } = await import('@/messages');
     const { LOCALES } = await import('@/lib/i18n');
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
     expect(t('en', 'action.reset')).toBe('Reset');
-    expect(LOCALES).toEqual(['fr']);
+    expect(LOCALES).toEqual(['fr', 'en']);
+    const { tr } = await import('@/lib/tr');
+    expect(tr('Économie', 'en')).toBe('Economy');
+    expect(tr('Économie', 'fr')).toBe('Économie');
+    // Nombres remis au format anglais ; espaces insécables et alignements ignorés.
+    expect(tr('Il faut plus de Oui que de Non : 12 Oui face à 11 Non.', 'en')).toBe('More Yes than No is needed: 12 Yes against 11 No.');
+    expect(tr('Barre pleine dans 3\u202fh.', 'en')).toBe('Bar full in 3 h.');
+    expect(tr('Total cost 12,345 gold', 'en')).toBe('Total cost 12,345 gold');
+    expect(tr('final = max(1, round(base × max(0,1 ; 1 − réductions)))           [s]', 'en')).toBe('final = max(1, round(base × max(0.1; 1 − reductions))) [s]');
   });
 });

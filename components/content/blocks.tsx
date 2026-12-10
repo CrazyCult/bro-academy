@@ -1,4 +1,4 @@
-import { tr } from '@/lib/tr';
+import { tr, trNode } from '@/lib/tr';
 import { AlertTriangle, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -45,7 +45,7 @@ export function Advice({ title = 'Conseil BRO', children }: { title?: string; ch
     <aside className="my-4 rounded-xl border px-4 py-3" style={{ borderColor: 'color-mix(in srgb, var(--accent) 40%, transparent)', background: 'var(--accent-bg)' }}>
       <div className="mb-1 flex items-center gap-2 text-[13px] font-semibold" style={{ color: 'var(--accent)' }}>
         <Lightbulb size={16} aria-hidden="true" />
-        {title} · conseil, pas une règle du jeu
+        {trNode(title)} · {tr('conseil, pas une règle du jeu')}
       </div>
       <div className="text-[14.5px] [&>p:last-child]:mb-0">{children}</div>
     </aside>
@@ -116,7 +116,7 @@ export function SourceList({ sourceIds, sheet }: { sourceIds: SourceId[]; sheet:
         ))}
       </ul>
       <p className="meta m-0">
-        Consultées le {fmtDateIso(sheet.reviewedAt)}{tr(" · référentiel ")}<span className="num">{sheet.ruleset}</span> ({rs.gameVersion}). Les anciennes infographies ne font pas foi.
+        {tr('Consultées le')} {fmtDateIso(sheet.reviewedAt)}{tr(" · référentiel ")}<span className="num">{sheet.ruleset}</span> ({tr(rs.gameVersion)}). {tr('Les anciennes infographies ne font pas foi.')}
       </p>
       {notes.length ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">

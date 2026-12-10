@@ -28,7 +28,7 @@ export default async function Changes({ params }: { params: Promise<{ locale: st
             <div className="meta mb-1">{fmtDateIso(c.date)}{tr(" · référentiel ")}<span className="num">{c.ruleset}</span></div>
             <h2 className="h3 m-0 mb-2">{tr(c.title)}</h2>
             <ul className="m-0 mb-3 flex list-disc flex-col gap-1 pl-5 text-[14.5px]">
-              {c.items.map((i) => <li key={i}>{i}</li>)}
+              {c.items.map((i) => <li key={i}>{tr(i)}</li>)}
             </ul>
             <div className="flex flex-wrap gap-2">
               {c.sheets.map((id) => {

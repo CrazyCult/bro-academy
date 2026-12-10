@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import raw from '@/content/catalog.json';
 import { getRenderLocale } from '@/lib/i18n';
+import { tr } from '@/lib/tr';
 
 /**
  * Catalogue éditorial (Partie A §4). Validé au chargement : une erreur
@@ -53,7 +54,7 @@ const catalog = Catalog.parse(raw);
 export const CATEGORIES = catalog.categories;
 
 export function categoryLabel(id: CategoryId): string {
-  return CATEGORIES.find((c) => c.id === id)?.label ?? id;
+  return tr(CATEGORIES.find((c) => c.id === id)?.label ?? id);
 }
 
 export function isPublished(s: PublishedSheet | PlannedSheet): s is PublishedSheet {

@@ -96,7 +96,7 @@ export const travelDef: ToolDef<Ui, TravelResult> = {
     { id: 'courier', label: 'Tier de coursier', value: r.courierTier, format: fmtInt, kind: 'neutral' },
   ],
   copy: (r, i) => ({ inputs: `${fmtInt(i.distanceKm)} km, billet T${i.tier}`, outputs: `${fmtMin(r.minutes)}${r.arrivalUtc ? `, arrivée ${fmtUtc(r.arrivalUtc)}` : ''} ; entrée ${r.allowed ? tr('autorisée') : tr('refusée')}` }),
-  summary: (r) => `Vol de ${fmtMin(r.minutes)}, entrée ${r.allowed ? tr('autorisée') : tr('refusée')}.`,
+  summary: (r) => `Vol de ${fmtMin(r.minutes)}, entrée ${r.allowed ? 'autorisée' : 'refusée'}.`,
   labels: { distanceKm: 'distance', tier: 'billet', departUtc: 'départ', bordersOpen: 'frontières ouvertes', destinationIndependent: 'destination indépendante', hasRight: 'citoyen ou permis' },
 };
 

@@ -1,5 +1,5 @@
 import { tr } from '@/lib/tr';
-import { getRenderLocale, setRenderLocale, type Locale } from '@/lib/i18n';
+import { setRenderLocale, type Locale } from '@/lib/i18n';
 import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { fmtDateIso } from '@/lib/formatting';
@@ -23,7 +23,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
         <div className="micro text-muted">{tr("Référence")}</div>
         <h1 className="h1 m-0">{tr("Sources et divergences")}</h1>
         <p className="m-0 max-w-[70ch] text-muted">
-          Référentiel actif : <strong className="text-text">{rs.gameVersion}</strong> (<span className="num">{rs.id}</span>). Pages du Parlamentum Book consultées le {fmtDateIso(SOURCE_CHECKED_AT)}. BRO Academy en donne des résumés originaux, pas une copie.
+          {tr('Référentiel actif :')} <strong className="text-text">{tr(rs.gameVersion)}</strong> (<span className="num">{rs.id}</span>). {tr('Pages du Parlamentum Book consultées le')} {fmtDateIso(SOURCE_CHECKED_AT)}. {tr('BRO Academy en donne des résumés originaux, pas une copie.')}
         </p>
       </header>
       <section aria-labelledby="src-h">
@@ -36,7 +36,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
                 <tr key={s.id}>
                   <td className="num">{s.id}</td>
                   <td><a href={s.url} className="text-accent underline underline-offset-2" rel="noopener noreferrer">{tr(s.title)}</a></td>
-                  <td>{s.usage}</td>
+                  <td>{tr(s.usage)}</td>
                 </tr>
               ))}
             </tbody>
@@ -50,11 +50,11 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
           {open.map(({ path, rule }) => (
             <li key={path} className="rounded-xl border border-line bg-surface p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="tag" style={{ color: rule.status === 'conflict' ? 'var(--danger)' : 'var(--warning)' }}>{STATUS[rule.status]}</span>
+                <span className="tag" style={{ color: rule.status === 'conflict' ? 'var(--danger)' : 'var(--warning)' }}>{tr(STATUS[rule.status])}</span>
                 <code className="text-[12.5px]">{path}</code>
                 <span className="meta">{tr(rule.unit)}{tr(" · sources : ")}{rule.sourceIds.join(', ')}</span>
               </div>
-              {rule.note ? <p className="m-0 mt-1.5 text-[14px]">{rule.note}</p> : null}
+              {rule.note ? <p className="m-0 mt-1.5 text-[14px]">{tr(rule.note)}</p> : null}
             </li>
           ))}
         </ul>

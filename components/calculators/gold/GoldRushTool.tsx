@@ -33,7 +33,7 @@ function Inputs({ value: v, onChange }: { value: GoldRushInput; onChange: (n: Go
   return (
     <>
       <p className="meta m-0">
-        Gold Rush : <UtcRange startHour={g.hoursUtc.value.startHour} endHour={g.hoursUtc.value.endHour} days={[...g.weekdaysUtc.value]} />. Frappes uniquement.
+        Gold Rush : <UtcRange startHour={g.hoursUtc.value.startHour} endHour={g.hoursUtc.value.endHour} days={[...g.weekdaysUtc.value]} />. {tr('Frappes uniquement.')}
       </p>
       <InputSection title={tr("Énergie éligible aujourd’hui")}>
         <NumericField name="spent" label={tr("Déjà dépensée en frappes")} unit="énergie" integer value={v.spent} onChange={(x) => set({ spent: x ?? 0 })} help="Les tranches de 10 se cumulent sur la journée." />

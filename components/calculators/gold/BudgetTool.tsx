@@ -130,7 +130,7 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
         table={
           <ResultBreakdown
             rows={[
-              ...r.sources.map((s) => ({ label: `${s.label} (${KIND_LABEL[s.kind]})`, value: fmtGold(s.gold), unit: 'gold' })),
+              ...r.sources.map((s) => ({ label: `${tr(s.label)} (${tr(KIND_LABEL[s.kind])})`, value: fmtGold(s.gold), unit: 'gold' })),
               ...r.expenses.map((e) => ({ label: `− ${e.label}`, value: fmtGold(e.gold), unit: 'gold' })),
               { label: 'Gold net', value: fmtGold(r.net), unit: 'gold', strong: true },
             ]}
@@ -138,7 +138,7 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
         }
       >
         {nonZero.length ? (
-          <BarList bars={nonZero.map((s) => ({ label: s.label, value: s.gold, display: `${fmtGold(s.gold)}`, segments: [{ value: 1, color: KIND_COLOR[s.kind], label: KIND_LABEL[s.kind] }] }))} />
+          <BarList bars={nonZero.map((s) => ({ label: s.label, value: s.gold, display: `${fmtGold(s.gold)}`, segments: [{ value: 1, color: KIND_COLOR[s.kind], label: tr(KIND_LABEL[s.kind]) }] }))} />
         ) : (
           <p className="meta m-0">{tr("Aucun gain avec ces entrées.")}</p>
         )}
@@ -146,7 +146,7 @@ function Results({ r: calc, input: i }: { r: { result: BudgetResult }; input: Bu
           {(Object.keys(KIND_LABEL) as (keyof typeof KIND_LABEL)[]).map((k) => (
             <span key={k} className="inline-flex items-center gap-1.5">
               <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: KIND_COLOR[k] }} aria-hidden="true" />
-              {KIND_LABEL[k]}
+              {tr(KIND_LABEL[k])}
             </span>
           ))}
         </p>

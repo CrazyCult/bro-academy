@@ -45,9 +45,9 @@ export function ScenarioMenu({
           <Bookmark size={15} aria-hidden="true" />
           {tr("Enregistrer")}
         </button>
-        <button type="button" className="btn btn-sm btn-ghost" aria-expanded={mode === 'list'} onClick={() => { setMode(mode === 'list' ? 'idle' : 'list'); setMsg(null); }} disabled={saved.length === 0} title={saved.length ? undefined : 'Aucun scénario enregistré pour cet outil'}>
+        <button type="button" className="btn btn-sm btn-ghost" aria-expanded={mode === 'list'} onClick={() => { setMode(mode === 'list' ? 'idle' : 'list'); setMsg(null); }} disabled={saved.length === 0} title={saved.length ? undefined : tr('Aucun scénario enregistré pour cet outil')}>
           <FolderOpen size={15} aria-hidden="true" />
-          Mes scénarios <span className="num text-muted">{saved.length}</span>
+          {tr('Mes scénarios')} <span className="num text-muted">{saved.length}</span>
         </button>
         {msg ? <span className="meta" aria-live="polite">{msg}</span> : null}
       </div>

@@ -64,8 +64,8 @@ function Inputs({ value: v, onChange }: { value: PlanUi; onChange: (n: PlanUi) =
       <InputSection title={tr("Compétences : actuelles → cibles")} cols={1}>
         {SKILLS.map((s) => (
           <div key={s} className="grid grid-cols-2 gap-3">
-            <NumericField name={`current.${s}`} label={`${tr(SKILL_LABELS[s])} actuelle`} unit="pts" integer value={v.current[s]} onChange={(x) => set({ current: { ...v.current, [s]: x ?? 0 } })} />
-            <NumericField name={`target.${s}`} label={`${tr(SKILL_LABELS[s])} cible`} unit="pts" integer value={v.target[s]} onChange={(x) => set({ target: { ...v.target, [s]: x ?? 0 } })} />
+            <NumericField name={`current.${s}`} label={tr(`${SKILL_LABELS[s]} actuelle`)} unit="pts" integer value={v.current[s]} onChange={(x) => set({ current: { ...v.current, [s]: x ?? 0 } })} />
+            <NumericField name={`target.${s}`} label={tr(`${SKILL_LABELS[s]} cible`)} unit="pts" integer value={v.target[s]} onChange={(x) => set({ target: { ...v.target, [s]: x ?? 0 } })} />
           </div>
         ))}
       </InputSection>
@@ -103,7 +103,7 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
         <ResultMetric
           label={tr("Écart avec l’ordre le plus favorable")}
           value={objectiveTime(c, i.objective) === best ? '0' : `+${fmtDuration(objectiveTime(c, i.objective) - best)}`}
-          sub={objLabel}
+          sub={tr(objLabel)}
         />
         <ResultMetric label={tr("Paramètre b (compétences)")} value={`${fmtNum(r.bBefore, 1)} → ${fmtNum(r.bAfter, 1)}`} unit="pts" sub="Contribution au bonus productif" />
       </MetricGrid>
@@ -135,7 +135,7 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
             value: o.seconds,
             display: `${fmtDuration(objectiveTime(o, i.objective))}${objectiveTime(o, i.objective) === best ? ' ✓' : ''}`,
             highlight: orderKey(o.order) === orderKey(i.order),
-            segments: o.segments.map((s) => ({ value: s.seconds, color: SKILL_COLOR[s.skill], label: SKILL_LABELS[s.skill] })),
+            segments: o.segments.map((s) => ({ value: s.seconds, color: SKILL_COLOR[s.skill], label: tr(SKILL_LABELS[s.skill]) })),
           }))}
         />
         <p className="meta mt-2 flex flex-wrap gap-x-4">
@@ -145,7 +145,7 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
               {tr(SKILL_LABELS[s])}
             </span>
           ))}
-          <span>{tr("Valeur affichée : ")}{objLabel.toLowerCase()}{tr(" · ✓ plus favorable · ● ordre étudié")}</span>
+          <span>{tr("Valeur affichée : ")}{tr(objLabel).toLowerCase()}{tr(" · ✓ plus favorable · ● ordre étudié")}</span>
         </p>
       </ChartPanel>
 

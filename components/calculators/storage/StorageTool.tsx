@@ -95,7 +95,7 @@ function Results({ r: calc, input: i }: { r: { result: StorageResult }; input: S
           <tbody>
             {r.rows.map((row) => (
               <tr key={row.family}>
-                <th scope="row" className="text-[13.5px] font-medium" style={{ color: 'var(--text)', whiteSpace: 'normal' }}>{row.label}</th>
+                <th scope="row" className="text-[13.5px] font-medium" style={{ color: 'var(--text)', whiteSpace: 'normal' }}>{tr(row.label)}</th>
                 {row.tiers.length === 1 ? (
                   <td className="n" colSpan={maxTiers} style={{ textAlign: 'left' }}>
                     <strong>{fmtInt(row.tiers[0]!.capacity)}</strong> <span className="meta">{tr("tous tiers · base ")}{fmtInt(row.tiers[0]!.base)}</span>

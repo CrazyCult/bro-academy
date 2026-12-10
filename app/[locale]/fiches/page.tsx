@@ -1,5 +1,5 @@
 import { tr } from '@/lib/tr';
-import { getRenderLocale, setRenderLocale, type Locale } from '@/lib/i18n';
+import { setRenderLocale, type Locale } from '@/lib/i18n';
 import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { LibraryList } from '@/components/content/LibraryList';
@@ -20,7 +20,7 @@ export default async function LibraryPage({ params }: { params: Promise<{ locale
         <div className="micro text-muted">{tr("Bibliothèque")}</div>
         <h1 className="h1 m-0">{tr("Fiches")}</h1>
         <p className="m-0 max-w-[68ch] text-muted">
-          {PUBLISHED_SHEETS.length} fiches publiées, chacune avec ses calculateurs, ses sources et sa version de règles. Numéros stables : un lien vers une fiche ne change jamais.
+          {PUBLISHED_SHEETS.length} {tr('fiches publiées, chacune avec ses calculateurs, ses sources et sa version de règles. Numéros stables : un lien vers une fiche ne change jamais.')}
         </p>
       </header>
       <LibraryList />

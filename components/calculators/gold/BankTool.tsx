@@ -79,7 +79,7 @@ function Results({ r: calc, input: i }: { r: { result: BankResult }; input: Bank
             <li key={c.label} className="flex items-start gap-2 rounded-lg border border-line px-2.5 py-2 text-[13px]">
               <Icon size={16} aria-hidden="true" className="mt-0.5 flex-none" style={{ color }} />
               <span>
-                {c.label}
+                {tr(c.label)}
                 <span className="meta block">{c.ok === null ? 'inconnu' : c.ok ? 'rempli' : tr('non rempli')}</span>
               </span>
             </li>

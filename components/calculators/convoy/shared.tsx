@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { GraduationCap, Hospital, Swords, Wrench, type LucideIcon } from 'lucide-react';
 import { fmtNum } from '@/lib/formatting';
 import { activeRuleset as rs } from '@/lib/rules/registry';
@@ -16,7 +17,7 @@ export const STRUCTURE_ICONS: Record<ConvoyStructureId, LucideIcon> = {
 export function bonusText(type: ConvoyStructureId, level: number): string {
   const b = rs.convoys.structures.value[type].bonusPerLevel * level * 100;
   const sign = type === 'academy' ? '−' : '+';
-  return `${sign}${fmtNum(b, 1)} % ${STRUCTURE_LABELS[type].effect}`;
+  return `${sign}${fmtNum(b, 1)} % ${tr(STRUCTURE_LABELS[type].effect)}`;
 }
 
 /** Carte compacte de structure : bouton bascule (ajout / retrait du panier). */
@@ -37,9 +38,9 @@ export function StructureCard({ type, selected, onToggle, level }: { type: Convo
     >
       <Icon size={20} aria-hidden="true" className="mt-0.5 flex-none" style={{ color: selected ? 'var(--accent)' : 'var(--muted)' }} />
       <span className="min-w-0">
-        <span className="block text-[14px] font-semibold">{STRUCTURE_LABELS[type].short}</span>
+        <span className="block text-[14px] font-semibold">{tr(STRUCTURE_LABELS[type].short)}</span>
         <span className="meta block">
-          {selected && level ? bonusText(type, level) : `${type === 'academy' ? '−' : '+'}${fmtNum(per, 1)} % / niveau`}
+          {selected && level ? bonusText(type, level) : tr(`${type === 'academy' ? '−' : '+'}${fmtNum(per, 1)} % / niveau`)}
         </span>
       </span>
     </button>

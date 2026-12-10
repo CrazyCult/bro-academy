@@ -42,7 +42,7 @@ export function SideEditor({ prefix, side, onChange, units = ['weapons', 'drones
   const setRow = (k: number, p: Partial<FighterRow>) => onChange({ ...side, rows: side.rows.map((x, j) => (j === k ? { ...x, ...p } : x)) });
   return (
     <fieldset className="m-0 min-w-0 rounded-xl border border-line p-3">
-      <legend className="micro px-1 text-muted">{legend ?? side.name}</legend>
+      <legend className="micro px-1 text-muted">{tr(legend ?? side.name)}</legend>
       {showBonuses ? (
         <div className="mb-3">
           <BonusFields prefix={`${prefix}.bonuses`} value={side.bonuses} onChange={(bonuses) => onChange({ ...side, bonuses })} />
@@ -56,7 +56,7 @@ export function SideEditor({ prefix, side, onChange, units = ['weapons', 'drones
                 <span className="sr-only">{tr("Nom du groupe ")}{k + 1}</span>
                 <input className="field" value={r.label} maxLength={40} onChange={(e) => setRow(k, { label: e.target.value })} />
               </label>
-              <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${r.label || `${tr('le groupe')} ${k + 1}`}`} disabled={side.rows.length <= 1} onClick={() => onChange({ ...side, rows: side.rows.filter((_, j) => j !== k) })}>
+              <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${tr(r.label) || `${tr('le groupe')} ${k + 1}`}`} disabled={side.rows.length <= 1} onClick={() => onChange({ ...side, rows: side.rows.filter((_, j) => j !== k) })}>
                 <Trash2 size={15} aria-hidden="true" />
               </button>
             </div>

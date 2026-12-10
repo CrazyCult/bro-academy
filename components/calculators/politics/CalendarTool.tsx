@@ -3,7 +3,7 @@
 import { tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtDateTime } from '@/lib/formatting';
-import { electionCalendar, type CalendarInput, type CalendarResult } from '@/lib/formulas/politics';
+import { electionCalendar, type CalendarResult } from '@/lib/formulas/politics';
 import { getTool } from '@/lib/tools/registry';
 import { CalculatorShell } from '../shared/CalculatorShell';
 import { InputSection, NumericField, TextField } from '../shared/fields';
@@ -41,7 +41,7 @@ function Results({ r: calc }: { r: { result: CalendarResult }; input: Ui }) {
   return (
     <>
       <MetricGrid cols={2}>
-        <ResultMetric size="secondary" tone="accent" label={tr("Premier scrutin du calendrier")} value={next ? next.label : null} sub={next ? `${utc(next.start)} → ${utc(next.end)}` : undefined} testId="calendar-next" />
+        <ResultMetric size="secondary" tone="accent" label={tr("Premier scrutin du calendrier")} value={next ? tr(next.label) : null} sub={next ? `${utc(next.start)} → ${utc(next.end)}` : undefined} testId="calendar-next" />
         <ResultMetric size="secondary" label={tr("Ce joueur vote à partir de")} value={r.voterFrom ? utc(r.voterFrom) : null} sub={r.voterFrom ? `soit ${fmtDateTime(Date.parse(r.voterFrom))} heure locale, s’il a le niveau 5` : 'Renseigne la date de citoyenneté'} />
       </MetricGrid>
       <div className="scroll-x rounded-xl border border-line">
@@ -50,7 +50,7 @@ function Results({ r: calc }: { r: { result: CalendarResult }; input: Ui }) {
           <tbody>
             {r.events.map((e) => (
               <tr key={e.label}>
-                <td className="font-semibold" style={{ color: e.kind === 'parliamentary' ? 'var(--accent)' : undefined }}>{e.label}</td>
+                <td className="font-semibold" style={{ color: e.kind === 'parliamentary' ? 'var(--accent)' : undefined }}>{tr(e.label)}</td>
                 <td className="whitespace-nowrap">{utc(e.start)}</td>
                 <td className="whitespace-nowrap">{utc(e.end)}</td>
                 <td className="whitespace-nowrap">{fmtDateTime(Date.parse(e.start))}</td>

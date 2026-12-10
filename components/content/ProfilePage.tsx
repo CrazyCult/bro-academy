@@ -1,6 +1,7 @@
 'use client';
 
 import { tr } from '@/lib/tr';
+import { getRenderLocale } from '@/lib/i18n';
 import { BookOpen, Calculator, Save, Star, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -66,7 +67,7 @@ export function ProfilePage() {
         <div className="micro text-muted">{tr("Paramètres")}</div>
         <h1 className="h1 m-0">{tr("Mon profil et mes données")}</h1>
         <p className="m-0 max-w-[70ch] text-muted">
-          Tout reste dans ce navigateur : aucun compte, aucun identifiant ni jeton Parlamentum, aucun envoi. Le profil ne lit pas le jeu et ne le modifie pas ; il sert seulement à remplir les calculateurs quand tu cliques « Utiliser mon profil ».
+          {tr('Tout reste dans ce navigateur : aucun compte, aucun identifiant ni jeton Parlamentum, aucun envoi. Le profil ne lit pas le jeu et ne le modifie pas ; il sert seulement à remplir les calculateurs quand tu cliques « Utiliser mon profil ».')}
         </p>
         {!available ? <p className="m-0 font-semibold" style={{ color: 'var(--warning)' }}>{tr("Stockage local indisponible dans ce navigateur (mode privé ?) : rien ne pourra être enregistré.")}</p> : null}
       </header>
@@ -74,8 +75,8 @@ export function ProfilePage() {
       <section aria-labelledby="p-h" className="panel panel-pad">
         <h2 id="p-h" className="h2 m-0 mb-1">{tr("Profil joueur")}</h2>
         <p className="meta mt-0 mb-4">
-          {profile ? `Enregistré le ${new Date(profile.updatedAt).toLocaleString('fr-FR')}. ` : 'Aucun profil enregistré. '}
-          Recopie tes valeurs depuis le jeu ; le site ne les vérifie pas.
+          {profile ? `${tr('Enregistré le')} ${new Date(profile.updatedAt).toLocaleString(getRenderLocale() === 'en' ? 'en-GB' : 'fr-FR')}. ` : `${tr('Aucun profil enregistré.')} `}
+          {tr('Recopie tes valeurs depuis le jeu ; le site ne les vérifie pas.')}
         </p>
         <form
           className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3"

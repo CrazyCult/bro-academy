@@ -1,6 +1,6 @@
 'use client';
 
-import { tr } from '@/lib/tr';
+import { pick, tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt } from '@/lib/formatting';
 import { COMPANY_LABELS, companyUpgrade, type CompanyKind, type UpgradeInput, type UpgradeResult } from '@/lib/formulas/economy-u29';
@@ -54,7 +54,10 @@ function Results({ r: calc, input: i }: { r: { result: UpgradeResult }; input: U
         <ResultMetric label={tr("Matériau brûlé")} value={fmtInt(r.burn)} unit="unités" sub={r.material} />
         <ResultMetric label={tr("EXP d’entreprise")} value={fmtInt(expTotal(i))} sub="1 EXP par unité produite ; formule déduite du tableau du Book" />
       </MetricGrid>
-      <Notice tone="info">EXP requise : tableau du Book (niveaux 2, 5, 10, 50), dont la formule {i.kind === 'raw' ? '200' : '275'} × (n − 1)^1,5{i.kind === 'factory' || i.kind === 'heavy' ? tr(' × rendement du tier') : ''} retombe exactement ; statut provisoire. Une entreprise gagne 1 EXP par unité produite.</Notice>
+      <Notice tone="info">{pick(
+        `EXP requise : tableau du Book (niveaux 2, 5, 10, 50), dont la formule ${i.kind === 'raw' ? '200' : '275'} × (n − 1)^1,5${i.kind === 'factory' || i.kind === 'heavy' ? ' × rendement du tier' : ''} retombe exactement ; statut provisoire. Une entreprise gagne 1 EXP par unité produite.`,
+        `Required EXP: the Book’s table (levels 2, 5, 10, 50), matched exactly by the derived formula ${i.kind === 'raw' ? '200' : '275'} × (n − 1)^1.5${i.kind === 'factory' || i.kind === 'heavy' ? ' × tier yield' : ''}; provisional status. A company gains 1 EXP per unit produced.`,
+      )}</Notice>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
           <caption className="meta px-3 pt-2 text-left">{tr("Stocks de l’entreprise (correctif du 6 décembre)")}</caption>

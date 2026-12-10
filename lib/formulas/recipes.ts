@@ -1,4 +1,5 @@
 import type { MaterialId } from '@/lib/rules/types';
+import { tr } from '@/lib/tr';
 import type { ComponentId, Ruleset } from '@/lib/rules/u29-2026-12-10';
 import { MATERIAL_LABELS, MATERIAL_ORDER } from '@/lib/rules/u29-2026-12-06';
 import { Check, fail, ok } from './result';
@@ -25,7 +26,7 @@ export const PRODUCT_LABELS: Record<ProductKind, string> = {
 };
 
 export function itemLabel(k: ItemKey): string {
-  return (MATERIAL_LABELS as Record<string, string>)[k] ?? COMPONENT_LABELS[k as ComponentId];
+  return tr((MATERIAL_LABELS as Record<string, string>)[k] ?? COMPONENT_LABELS[k as ComponentId]);
 }
 
 export const ITEM_ORDER: ItemKey[] = [...COMPONENT_ORDER, ...MATERIAL_ORDER];

@@ -92,7 +92,7 @@ function Results({ r: calc, input: i }: { r: { result: InfraResult }; input: Inf
             {(['health', 'education', 'industry', 'military'] as const).map((k) => (
               <tr key={k}>
                 <td>{tr(INDEX_LABELS[k])}</td>
-                <td>{BONUS_LABEL[k]}</td>
+                <td>{tr(BONUS_LABEL[k])}</td>
                 <td className="n">{k === 'education' ? '−' : '+'}{fmtPct(r.before.bonuses[k], 1)}</td>
                 <td className="n font-bold">{k === 'education' ? '−' : '+'}{fmtPct(r.after.bonuses[k], 1)}</td>
               </tr>

@@ -123,7 +123,7 @@ function Inputs({ value: v, onChange }: { value: ConvoyUi; onChange: (x: ConvoyU
               <NumericField
                 key={t}
                 name={`level.${t}`}
-                label={`Niveau ${STRUCTURE_LABELS[t].short}`}
+                label={`${tr('Niveau')} ${tr(STRUCTURE_LABELS[t].short)}`}
                 integer
                 value={v.basket[t].level}
                 onChange={(x) => set({ basket: { ...v.basket, [t]: { ...v.basket[t], level: x ?? 1 } } })}
@@ -160,7 +160,7 @@ function Inputs({ value: v, onChange }: { value: ConvoyUi; onChange: (x: ConvoyU
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-2" role="group" aria-label={tr("Stock et prix par matériau")}>
             <span className="label text-muted">{tr("Matériau")}</span>
             <span className="label text-muted">{tr("Stock")}</span>
-            <span className="label text-muted">Prix ({v.priceUnit === 'hundred' ? '/100' : '/u'})</span>
+            <span className="label text-muted">{tr('Prix')} ({v.priceUnit === 'hundred' ? '/100' : '/u'})</span>
             {MATERIAL_ORDER.map((m) => (
               <MaterialRow key={m} m={m} v={v} set={set} />
             ))}
@@ -183,7 +183,7 @@ function MaterialRow({ m, v, set }: { m: MaterialId; v: ConvoyUi; set: (p: Parti
     <>
       <span className="self-center text-[14px] font-medium">{tr(MATERIAL_LABELS[m])}</span>
       <NumericField name={`stock.${m}`} label={`Stock ${tr(MATERIAL_LABELS[m])}`} integer optional value={v.stock[m]} onChange={(x) => set({ stock: { ...v.stock, [m]: x } })} className="[&_label]:sr-only" />
-      <NumericField name={`price.${m}`} label={`Prix ${tr(MATERIAL_LABELS[m])}`} optional value={v.prices[m]} onChange={(x) => set({ prices: { ...v.prices, [m]: x } })} className="[&_label]:sr-only" />
+      <NumericField name={`price.${m}`} label={`${tr('Prix')} ${tr(MATERIAL_LABELS[m])}`} optional value={v.prices[m]} onChange={(x) => set({ prices: { ...v.prices, [m]: x } })} className="[&_label]:sr-only" />
     </>
   );
 }
@@ -197,7 +197,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone="accent" label={tr("Frais d’ouverture")} value={fmtGold(r.fees)} unit="gold" testId="convoy-fees"
-            sub={r.items.map((x) => `${STRUCTURE_LABELS[x.type].short} niv. ${x.level}`).join(' + ') + ' · avant matériaux'} />
+            sub={r.items.map((x) => `${tr(STRUCTURE_LABELS[x.type].short)} ${tr('niv.')} ${x.level}`).join(' + ') + ` · ${tr('avant matériaux')}`} />
         </div>
         <ResultMetric label={tr("Coût complet")} value={r.fullCost === null ? null : fmtGold(r.fullCost)} unit="gold" sub={r.fullCost === null ? tr('Prix manquants') : tr('frais + valeur des matériaux')} />
         <ResultMetric label={tr("Achat des manquants")} value={r.missingCost === null ? null : fmtGold(r.missingCost)} unit="gold" sub={r.cashCost === null ? undefined : `trésorerie : ${fmtGold(r.cashCost)} gold`} />
@@ -212,7 +212,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {r.items.map((x) => (
           <li key={x.type} className="tag" style={{ color: 'var(--text)' }}>
-            {STRUCTURE_LABELS[x.type].short} {x.level} : {bonusText(x.type, x.level)}
+            {tr(STRUCTURE_LABELS[x.type].short)} {x.level} : {bonusText(x.type, x.level)}
           </li>
         ))}
       </ul>
@@ -275,7 +275,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
       </div>
 
       <ChartPanel
-        title={`${STRUCTURE_LABELS[tableType].short} : niveaux 1 à 10`}
+        title={`${tr(STRUCTURE_LABELS[tableType].short)} : ${tr('niveaux 1 à 10')}`}
         unit={rows.some((x) => x.perPoint !== null) ? tr('gold par point de bonus') : tr('frais en gold')}
         table={<LevelsTable rows={rows} type={tableType} />}
       >
@@ -337,7 +337,7 @@ export const convoyDef: ToolDef<ConvoyUi, ConvoyResult> = {
   transfers: [
     ...STRUCTURE_ORDER.map((t) => ({
       to: 'amortissement-convoi',
-      label: `Amortir : ${STRUCTURE_LABELS[t].name}`,
+      label: `${tr('Amortir :')} ${tr(STRUCTURE_LABELS[t].name)}`,
       hint: 'Envoie le type, le niveau et la valeur des matériaux si tous les prix sont saisis.',
       build: (r: ConvoyResult, input: ConvoyUi): RoiUi | null => {
         const it = r.items.find((x) => x.type === t);

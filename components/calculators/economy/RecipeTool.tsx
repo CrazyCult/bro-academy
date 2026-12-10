@@ -11,7 +11,6 @@ import { AdvancedOptions, InputSection, NumericField, SelectField } from '../sha
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import type { ToolDef } from '../shared/types';
 import { goalFrom, profitFrom } from '../shared-defaults';
-import { STRIKE_BASE_DEFAULTS } from '../combat/StrikeFields';
 
 const KINDS: ProductKind[] = ['food', 'weapon', 'ticket', 'component', 'ship', 'drone'];
 const itemRecord = z.record(z.string(), z.number().nullable());
@@ -61,7 +60,7 @@ function Inputs({ value: v, onChange }: { value: RecipeInput; onChange: (n: Reci
       </AdvancedOptions>
       <InputSection title={tr("Prix du marché (facultatifs)")}>
         {used.map((k) => (
-          <NumericField key={k} name={`prices.${k}`} label={`Prix — ${itemLabel(k)}`} optional value={v.prices[k] ?? null} onChange={(x) => set({ prices: { ...v.prices, [k]: x } })} />
+          <NumericField key={k} name={`prices.${k}`} label={`${tr('Prix')} — ${itemLabel(k)}`} optional value={v.prices[k] ?? null} onChange={(x) => set({ prices: { ...v.prices, [k]: x } })} />
         ))}
         <NumericField name="productPrice" label={tr("Prix du produit fini")} optional value={v.productPrice} onChange={(productPrice) => set({ productPrice })} help="Pour comparer fabriquer et acheter." />
       </InputSection>
@@ -96,7 +95,7 @@ function Results({ r: calc, input: i }: { r: { result: RecipeResult }; input: Re
           <tbody>
             {r.lines.map((l) => (
               <tr key={l.key}>
-                <td>{l.stage === 'component' ? <strong>{l.label}</strong> : <span className="pl-3">{l.label}</span>}</td>
+                <td>{l.stage === 'component' ? <strong>{tr(l.label)}</strong> : <span className="pl-3">{tr(l.label)}</span>}</td>
                 <td className="n">{fmtNum(l.perUnit, 2)}</td>
                 <td className="n">{fmtInt(l.gross)}</td>
                 <td className="n">{fmtInt(l.stock)}</td>
@@ -111,7 +110,7 @@ function Results({ r: calc, input: i }: { r: { result: RecipeResult }; input: Re
         <div className="scroll-x rounded-xl border border-line">
           <table className="tbl">
             <caption className="meta px-3 pt-2 text-left">{tr("Unités à produire par type d’entreprise")}</caption>
-            <tbody>{r.production.map((p) => <tr key={p.label}><td>{p.label}</td><td className="n">{fmtInt(p.units)}</td></tr>)}</tbody>
+            <tbody>{r.production.map((p) => <tr key={p.label}><td>{tr(p.label)}</td><td className="n">{fmtInt(p.units)}</td></tr>)}</tbody>
           </table>
         </div>
       ) : null}

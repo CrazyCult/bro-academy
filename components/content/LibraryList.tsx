@@ -56,7 +56,7 @@ export function LibraryList() {
         </div>
         <div className="scroll-x flex gap-1.5" role="group" aria-label={tr("Catégories")}>
           <button type="button" className="btn btn-sm flex-none" aria-pressed={cat === 'all'} onClick={() => setCat('all')} style={cat === 'all' ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}>
-            Toutes <span className="num text-muted">{PUBLISHED_SHEETS.length}</span>
+            {tr('Toutes')} <span className="num text-muted">{PUBLISHED_SHEETS.length}</span>
           </button>
           {CATEGORIES.map((c) => (
             <button key={c.id} type="button" className="btn btn-sm flex-none" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} disabled={counts[c.id] === 0}

@@ -118,7 +118,7 @@ function Results({ r: calc, input: i }: { r: { result: RoiResult }; input: RoiUi
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
           <ResultMetric size="primary" tone="accent" label={main?.label ?? 'Gain'} value={main ? fmtUnit(main.value, main.unit) : null} unit={main && main.unit !== 's' ? main.unit : undefined}
-            sub={`${STRUCTURE_LABELS[r.type].name} niveau ${i.level} · ${bonusText(r.type, i.level)} · ${rs.convoys.bonusDays.value} jours`} />
+            sub={`${tr(`${STRUCTURE_LABELS[r.type].name} niveau ${i.level}`)} · ${bonusText(r.type, i.level)} · ${tr(`${rs.convoys.bonusDays.value} jours`)}`} />
         </div>
         <ResultMetric label={tr("Frais d’ouverture")} value={fmtGold(r.fee)} unit="gold" />
         <ResultMetric label={tr("Coût des matières")} value={r.materialsValue === null ? null : fmtGold(r.materialsValue)} unit="gold" sub={r.materialsValue === null ? 'à saisir' : undefined} />
@@ -141,7 +141,7 @@ function Results({ r: calc, input: i }: { r: { result: RoiResult }; input: RoiUi
           <tbody>
             {r.detail.map((d) => (
               <tr key={d.label}>
-                <td>{d.label}</td>
+                <td>{tr(d.label)}</td>
                 <td className="n">{fmtUnit(d.without, d.unit) ?? '—'}</td>
                 <td className="n">{fmtUnit(d.with, d.unit) ?? '—'}</td>
                 <td className="n">{d.with === null || d.without === null ? '—' : fmtUnit(d.with - d.without, d.unit)}</td>

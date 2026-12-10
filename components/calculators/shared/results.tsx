@@ -102,7 +102,7 @@ export function ResultBreakdown({ rows, caption }: { rows: BreakdownRow[]; capti
               </td>
               <td className="n" style={{ fontWeight: r.strong ? 680 : 560, color: r.value === null ? 'var(--muted)' : r.tone ? TONE[r.tone] : undefined }}>
                 {r.value ?? '—'}
-                {r.unit && r.value !== null ? <span className="ml-1 text-[12px] font-medium text-muted">{r.unit}</span> : null}
+                {r.unit && r.value !== null ? <span className="ml-1 text-[12px] font-medium text-muted">{tr(r.unit)}</span> : null}
               </td>
             </tr>
           ))}

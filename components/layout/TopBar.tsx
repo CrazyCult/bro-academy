@@ -36,6 +36,7 @@ function LanguageSwitch({ pathname }: { pathname: string }) {
           hrefLang={l}
           lang={l}
           className="tag no-underline"
+          data-no-i18n
           aria-current={l === locale ? 'true' : undefined}
           title={LOCALE_META[l].name}
           style={l === locale ? { borderColor: 'var(--accent)', color: 'var(--text)' } : undefined}
@@ -109,7 +110,7 @@ export function TopBar() {
           <span className="md:hidden">
             <SearchButton variant="icon" />
           </span>
-          <span className="tag num hidden sm:inline-flex" title={activeRuleset.gameVersion}>
+          <span className="tag num hidden sm:inline-flex" title={tr(activeRuleset.gameVersion)}>
             {tr(activeRuleset.label)}
           </span>
           <LanguageSwitch pathname={pathname ?? '/'} />
@@ -137,7 +138,7 @@ export function TopBar() {
             <div className="mt-auto border-t border-line p-3">
               <ThemeToggle withLabel />
               <p className="meta mt-3 px-1">
-                Référentiel {tr(activeRuleset.label)} · {activeRuleset.gameVersion}
+                {tr('Référentiel')} {tr(activeRuleset.label)} · {tr(activeRuleset.gameVersion)}
               </p>
             </div>
           </nav>

@@ -108,7 +108,7 @@ function Results({ r: calc }: { r: { result: XpResult }; input: XpInput }) {
           <ResultMetric
             label={tr("Délai estimé")}
             value={r.daily.days === null ? null : fmtInt(r.daily.days)}
-            unit={r.daily.days === 1 ? 'jour' : 'jours'}
+            unit={tr(r.daily.days === 1 ? 'jour' : 'jours')}
             sub={`${fmtInt(r.daily.xpPerDay)} XP par jour dont ${fmtInt(r.fixedDailyXp)} de gains fixes`}
           />
         ) : (
@@ -122,7 +122,7 @@ function Results({ r: calc }: { r: { result: XpResult }; input: XpInput }) {
           <span className="label">{tr("Progression dans le niveau ")}{r.currentLevel}</span>
           <span className="num text-muted">{fmtInt(r.xpInLevel)} / {fmtInt(r.levelSpan)}{tr(" XP")}</span>
         </div>
-        <div className="h-3 overflow-hidden rounded" style={{ background: 'var(--surface-raised)' }} role="img" aria-label={`${fmtNum(pct * 100, 0)} % du niveau`}>
+        <div className="h-3 overflow-hidden rounded" style={{ background: 'var(--surface-raised)' }} role="img" aria-label={tr(`${fmtNum(pct * 100, 0)} % du niveau`)}>
           <div className="h-full rounded" style={{ width: `${pct * 100}%`, background: 'var(--accent-solid)' }} />
         </div>
       </div>

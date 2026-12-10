@@ -45,8 +45,8 @@ export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
     <button
       type="button"
       className={withLabel ? 'btn w-full justify-start' : 'btn btn-ghost btn-sm'}
-      aria-label={`Thème : ${LABEL[current]}. Passer à ${LABEL[next]}`}
-      title={`Thème : ${LABEL[current]}`}
+      aria-label={`${tr('Thème : ')}${tr(LABEL[current])}. ${tr('Passer à')} ${tr(LABEL[next])}`}
+      title={`${tr('Thème : ')}${tr(LABEL[current])}`}
       onClick={() => {
         setPref(next);
         apply(next);
@@ -58,7 +58,7 @@ export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
       }}
     >
       <Icon size={16} aria-hidden="true" />
-      {withLabel ? <span>{tr("Thème : ")}{LABEL[current]}</span> : null}
+      {withLabel ? <span>{tr("Thème : ")}{tr(LABEL[current])}</span> : null}
     </button>
   );
 }

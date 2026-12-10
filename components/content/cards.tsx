@@ -23,10 +23,10 @@ export function ToolCard({ tool }: { tool: ToolMeta }) {
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
         {sheet ? (
           <Link href={sheetHref(sheet)} className="meta underline-offset-2 hover:underline">
-            Fiche {sheet.id} · {categoryLabel(sheet.category)}
+            {tr('Fiche')} {sheet.id} · {categoryLabel(sheet.category)}
           </Link>
         ) : <span />}
-        <Link href={toolHref(tool.id)} className="btn btn-sm btn-primary" aria-label={`Simuler : ${tr(tool.title)}`}>
+        <Link href={toolHref(tool.id)} className="btn btn-sm btn-primary" aria-label={`${tr('Simuler :')} ${tr(tool.title)}`}>
           {tr("Simuler")}
           <ArrowRight size={15} aria-hidden="true" />
         </Link>

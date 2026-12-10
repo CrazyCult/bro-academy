@@ -1,5 +1,5 @@
 import { tr } from '@/lib/tr';
-import { getRenderLocale, setRenderLocale, type Locale } from '@/lib/i18n';
+import { setRenderLocale, type Locale } from '@/lib/i18n';
 import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { ToolCard } from '@/components/content/cards';
@@ -27,12 +27,12 @@ export default async function ToolsPage({ params }: { params: Promise<{ locale: 
         <div className="micro text-muted">{tr("Laboratoire")}</div>
         <h1 className="h1 m-0">{tr("Calculateurs")}</h1>
         <p className="m-0 max-w-[68ch] text-muted">
-          {PUBLISHED_TOOLS.length} outils fonctionnels, calculés dans ton navigateur, sans compte ni connexion au jeu. Chaque outil compare deux scénarios et renvoie à sa fiche.
+          {PUBLISHED_TOOLS.length} {tr('outils fonctionnels, calculés dans ton navigateur, sans compte ni connexion au jeu. Chaque outil compare deux scénarios et renvoie à sa fiche.')}
         </p>
       </header>
       {groups.map(({ c, tools }) => (
         <section key={c.id} aria-labelledby={`g-${c.id}`}>
-          <h2 id={`g-${c.id}`} className="h2 m-0 mb-3 flex items-center gap-2"><CategoryDot id={c.id} size={12} />{GOALS[c.id] ?? c.label}</h2>
+          <h2 id={`g-${c.id}`} className="h2 m-0 mb-3 flex items-center gap-2"><CategoryDot id={c.id} size={12} />{tr(GOALS[c.id] ?? c.label)}</h2>
           <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
             {tools.map((t) => <li key={t.id}><ToolCard tool={t} /></li>)}
           </ul>

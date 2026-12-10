@@ -13,7 +13,7 @@ const pages = [];
 const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + p.replace(/^out\//, '').replace(/index\.html$/, '')); } };
 walk('out/en');
 
-const FR = /[éèêàçùœâîôûëïÉÈÀÇ’]|\b(le|la|les|des|du|une|et|pour|avec|sans|dans|sur|par|est|sont|jours?|niveau|énergie|sièges?|armes?|coût|prix|selon|entre|ou|aux?)\b/i;
+const FR = /[éèêàçùœâîôûëïÉÈÀÇ]|(?:^|[\s(])(?:[ldnsjc]|qu)’|\b(le|la|les|des|du|une|et|pour|avec|sans|dans|sur|par|est|sont|jours?|niveau|énergie|sièges?|armes?|coût|prix|selon|entre|ou|aux?|fiches?|simuler|outils?|calculateurs?|scénarios?|joueurs?|matières?|parti|partis|voix|oui|tous|toutes|moins|mon|ma|mes|ton|ta|tes|cette|ces|qui|quand|pas|au|en|ne|un|il|elle|si|depuis|avant|après|jusqu|chaque|aucun|aucune)\b/i;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const found = new Map();
@@ -33,8 +33,8 @@ for (const p of pages) {
     while ((n = w.nextNode())) {
       const el = n.parentElement;
       if (!el || el.closest('script,style,[data-no-i18n],textarea,pre.formula-src')) continue;
-      const t = n.textContent.replace(/\s+/g, ' ').trim();
-      if (t) out.push(t);
+      const parts = el.closest('pre') ? n.textContent.split('\n') : [n.textContent];
+      for (const part of parts) { const t = part.replace(/\s+/g, ' ').trim(); if (t) out.push(t); }
     }
     for (const el of document.querySelectorAll('[aria-label],[title],[placeholder]')) for (const a of ['aria-label', 'title', 'placeholder']) { const v = el.getAttribute(a); if (v) out.push(v.trim()); }
     return out;

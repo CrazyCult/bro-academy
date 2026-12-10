@@ -81,7 +81,7 @@ export const navalDef: ToolDef<NavalInput, NavalResult> = {
     { id: 'head', label: 'Avance d’assaut', value: r.headStart, format: fmtInt, kind: 'gain' },
   ],
   copy: (r) => ({ inputs: `${r.landingAttacker.name} vs ${r.landingDefender.name}`, outputs: `débarquement ${r.landingWon ? `réussi, avance ${fmtInt(r.headStart)}` : 'repoussé'}${r.assaultLeader ? ` ; assaut ${r.assaultLeader === 'attacker' ? tr('gagné') : 'perdu'}` : ''}` }),
-  summary: (r) => `Débarquement ${r.landingWon ? tr('réussi') : tr('repoussé')}.`,
+  summary: (r) => `Débarquement ${r.landingWon ? 'réussi' : 'repoussé'}.`,
   labels: { includeAssault: 'assaut simulé' },
 };
 

@@ -36,7 +36,7 @@ function SideTable({ s }: { s: SideResult }) {
   return (
     <div className="scroll-x rounded-xl border border-line">
       <table className="tbl">
-        <caption className="meta px-3 pt-2 text-left">{s.name}</caption>
+        <caption className="meta px-3 pt-2 text-left">{tr(s.name)}</caption>
         <thead><tr><th>{tr("Groupe")}</th><th className="n">{tr("Joueurs")}</th><th className="n">{tr("Dégâts attendus")}</th><th className="n">{tr("Unités brûlées")}</th><th className="n">{tr("Énergie")}</th></tr></thead>
         <tbody>
           {s.rows.map((r, k) => <tr key={k}><td>{r.label}</td><td className="n">{fmtInt(r.count)}</td><td className="n">{fmtInt(r.expected)}</td><td className="n">{fmtInt(r.units)}</td><td className="n">{fmtInt(r.energy)}</td></tr>)}

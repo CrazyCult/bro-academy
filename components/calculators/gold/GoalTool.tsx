@@ -50,7 +50,7 @@ function Results({ r: calc, input: i }: { r: { result: GoalResult }; input: Goal
           <span className="label">{tr("Couverture du besoin")}</span>
           <span className="num text-muted">{Math.round(pct * 100)} %</span>
         </div>
-        <div className="h-3 overflow-hidden rounded" style={{ background: 'var(--surface-raised)' }} role="img" aria-label={`${Math.round(pct * 100)} % du besoin couvert`}>
+        <div className="h-3 overflow-hidden rounded" style={{ background: 'var(--surface-raised)' }} role="img" aria-label={tr(`${Math.round(pct * 100)} % du besoin couvert`)}>
           <div className="h-full rounded" style={{ width: `${pct * 100}%`, background: r.covered ? 'var(--positive)' : 'var(--accent-solid)' }} />
         </div>
       </div>
