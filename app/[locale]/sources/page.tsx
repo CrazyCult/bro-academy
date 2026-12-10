@@ -52,7 +52,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ locale
               <div className="flex flex-wrap items-center gap-2">
                 <span className="tag" style={{ color: rule.status === 'conflict' ? 'var(--danger)' : 'var(--warning)' }}>{STATUS[rule.status]}</span>
                 <code className="text-[12.5px]">{path}</code>
-                <span className="meta">{tr(rule.unit)} · sources : {rule.sourceIds.join(', ')}</span>
+                <span className="meta">{tr(rule.unit)}{tr(" · sources : ")}{rule.sourceIds.join(', ')}</span>
               </div>
               {rule.note ? <p className="m-0 mt-1.5 text-[14px]">{rule.note}</p> : null}
             </li>

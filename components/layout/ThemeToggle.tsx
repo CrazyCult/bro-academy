@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/lib/tr';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { THEME_KEY } from './ThemeScript';
@@ -57,7 +58,7 @@ export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
       }}
     >
       <Icon size={16} aria-hidden="true" />
-      {withLabel ? <span>Thème : {LABEL[current]}</span> : null}
+      {withLabel ? <span>{tr("Thème : ")}{LABEL[current]}</span> : null}
     </button>
   );
 }

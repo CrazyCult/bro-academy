@@ -25,7 +25,7 @@ export default async function Changes({ params }: { params: Promise<{ locale: st
       <ol className="m-0 flex list-none flex-col gap-4 p-0">
         {CHANGELOG.map((c) => (
           <li key={c.date + c.ruleset} className="panel panel-pad">
-            <div className="meta mb-1">{fmtDateIso(c.date)} · référentiel <span className="num">{c.ruleset}</span></div>
+            <div className="meta mb-1">{fmtDateIso(c.date)}{tr(" · référentiel ")}<span className="num">{c.ruleset}</span></div>
             <h2 className="h3 m-0 mb-2">{tr(c.title)}</h2>
             <ul className="m-0 mb-3 flex list-disc flex-col gap-1 pl-5 text-[14.5px]">
               {c.items.map((i) => <li key={i}>{i}</li>)}
@@ -33,7 +33,7 @@ export default async function Changes({ params }: { params: Promise<{ locale: st
             <div className="flex flex-wrap gap-2">
               {c.sheets.map((id) => {
                 const s = getSheetById(id);
-                return s ? <Link key={id} href={sheetHref(s, getRenderLocale())} className="btn btn-sm">Fiche {s.id} — {tr(s.shortTitle)}</Link> : null;
+                return s ? <Link key={id} href={sheetHref(s, getRenderLocale())} className="btn btn-sm">{tr("Fiche ")}{s.id} — {tr(s.shortTitle)}</Link> : null;
               })}
             </div>
           </li>

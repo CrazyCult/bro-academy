@@ -52,7 +52,7 @@ export function SheetListItem({ sheet }: { sheet: PublishedSheet }) {
       </span>
       <span className="tag hidden md:inline-flex">{categoryLabel(sheet.category)}</span>
       <span className="flex items-center gap-2 text-[13px] whitespace-nowrap text-muted">
-        <span className="num">{n} outil{n > 1 ? 's' : ''}</span>
+        <span className="num">{n}{tr(" outil")}{n > 1 ? 's' : ''}</span>
         <ArrowRight size={16} aria-hidden="true" />
       </span>
     </Link>

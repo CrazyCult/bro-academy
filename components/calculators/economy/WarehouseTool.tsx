@@ -43,7 +43,7 @@ function Inputs({ value: v, onChange }: { value: WarehouseInput; onChange: (n: W
             <div key={k} className="rounded-xl border border-line p-3">
               <div className="mb-2 flex items-center gap-2">
                 <label className="flex min-w-0 flex-1 flex-col">
-                  <span className="sr-only">Nom de la ligne {k + 1}</span>
+                  <span className="sr-only">{tr("Nom de la ligne ")}{k + 1}</span>
                   <input className="field" value={it.label} maxLength={40} onChange={(e) => setItem(k, { label: e.target.value })} />
                 </label>
                 <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${it.label || `${tr('la ligne')} ${k + 1}`}`} onClick={() => set({ items: v.items.filter((_, j) => j !== k) })} disabled={v.items.length <= 1}>
@@ -102,7 +102,7 @@ function Results({ r: calc, input: i }: { r: { result: WarehouseResult }; input:
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
           <caption className="meta px-3 pt-2 text-left">{tr("Loyer par niveau (7 jours)")}</caption>
-          <tbody><tr>{r.rentTable.map((x) => <td key={x.level} className="n"><span className="meta block">niv. {x.level}</span>{fmtInt(x.rent)}</td>)}</tr></tbody>
+          <tbody><tr>{r.rentTable.map((x) => <td key={x.level} className="n"><span className="meta block">{tr("niv. ")}{x.level}</span>{fmtInt(x.rent)}</td>)}</tr></tbody>
         </table>
       </div>
     </>

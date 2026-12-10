@@ -78,7 +78,7 @@ function Inputs({ value: v, onChange }: { value: XpInput; onChange: (n: XpInput)
           value={v.goldenShare}
           onChange={(x) => set({ goldenShare: x ?? 0 })}
           slider={{ min: 0, max: 100, step: 5 }}
-          help={<>XP ×{rs.progression.goldenHourMultiplier.value} pendant <UtcRange startHour={gh.startHour} endHour={gh.endHour} /></>}
+          help={<>{tr("XP ×")}{rs.progression.goldenHourMultiplier.value}{tr(" pendant ")}<UtcRange startHour={gh.startHour} endHour={gh.endHour} /></>}
         />
       </InputSection>
 
@@ -119,8 +119,8 @@ function Results({ r: calc }: { r: { result: XpResult }; input: XpInput }) {
 
       <div>
         <div className="mb-1.5 flex justify-between text-[13px]">
-          <span className="label">Progression dans le niveau {r.currentLevel}</span>
-          <span className="num text-muted">{fmtInt(r.xpInLevel)} / {fmtInt(r.levelSpan)} XP</span>
+          <span className="label">{tr("Progression dans le niveau ")}{r.currentLevel}</span>
+          <span className="num text-muted">{fmtInt(r.xpInLevel)} / {fmtInt(r.levelSpan)}{tr(" XP")}</span>
         </div>
         <div className="h-3 overflow-hidden rounded" style={{ background: 'var(--surface-raised)' }} role="img" aria-label={`${fmtNum(pct * 100, 0)} % du niveau`}>
           <div className="h-full rounded" style={{ width: `${pct * 100}%`, background: 'var(--accent-solid)' }} />
@@ -142,7 +142,7 @@ function Results({ r: calc }: { r: { result: XpResult }; input: XpInput }) {
                     <td className="n">{m.level}</td>
                     <td className="n">{fmtInt(m.threshold)}</td>
                     <td className="n">{fmtInt(m.remaining)}</td>
-                    <td className="n">{fmtGold(rs.progression.levelRewardPerLevel.value * m.level)} gold</td>
+                    <td className="n">{fmtGold(rs.progression.levelRewardPerLevel.value * m.level)}{tr(" gold")}</td>
                   </tr>
                 ))}
               </tbody>

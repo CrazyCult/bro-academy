@@ -58,7 +58,7 @@ function Results({ r: calc, input: i }: { r: { result: UpgradeResult }; input: U
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
           <caption className="meta px-3 pt-2 text-left">{tr("Stocks de l’entreprise (correctif du 6 décembre)")}</caption>
-          <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Stock de produit")}</th>{i.kind === 'factory' ? <th className="n">Stock de matière T{i.tier}</th> : null}{i.kind === 'light' || i.kind === 'heavy' ? <th className="n">{tr("Ligne d’input")}</th> : null}</tr></thead>
+          <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Stock de produit")}</th>{i.kind === 'factory' ? <th className="n">{tr("Stock de matière T")}{i.tier}</th> : null}{i.kind === 'light' || i.kind === 'heavy' ? <th className="n">{tr("Ligne d’input")}</th> : null}</tr></thead>
           <tbody>
             {r.stores.map((s) => (
               <tr key={s.level}><td className="n">{s.level}</td><td className="n">{fmtInt(s.product)}</td>{s.rawStore !== null ? <td className="n">{fmtInt(s.rawStore)}</td> : null}{s.inputLine !== null ? <td className="n">{fmtInt(s.inputLine)}</td> : null}</tr>

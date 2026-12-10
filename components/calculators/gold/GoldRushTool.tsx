@@ -87,7 +87,7 @@ function Results({ r: calc, input: i }: { r: { result: GoldRushResult }; input: 
       />
       {i.source === 'drinks' ? (
         <Notice tone="info">
-          Une boisson à {fmtNum(rs.energy.drinkPrice.value, 2)} gold couvre {rs.energy.drinkEnergy.value} énergie : 10 énergie coûtent {fmtNum(rs.energy.drinkPrice.value * 10, 2)} gold et rapportent {rs.goldRush.goldPer10Energy.value} gold. Le gain est compensé avant même le coût des armes.
+          Une boisson à {fmtNum(rs.energy.drinkPrice.value, 2)}{tr(" gold couvre ")}{rs.energy.drinkEnergy.value}{tr(" énergie : 10 énergie coûtent ")}{fmtNum(rs.energy.drinkPrice.value * 10, 2)}{tr(" gold et rapportent ")}{rs.goldRush.goldPer10Energy.value} gold. Le gain est compensé avant même le coût des armes.
         </Notice>
       ) : null}
     </>

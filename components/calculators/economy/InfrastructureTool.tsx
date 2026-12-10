@@ -102,7 +102,7 @@ function Results({ r: calc, input: i }: { r: { result: InfraResult }; input: Inf
       </div>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="meta px-3 pt-2 text-left">Matières pour {i.add} × {BUILDING_LABELS[i.building]}</caption>
+          <caption className="meta px-3 pt-2 text-left">{tr("Matières pour ")}{i.add} × {BUILDING_LABELS[i.building]}</caption>
           <thead><tr><th>{tr("Matière")}</th><th className="n">{tr("Quantité")}</th><th className="n">{tr("Coût")}</th></tr></thead>
           <tbody>{r.raws.map((x) => <tr key={x.key}><td>{MATERIAL_LABELS[x.key]}</td><td className="n">{fmtInt(x.quantity)}</td><td className="n">{x.price === null ? '—' : fmtGold(x.price * x.quantity)}</td></tr>)}</tbody>
         </table>

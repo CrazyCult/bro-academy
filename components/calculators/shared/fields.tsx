@@ -250,7 +250,7 @@ export function AdvancedOptions({ title, active, summary, children, defaultOpen 
         <span className="flex-1">{tr(title)}</span>
         {active > 0 ? (
           <span className="tag" style={{ color: 'var(--accent)' }}>
-            {active} actif{active > 1 ? 's' : ''}
+            {active}{tr(" actif")}{active > 1 ? 's' : ''}
           </span>
         ) : (
           <span className="meta">{tr("aucun")}</span>

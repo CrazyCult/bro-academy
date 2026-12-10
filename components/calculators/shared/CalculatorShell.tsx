@@ -402,7 +402,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
           <div style={{ opacity: pendingInvalid ? 0.55 : 1, transition: 'opacity 150ms' }}>
             {calcCurrent.ok ? (
               <div className="flex flex-col gap-4">
-                {b ? <div className="micro text-muted">Détail du scénario {editing}</div> : null}
+                {b ? <div className="micro text-muted">{tr("Détail du scénario ")}{editing}</div> : null}
                 <Results r={calcCurrent.value} input={current} />
                 <FormulaDisclosure formula={def.formula} assumptions={calcCurrent.value.assumptions} warnings={calcCurrent.value.warnings} />
               </div>
@@ -506,7 +506,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
             </span>
           ))}
         </span>
-        <span className="text-muted">Version {rs.gameVersion}</span>
+        <span className="text-muted">{tr("Version ")}{rs.gameVersion}</span>
       </div>
       <div className="sr-only" aria-live="polite">
         {announce}

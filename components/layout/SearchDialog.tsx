@@ -120,7 +120,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                 <div className="text-[14px] font-semibold">
                   {d.kind === 'sheet' ? <span className="num mr-2 text-accent">{d.number}</span> : null}
                   {tr(d.title)}
-                  {d.kind === 'tool' ? <span className="meta ml-2">Fiche {d.number}</span> : null}
+                  {d.kind === 'tool' ? <span className="meta ml-2">{tr("Fiche ")}{d.number}</span> : null}
                 </div>
                 <div className="meta truncate">{tr(d.summary)}</div>
               </div>
@@ -183,7 +183,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
             </div>
           ) : flat.length === 0 ? (
             <div className="px-4 py-6">
-              <p className="text-[14px]">Aucun résultat pour « {q} ».</p>
+              <p className="text-[14px]">{tr("Aucun résultat pour « ")}{q} ».</p>
               <p className="meta mt-1">{tr("Essaie un numéro de fiche (01 à 34), « force », « élections », « entrepôt » ou « navire ».")}</p>
             </div>
           ) : (

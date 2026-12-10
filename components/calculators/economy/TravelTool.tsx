@@ -64,7 +64,7 @@ function Results({ r: calc, input: i }: { r: { result: TravelResult }; input: Ui
       <Notice tone={r.allowed ? 'info' : 'warning'}>{r.allowedReason}</Notice>
       <div className="scroll-x rounded-xl border border-line">
         <table className="tbl">
-          <caption className="meta px-3 pt-2 text-left">Tous les billets pour {fmtInt(i.distanceKm)} km</caption>
+          <caption className="meta px-3 pt-2 text-left">{tr("Tous les billets pour ")}{fmtInt(i.distanceKm)}{tr(" km")}</caption>
           <thead><tr><th>{tr("Billet")}</th><th className="n">{tr("Durée")}</th><th className="n">{tr("Gain vs T1")}</th><th className="n">{tr("Prix")}</th></tr></thead>
           <tbody>
             {r.rows.map((x) => (

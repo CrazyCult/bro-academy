@@ -47,7 +47,7 @@ function Results({ r: calc, input: i }: { r: { result: MajorityResult }; input: 
       <div className="flex items-center gap-3 rounded-xl border px-4 py-3" style={{ borderColor: r.passes ? 'var(--positive)' : 'var(--danger)' }}>
         <Icon size={28} aria-hidden="true" style={{ color: r.passes ? 'var(--positive)' : 'var(--danger)' }} />
         <div>
-          <div className="result-secondary" data-testid="majority-outcome">{r.passes ? 'Adoptée' : 'Rejetée'} avec ces votes</div>
+          <div className="result-secondary" data-testid="majority-outcome">{r.passes ? 'Adoptée' : 'Rejetée'}{tr(" avec ces votes")}</div>
           <div className="meta">{r.explanation}</div>
         </div>
       </div>
@@ -57,7 +57,7 @@ function Results({ r: calc, input: i }: { r: { result: MajorityResult }; input: 
         <ResultMetric label={tr("N’ont pas voté")} value={fmtInt(r.notVoted)} />
       </MetricGrid>
       {r.certain ? (
-        <Notice tone="info" title={tr("Issue déjà certaine")}>Les votants restants ne peuvent plus changer le résultat : {r.certain === 'pass' ? 'adoption' : 'rejet'} acquis{i.rule === 'simple' ? ' ; une loi ordinaire se règle alors sans attendre (sauf lois de délibération).' : '.'}</Notice>
+        <Notice tone="info" title={tr("Issue déjà certaine")}>{tr("Les votants restants ne peuvent plus changer le résultat : ")}{r.certain === 'pass' ? 'adoption' : 'rejet'}{tr(" acquis")}{i.rule === 'simple' ? ' ; une loi ordinaire se règle alors sans attendre (sauf lois de délibération).' : '.'}</Notice>
       ) : i.rule === 'two-thirds-cast' ? (
         <Notice tone="info">{tr("Ces lois durent toujours 24 h complètes, même si tout le monde a voté.")}</Notice>
       ) : null}

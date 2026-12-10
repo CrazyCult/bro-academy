@@ -111,12 +111,12 @@ export function SourceList({ sourceIds, sheet }: { sourceIds: SourceId[]; sheet:
             <a href={SOURCES[id].url} className="font-semibold text-accent underline underline-offset-2" rel="noopener noreferrer">
               {SOURCES[id].title}
             </a>
-            <span className="meta">{SOURCES[id].usage} · Parlamentum Book</span>
+            <span className="meta">{SOURCES[id].usage}{tr(" · Parlamentum Book")}</span>
           </li>
         ))}
       </ul>
       <p className="meta m-0">
-        Consultées le {fmtDateIso(sheet.reviewedAt)} · référentiel <span className="num">{sheet.ruleset}</span> ({rs.gameVersion}). Les anciennes infographies ne font pas foi.
+        Consultées le {fmtDateIso(sheet.reviewedAt)}{tr(" · référentiel ")}<span className="num">{sheet.ruleset}</span> ({rs.gameVersion}). Les anciennes infographies ne font pas foi.
       </p>
       {notes.length ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">

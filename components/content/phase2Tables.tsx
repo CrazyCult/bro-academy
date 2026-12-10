@@ -59,7 +59,7 @@ export function CompanyStoresTable() {
       <tbody>
         <tr><td>{tr("Produit d’un producteur de matière première")}</td><td className="n">{fmtInt(c.productStore.value.raw)}</td></tr>
         <tr><td>{tr("Produit d’une usine")}</td><td className="n">{fmtInt(c.productStore.value.factory)}</td></tr>
-        {c.factoryRawStore.value.map((v, k) => <tr key={k}><td>Matière première d’une usine T{k + 1}</td><td className="n">{fmtInt(v)}</td></tr>)}
+        {c.factoryRawStore.value.map((v, k) => <tr key={k}><td>{tr("Matière première d’une usine T")}{k + 1}</td><td className="n">{fmtInt(v)}</td></tr>)}
         <tr><td>{tr("Chaque ligne d’input (industries légère et lourde)")}</td><td className="n">{fmtInt(c.inputLine.value)}</td></tr>
       </tbody>
     </Tbl>
@@ -212,9 +212,9 @@ export function SeatRulesTable() {
       <tbody>
         <tr><td>{tr("Nombre de sièges")}</td><td>{p.seatSizes.value.join(', ')}</td></tr>
         <tr><td>{tr("Seuil électoral (part des voix valides de parti)")}</td><td>{p.thresholds.value.map((t) => fmtPct(t, 0)).join(', ')}</td></tr>
-        <tr><td>{tr("Électeur")}</td><td>niveau {p.voter.value.minLevel} et {p.voter.value.citizenDays} jours de citoyenneté</td></tr>
+        <tr><td>{tr("Électeur")}</td><td>{tr("niveau ")}{p.voter.value.minLevel}{tr(" et ")}{p.voter.value.citizenDays}{tr(" jours de citoyenneté")}</td></tr>
         <tr><td>{tr("Durée d’un scrutin")}</td><td>{p.ballotHours.value} h</td></tr>
-        <tr><td>{tr("Cycle législatif")}</td><td>{p.cycleDays.value} jours</td></tr>
+        <tr><td>{tr("Cycle législatif")}</td><td>{p.cycleDays.value}{tr(" jours")}</td></tr>
       </tbody>
     </Tbl>
   );

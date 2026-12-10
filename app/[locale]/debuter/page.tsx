@@ -42,7 +42,7 @@ export default async function Start({ params }: { params: Promise<{ locale: stri
                 <p className="m-0 mt-0.5 text-[14.5px] text-muted">{trNode(s.text)}</p>
               </div>
               <div className="col-span-2 flex flex-wrap gap-2 md:col-span-1">
-                {sh ? <Link href={sheetHref(sh, getRenderLocale())} className="btn btn-sm btn-ghost">Fiche {sh.id}</Link> : null}
+                {sh ? <Link href={sheetHref(sh, getRenderLocale())} className="btn btn-sm btn-ghost">{tr("Fiche ")}{sh.id}</Link> : null}
                 {t ? <Link href={toolHref(t.id, getRenderLocale())} className="btn btn-sm btn-primary">{tr(t.title)}</Link> : null}
               </div>
             </li>

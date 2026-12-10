@@ -76,8 +76,8 @@ function Results({ r: calc, input: i }: { r: { result: StorageResult }; input: S
 
       {r.check ? (
         <Notice tone={r.check.surplus > 0 ? 'warning' : 'info'} title={`${STORAGE_FAMILY_LABELS[i.check.family]}${rs.storage.base.value[i.check.family].length > 1 ? ` T${i.check.tier}` : ''}`}>
-          Capacité {fmtInt(r.check.capacity)} pour {fmtInt(r.check.quantity)} détenues :{' '}
-          {r.check.surplus > 0 ? <strong>surplus de {fmtInt(r.check.surplus)} unités</strong> : <>place libre {fmtInt(r.check.free)} unités</>}.
+          Capacité {fmtInt(r.check.capacity)}{tr(" pour ")}{fmtInt(r.check.quantity)}{tr(" détenues :")}{' '}
+          {r.check.surplus > 0 ? <strong>{tr("surplus de ")}{fmtInt(r.check.surplus)}{tr(" unités")}</strong> : <>{tr("place libre ")}{fmtInt(r.check.free)}{tr(" unités")}</>}.
         </Notice>
       ) : null}
 
@@ -98,13 +98,13 @@ function Results({ r: calc, input: i }: { r: { result: StorageResult }; input: S
                 <th scope="row" className="text-[13.5px] font-medium" style={{ color: 'var(--text)', whiteSpace: 'normal' }}>{row.label}</th>
                 {row.tiers.length === 1 ? (
                   <td className="n" colSpan={maxTiers} style={{ textAlign: 'left' }}>
-                    <strong>{fmtInt(row.tiers[0]!.capacity)}</strong> <span className="meta">tous tiers · base {fmtInt(row.tiers[0]!.base)}</span>
+                    <strong>{fmtInt(row.tiers[0]!.capacity)}</strong> <span className="meta">{tr("tous tiers · base ")}{fmtInt(row.tiers[0]!.base)}</span>
                   </td>
                 ) : (
                   row.tiers.map((t) => (
                     <td key={t.tier} className="n">
                       <strong>{fmtInt(t.capacity)}</strong>
-                      <div className="meta">base {fmtInt(t.base)}</div>
+                      <div className="meta">{tr("base ")}{fmtInt(t.base)}</div>
                     </td>
                   ))
                 )}

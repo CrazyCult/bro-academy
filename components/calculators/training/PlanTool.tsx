@@ -145,7 +145,7 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
               {SKILL_LABELS[s]}
             </span>
           ))}
-          <span>Valeur affichée : {objLabel.toLowerCase()} · ✓ plus favorable · ● ordre étudié</span>
+          <span>{tr("Valeur affichée : ")}{objLabel.toLowerCase()}{tr(" · ✓ plus favorable · ● ordre étudié")}</span>
         </p>
       </ChartPanel>
 
@@ -160,10 +160,10 @@ function Results({ r: calc, input: i }: { r: { result: MultiResult }; input: Pla
                 c.segments.map((s) => (
                   <tr key={s.skill}>
                     <td>{SKILL_LABELS[s.skill]} {s.from} → {s.to}</td>
-                    <td className="n">{fmtGold(s.cost)} gold</td>
+                    <td className="n">{fmtGold(s.cost)}{tr(" gold")}</td>
                     <td className="n">{fmtDuration(s.seconds)}</td>
                     <td className="n">{fmtDuration(s.endSeconds)}</td>
-                    <td className="n">{fmtNum(s.bAfter, 1)} pts</td>
+                    <td className="n">{fmtNum(s.bAfter, 1)}{tr(" pts")}</td>
                   </tr>
                 ))
               )}

@@ -47,10 +47,10 @@ export function SkillEffectsTable() {
     <Tbl caption="Effets des compétences et du niveau (référentiel U29)">
       <thead><tr><th>{tr("Indicateur")}</th><th>{tr("Effet principal")}</th><th>{tr("Autres effets")}</th></tr></thead>
       <tbody>
-        <tr><td><strong>{tr("Force")}</strong></td><td>{tr("Dégâts par arme")}</td><td>Stockage : +{pts(s.storagePerStrength.value)} % de capacité de base par point</td></tr>
-        <tr><td><strong>{tr("Éducation")}</strong></td><td>{tr("Durée des entraînements")}</td><td>+{pts(s.productiveBonusPerEducation.value)} point de pourcentage au bonus de compétence productive par point</td></tr>
-        <tr><td><strong>{tr("Économie")}</strong></td><td>{tr("Production et salaire")}</td><td>+{pts(s.productiveBonusPerEconomy.value)} points au bonus productif, +{pts(s.storagePerEconomy.value)} % de stockage de base par point</td></tr>
-        <tr><td><strong>{tr("Niveau")}</strong></td><td>{tr("Énergie maximale et armes par frappe")}</td><td>+{pts(s.productiveBonusPerLevel.value)} point au bonus productif, +{pts(s.storagePerLevel.value)} % de stockage de base par niveau après le premier</td></tr>
+        <tr><td><strong>{tr("Force")}</strong></td><td>{tr("Dégâts par arme")}</td><td>{tr("Stockage : +")}{pts(s.storagePerStrength.value)}{tr(" % de capacité de base par point")}</td></tr>
+        <tr><td><strong>{tr("Éducation")}</strong></td><td>{tr("Durée des entraînements")}</td><td>+{pts(s.productiveBonusPerEducation.value)}{tr(" point de pourcentage au bonus de compétence productive par point")}</td></tr>
+        <tr><td><strong>{tr("Économie")}</strong></td><td>{tr("Production et salaire")}</td><td>+{pts(s.productiveBonusPerEconomy.value)}{tr(" points au bonus productif, +")}{pts(s.storagePerEconomy.value)}{tr(" % de stockage de base par point")}</td></tr>
+        <tr><td><strong>{tr("Niveau")}</strong></td><td>{tr("Énergie maximale et armes par frappe")}</td><td>+{pts(s.productiveBonusPerLevel.value)}{tr(" point au bonus productif, +")}{pts(s.storagePerLevel.value)}{tr(" % de stockage de base par niveau après le premier")}</td></tr>
       </tbody>
     </Tbl>
   );
@@ -95,7 +95,7 @@ export function EducationFactorTable({ values = [25, 50, 75, 100] }: { values?: 
               <td className="n">{e}</td>
               <td className="n">{fmtNum(factor, 4)}</td>
               <td className="n">{fmtPct(1 - factor, 1)}</td>
-              <td className="n">+{fmtNum(e * rs.skills.productiveBonusPerEducation.value * 100, 1)} pts</td>
+              <td className="n">+{fmtNum(e * rs.skills.productiveBonusPerEducation.value * 100, 1)}{tr(" pts")}</td>
             </tr>
           );
         })}
@@ -120,9 +120,9 @@ export function TrainingExamplesTable() {
           if (!r.ok) return null;
           return (
             <tr key={`${c.from}-${c.to}-${c.premium}`}>
-              <td>Force {c.from} → {c.to}, Éducation {c.education}{c.premium ? ', Premium' : ''}</td>
+              <td>{tr("Force ")}{c.from} → {c.to}, Éducation {c.education}{c.premium ? ', Premium' : ''}</td>
               <td className="n">{r.value.result.points}</td>
-              <td className="n">{fmtGold(r.value.result.cost)} gold</td>
+              <td className="n">{fmtGold(r.value.result.cost)}{tr(" gold")}</td>
               <td className="n">{fmtDuration(r.value.result.seconds)}</td>
             </tr>
           );
@@ -179,7 +179,7 @@ export function ConvoyCostTable() {
       <thead><tr><th className="n">{tr("Niveau")}</th><th className="n">{tr("Frais")}</th><th className="n">{tr("Multiplicateur matériaux")}</th></tr></thead>
       <tbody>
         {Array.from({ length: rs.convoys.maxLevel.value }, (_, k) => k + 1).map((L) => (
-          <tr key={L}><td className="n">{L}</td><td className="n">{fmtGold(convoyFee(rs, L))} gold</td><td className="n">×{L * L}</td></tr>
+          <tr key={L}><td className="n">{L}</td><td className="n">{fmtGold(convoyFee(rs, L))}{tr(" gold")}</td><td className="n">×{L * L}</td></tr>
         ))}
       </tbody>
     </Tbl>
@@ -257,7 +257,7 @@ export function GoldRushExamples() {
       <thead><tr><th className="n">{tr("Énergie dépensée")}</th><th className="n">{tr("Gain brut")}</th><th className="n">{tr("Coût si boissons achetées")}</th></tr></thead>
       <tbody>
         {energies.map((e) => (
-          <tr key={e}><td className="n">{fmtInt(e)}</td><td className="n">{fmtGold(goldRushGold(rs, e))} gold</td><td className="n">{fmtGold(e * rs.energy.drinkPrice.value)} gold</td></tr>
+          <tr key={e}><td className="n">{fmtInt(e)}</td><td className="n">{fmtGold(goldRushGold(rs, e))}{tr(" gold")}</td><td className="n">{fmtGold(e * rs.energy.drinkPrice.value)}{tr(" gold")}</td></tr>
         ))}
       </tbody>
     </Tbl>
@@ -271,7 +271,7 @@ export function BankExamples() {
       <thead><tr><th className="n">{tr("Cours moyen 7 j")}</th><th className="n">{tr("Prix bancaire")}</th><th className="n">{tr("Recette pour 1 000 unités")}</th></tr></thead>
       <tbody>
         {cases.map((p) => (
-          <tr key={p}><td className="n">{fmtNum(p, 2)} gold / 100</td><td className="n">{fmtNum(bankPrice100(rs, p), 2)} gold / 100</td><td className="n">{fmtGold(bankPayout(rs, 1000, p))} gold</td></tr>
+          <tr key={p}><td className="n">{fmtNum(p, 2)}{tr(" gold / 100")}</td><td className="n">{fmtNum(bankPrice100(rs, p), 2)}{tr(" gold / 100")}</td><td className="n">{fmtGold(bankPayout(rs, 1000, p))}{tr(" gold")}</td></tr>
         ))}
       </tbody>
     </Tbl>
@@ -293,7 +293,7 @@ export function GoldRushHours() {
 }
 
 export function ConvoyFeeAt({ level }: { level: number }) {
-  return <Num>{fmtGold(convoyFee(rs, level))} gold</Num>;
+  return <Num>{fmtGold(convoyFee(rs, level))}{tr(" gold")}</Num>;
 }
 
 export function HospitalExtraEnergy({ level }: { level: number }) {
@@ -302,7 +302,7 @@ export function HospitalExtraEnergy({ level }: { level: number }) {
     academy: { skill: 'strength', from: 0, to: 0, education: 0, reductions: NO_REDUCTIONS },
     workshop: { units: null, industryFactor: 1, netPrice: null }, command: { damage: null, otherBonus: 0 },
   });
-  return <Num>{r.ok ? fmtInt(r.value.result.gain[0]?.value ?? 0) : '—'} énergie</Num>;
+  return <Num>{r.ok ? fmtInt(r.value.result.gain[0]?.value ?? 0) : '—'}{tr(" énergie")}</Num>;
 }
 
 export function WeeklyGold({ premium = false, what = 'gold' }: { premium?: boolean; what?: 'gold' | 'drinks' }) {
@@ -313,13 +313,13 @@ export function WeeklyGold({ premium = false, what = 'gold' }: { premium?: boole
 }
 
 export function GoldRushGold({ energy, days = 1 }: { energy: number; days?: number }) {
-  return <Num>{fmtGold(goldRushGold(rs, energy) * days)} gold</Num>;
+  return <Num>{fmtGold(goldRushGold(rs, energy) * days)}{tr(" gold")}</Num>;
 }
 
 export function BankPrice({ p100 }: { p100: number }) {
-  return <Num>{fmtNum(bankPrice100(rs, p100), 2)} gold / 100</Num>;
+  return <Num>{fmtNum(bankPrice100(rs, p100), 2)}{tr(" gold / 100")}</Num>;
 }
 
 export function BankPayout({ quantity, p100 }: { quantity: number; p100: number }) {
-  return <Num>{fmtGold(bankPayout(rs, quantity, p100))} gold</Num>;
+  return <Num>{fmtGold(bankPayout(rs, quantity, p100))}{tr(" gold")}</Num>;
 }

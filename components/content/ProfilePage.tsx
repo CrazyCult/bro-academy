@@ -117,7 +117,7 @@ export function ProfilePage() {
         </form>
         {profile ? (
           <p className="meta mt-3 mb-0">
-            Repère calculé : énergie maximale {energyMax(rs, profile.level)} au niveau {profile.level}.
+            Repère calculé : énergie maximale {energyMax(rs, profile.level)}{tr(" au niveau ")}{profile.level}.
           </p>
         ) : null}
       </section>
@@ -160,7 +160,7 @@ export function ProfilePage() {
                     <tr key={s.id}>
                       <td className="font-semibold">{s.name}{s.b !== undefined ? <span className="tag ml-2">{tr("A/B")}</span> : null}</td>
                       <td>{tool?.title ?? s.toolId}</td>
-                      <td className="whitespace-nowrap">{new Date(s.savedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}{s.rulesetId !== rs.id ? <span className="meta block">référentiel {s.rulesetId}</span> : null}</td>
+                      <td className="whitespace-nowrap">{new Date(s.savedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}{s.rulesetId !== rs.id ? <span className="meta block">{tr("référentiel ")}{s.rulesetId}</span> : null}</td>
                       <td className="n whitespace-nowrap">
                         {tool ? <a className="btn btn-sm" href={scenarioHref(toolHref(tool.id), tool.id, s.rulesetId, s.a, s.b ?? null)}>{tr("Ouvrir")}</a> : null}
                         <button type="button" className="btn btn-sm btn-ghost ml-1" aria-label={`Supprimer « ${s.name} »`} onClick={() => deleteScenario(s.id)}>

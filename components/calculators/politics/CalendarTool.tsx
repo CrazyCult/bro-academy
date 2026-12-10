@@ -59,7 +59,7 @@ function Results({ r: calc }: { r: { result: CalendarResult }; input: Ui }) {
           </tbody>
         </table>
       </div>
-      <p className="meta m-0">Base : {r.basis === 'last' ? 'dernier scrutin législatif saisi' : 'création de l’État'}.</p>
+      <p className="meta m-0">{tr("Base : ")}{r.basis === 'last' ? 'dernier scrutin législatif saisi' : 'création de l’État'}.</p>
     </>
   );
 }

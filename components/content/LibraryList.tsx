@@ -69,7 +69,7 @@ export function LibraryList() {
       </div>
       <div className="flex items-center justify-between">
         <p className="meta m-0" aria-live="polite">
-          {list.length} fiche{list.length > 1 ? 's' : ''} publiée{list.length > 1 ? 's' : ''}{filtered ? ' correspondant aux filtres' : ''}
+          {list.length}{tr(" fiche")}{list.length > 1 ? 's' : ''}{tr(" publiée")}{list.length > 1 ? 's' : ''}{filtered ? ' correspondant aux filtres' : ''}
         </p>
         {filtered ? (
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setCat('all'); setQ(''); }}>

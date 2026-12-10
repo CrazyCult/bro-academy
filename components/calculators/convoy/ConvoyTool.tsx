@@ -219,7 +219,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
 
       {!r.slots.feasible ? (
         <Notice tone="warning" title={tr("Scénario non réalisable pour ce profil")}>
-          {r.slots.total} emplacement{r.slots.total > 1 ? 's' : ''} au niveau {i.playerLevel}{i.premium ? ' avec Premium' : ''} ({rs.convoys.slotLevels.value.join(', ')} débloquent les emplacements normaux). Les coûts restent affichés.
+          {r.slots.total}{tr(" emplacement")}{r.slots.total > 1 ? 's' : ''}{tr(" au niveau ")}{i.playerLevel}{i.premium ? ' avec Premium' : ''} ({rs.convoys.slotLevels.value.join(', ')} débloquent les emplacements normaux). Les coûts restent affichés.
         </Notice>
       ) : null}
 
@@ -254,7 +254,7 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
               <td className="n">{fmtInt(r.materials.reduce((a, m) => a + m.required, 0))}</td>
               <td className="n" />
               <td className="n">{fmtInt(r.materials.reduce((a, m) => a + m.missing, 0))}</td>
-              <td className="n meta">valeur : {r.materialsValue === null ? '—' : fmtGold(r.materialsValue)}</td>
+              <td className="n meta">{tr("valeur : ")}{r.materialsValue === null ? '—' : fmtGold(r.materialsValue)}</td>
               <td className="n">{r.missingCost === null ? '—' : fmtGold(r.missingCost)}</td>
             </tr>
           </tfoot>
@@ -265,12 +265,12 @@ function Results({ r: calc, input: i }: { r: { result: ConvoyResult }; input: Co
         <div className="rounded-lg border border-line px-3 py-2">
           <div className="label text-muted">{tr("Échéance du chantier")}</div>
           <div className="text-[15px] font-semibold">{r.dates.buildDeadline ? fmtDateIso(r.dates.buildDeadline) : '—'}</div>
-          <div className="meta">ouverture + {rs.convoys.buildDays.value} jours{r.dates.buildDeadline ? '' : ' (date d’ouverture à saisir)'}</div>
+          <div className="meta">{tr("ouverture + ")}{rs.convoys.buildDays.value}{tr(" jours")}{r.dates.buildDeadline ? '' : ' (date d’ouverture à saisir)'}</div>
         </div>
         <div className="rounded-lg border border-line px-3 py-2">
           <div className="label text-muted">{tr("Fin du bonus")}</div>
           <div className="text-[15px] font-semibold">{r.dates.bonusEnd ? fmtDateIso(r.dates.bonusEnd) : '—'}</div>
-          <div className="meta">achèvement + {rs.convoys.bonusDays.value} jours{r.dates.bonusEnd ? '' : ' (date d’achèvement à saisir)'}</div>
+          <div className="meta">{tr("achèvement + ")}{rs.convoys.bonusDays.value}{tr(" jours")}{r.dates.bonusEnd ? '' : ' (date d’achèvement à saisir)'}</div>
         </div>
       </div>
 

@@ -56,7 +56,7 @@ function Inputs({ value: v, onChange }: { value: SeatInput; onChange: (n: SeatIn
               <div className="mb-2 flex items-center gap-2">
                 <span className="h-3 w-3 flex-none rounded-sm" style={{ background: COLORS[k % COLORS.length] }} aria-hidden="true" />
                 <label className="flex min-w-0 flex-1 flex-col">
-                  <span className="sr-only">Nom du parti {k + 1}</span>
+                  <span className="sr-only">{tr("Nom du parti ")}{k + 1}</span>
                   <input className="field" value={p.name} maxLength={40} onChange={(e) => setParty(k, { name: e.target.value })} />
                 </label>
                 <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${p.name}`} onClick={() => set({ parties: v.parties.filter((_, j) => j !== k) })} disabled={v.parties.length <= 1}>
@@ -112,7 +112,7 @@ function SeatTable({ r }: { r: SeatResult }) {
         <tbody>
           {r.rows.map((x, k) => (
             <tr key={x.name + k}>
-              <td>{x.name}{!x.eligible && x.votes > 0 ? <span className="tag ml-2">{tr("sous le seuil")}</span> : null}{x.vacant ? <span className="tag ml-2" style={{ color: 'var(--warning)' }}>{x.vacant} vacant{x.vacant > 1 ? 's' : ''}</span> : null}</td>
+              <td>{x.name}{!x.eligible && x.votes > 0 ? <span className="tag ml-2">{tr("sous le seuil")}</span> : null}{x.vacant ? <span className="tag ml-2" style={{ color: 'var(--warning)' }}>{x.vacant}{tr(" vacant")}{x.vacant > 1 ? 's' : ''}</span> : null}</td>
               <td className="n">{fmtInt(x.votes)}</td>
               <td className="n">{fmtPct(x.share, 1)}</td>
               <td className="n">{fmtNum(x.quota, 3)}{x.remainderSeat ? <span className="meta block">{tr("+1 au reste")}</span> : null}</td>

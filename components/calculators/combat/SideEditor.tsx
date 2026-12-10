@@ -53,7 +53,7 @@ export function SideEditor({ prefix, side, onChange, units = ['weapons', 'drones
           <div key={k} className="rounded-lg border border-line p-2">
             <div className="mb-2 flex items-center gap-2">
               <label className="flex min-w-0 flex-1 flex-col">
-                <span className="sr-only">Nom du groupe {k + 1}</span>
+                <span className="sr-only">{tr("Nom du groupe ")}{k + 1}</span>
                 <input className="field" value={r.label} maxLength={40} onChange={(e) => setRow(k, { label: e.target.value })} />
               </label>
               <button type="button" className="btn btn-sm btn-ghost" aria-label={`${tr('Retirer')} ${r.label || `${tr('le groupe')} ${k + 1}`}`} disabled={side.rows.length <= 1} onClick={() => onChange({ ...side, rows: side.rows.filter((_, j) => j !== k) })}>

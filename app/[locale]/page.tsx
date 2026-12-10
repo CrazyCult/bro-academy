@@ -42,7 +42,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="flex flex-col gap-1.5">
           <div className="micro text-muted">{tr("BRO Academy / Laboratoire")}</div>
           <h1 id="hero-h" className="h1 m-0">{tr("Comprends les mécaniques. Teste tes stratégies.")}</h1>
-          <p className="m-0 text-muted">Guide communautaire non officiel pour Parlamentum · référentiel {tr(rs.label)}.</p>
+          <p className="m-0 text-muted">{tr("Guide communautaire non officiel pour Parlamentum · référentiel ")}{tr(rs.label)}.</p>
         </div>
         <div className="flex flex-col gap-2">
           <SearchButton variant="hero" />
@@ -95,7 +95,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <h2 id="start-h" className="micro m-0 mb-3 text-muted">{tr("Commencer ici")}</h2>
           <ol className="m-0 flex list-none flex-col gap-2 p-0">
             <li><Link href={`/${getRenderLocale()}/debuter/`} className="flex items-center justify-between gap-2 text-[14.5px] font-semibold no-underline hover:underline">{tr("Parcours du nouveau joueur")} <ArrowRight size={15} aria-hidden="true" /></Link></li>
-            {start ? <li><Link href={sheetHref(start, getRenderLocale())} className="flex items-center justify-between gap-2 text-[14.5px] no-underline hover:underline">Fiche {start.id} — {tr(start.title)} <ArrowRight size={15} aria-hidden="true" /></Link></li> : null}
+            {start ? <li><Link href={sheetHref(start, getRenderLocale())} className="flex items-center justify-between gap-2 text-[14.5px] no-underline hover:underline">{tr("Fiche ")}{start.id} — {tr(start.title)} <ArrowRight size={15} aria-hidden="true" /></Link></li> : null}
             <li><Link href={toolHref('budget-or', getRenderLocale())} className="flex items-center justify-between gap-2 text-[14.5px] no-underline hover:underline">{tr("Estimer ses revenus de la semaine")} <ArrowRight size={15} aria-hidden="true" /></Link></li>
           </ol>
         </section>
@@ -104,7 +104,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           {CHANGELOG.slice(0, 1).map((c) => (
             <div key={c.date}>
               <p className="m-0 text-[14.5px] font-semibold">{tr(c.title)}</p>
-              <p className="meta m-0 mb-2">{fmtDateIso(c.date)} · fiches {c.sheets.join(', ')}</p>
+              <p className="meta m-0 mb-2">{fmtDateIso(c.date)}{tr(" · fiches ")}{c.sheets.join(', ')}</p>
               <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[13.5px]">
                 {c.items.slice(1, 4).map((i) => <li key={i}>{i}</li>)}
               </ul>
