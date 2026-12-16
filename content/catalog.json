@@ -404,20 +404,21 @@
     {
       "id": "10",
       "slug": "armes",
-      "title": "Armes T1 à T5",
-      "shortTitle": "Armes",
+      "title": "Armes et drones T1 à T5",
+      "shortTitle": "Armes et drones",
       "category": "militaire",
-      "summary": "Prix, rendement militaire, coût par dégât",
-      "subtitle": "Quel tier d’arme rapporte le plus pour ton gold.",
+      "summary": "Prix, rendement militaire, coût par dégât, armes ou drones",
+      "subtitle": "Quel tier et quel mélange d’armes et de drones rapportent le plus pour ton gold.",
       "status": "published",
       "phase": "P2",
       "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-09",
+      "reviewedAt": "2026-12-16",
       "calculators": [
         "armes"
       ],
       "related": [
         "09",
+        "33",
         "03"
       ],
       "keywords": [
@@ -431,11 +432,20 @@
         "t5",
         "coût par dégât",
         "rentabilité",
-        "prix"
+        "prix",
+        "drones",
+        "drone",
+        "combinaison",
+        "optimisation",
+        "seuil de rentabilité",
+        "budget",
+        "objectif de dégâts",
+        "stock"
       ],
       "sourceIds": [
         "formula-reference",
-        "update-29"
+        "update-29",
+        "war"
       ]
     },
     {
@@ -1247,15 +1257,17 @@
       "status": "published",
       "phase": "P3",
       "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "reviewedAt": "2026-12-16",
       "calculators": [
         "recette",
-        "degats"
+        "degats",
+        "armes"
       ],
       "related": [
         "06",
         "12",
-        "09"
+        "09",
+        "10"
       ],
       "keywords": [
         "drone",
@@ -1264,7 +1276,10 @@
         "shipyard",
         "drone factory",
         "composants",
-        "électronique"
+        "électronique",
+        "prix drone",
+        "rentabilité",
+        "drone ou armes"
       ],
       "sourceIds": [
         "companies",

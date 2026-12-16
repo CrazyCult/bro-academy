@@ -1,17 +1,25 @@
 <Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
 
-Le tier d’une arme multiplie ses dégâts, mais une arme de tier élevé coûte plus cher. Le bon choix dépend des prix du moment : compare le coût pour 1 000 dégâts.
+Le tier multiplie les dégâts, mais un tier élevé coûte plus cher. Sur terre, tu peux aussi frapper avec des **drones** : chacun frappe comme **4 armes de son tier**, par blocs entiers de 40 énergie. Le bon choix dépend des prix du moment : compare le coût pour 1 000 dégâts.
 
 <Formula>{`multiplicateur de tier = 1 ; 1,5 ; 2 ; 2,5 ; 3   (T1 → T5)
-coût pour 1 000 dégâts = coût des armes de la frappe / dégâts attendus × 1 000`}</Formula>
+armes  : w10 armes par bloc de 10 énergie, toute l’énergie, arrondie au bloc supérieur
+drones : w10 drones par bloc de 40 énergie, blocs entiers, le reste reste dans la barre
+1 drone = 4 armes du même tier ; w10 = 1 + ⌊15 × (niveau/120)^0,9⌋
+coût pour 1 000 dégâts = coût des unités achetées / dégâts × 1 000`}</Formula>
 
-À énergie égale, une frappe utilise le même nombre d’armes quel que soit le tier : un tier plus élevé fait donc plus de dégâts par énergie.
+À énergie égale, une frappe utilise le même nombre d’armes quel que soit le tier : un tier plus élevé fait donc plus de dégâts par énergie. Énergie pour énergie, un drone et quatre armes du même tier font les mêmes dégâts : **un drone est plus rentable s’il coûte moins de 4 armes du même tier**.
+
+Le Book ne dit pas qu’une frappe peut mélanger armes et drones : une combinaison est une suite de frappes. Tire d’abord les drones, par blocs de 40, puis les armes avec l’énergie restante.
 
 </Section>
 
 <Section id="exemples" title="Exemples" kicker="Exemples">
 
-- Si une arme T3 coûte moins de deux fois le prix d’une T1, elle fait plus de dégâts pour le même gold *et* pour la même énergie. Saisis tes prix dans <ToolLink id="armes" />.
+- Niveau 41, 300 énergie, arme T1 à 0,72 gold, drone T1 à 2,40 gold. 100 % armes : 180 armes, 129,60 gold. 100 % drones : 42 drones (7 blocs, 280 énergie), 100,80 gold, mais 20 énergie inutilisées. Le mieux : 42 drones puis 12 armes pour les 20 derniers points d’énergie, mêmes dégâts qu’en armes seules pour 109,44 gold, soit 20,16 gold (15,6 %) d’économie par barre.
+- Si une arme T3 coûte moins de deux fois le prix d’une T1, elle fait plus de dégâts pour le même gold *et* pour la même énergie.
+
+Saisis tes prix et tes stocks dans <ToolLink id="armes" />.
 
 </Section>
 
@@ -27,6 +35,8 @@ Quand l’énergie est rare (boissons achetées, Gold Rush), privilégie les dé
 
 <Faq items={[
   { q: 'Pourquoi aucun prix par défaut ?', a: 'Les prix changent en permanence et le site ne les récupère pas : saisis ceux du marché.' },
+  { q: 'Les drones servent-ils partout ?', a: 'Dans tous les combats terrestres (guerres, rébellions, soulèvements, guerres d’organisations) et l’assaut d’une guerre navale ; le débarquement se fait uniquement avec des navires.' },
+  { q: 'Que devient l’énergie sous 40 avec des drones ?', a: 'Elle reste dans ta barre : utilise-la pour une frappe d’armes, ou garde-la pour la prochaine recharge.' },
 ]} />
 
 </Section>

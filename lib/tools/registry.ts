@@ -106,9 +106,9 @@ export const TOOLS: ToolMeta[] = [
     keywords: ['dégâts', 'damage', 'frappe', 'strike', 'combat', 'guerre', 'drones', 'navires', 'critique', 'bonus militaire'],
   },
   {
-    id: 'armes', sheetId: '10', title: 'Rentabilité des armes', benefit: 'Coût pour 1 000 dégâts de chaque tier d’arme',
+    id: 'armes', sheetId: '10', title: 'Rentabilité des armes et drones', benefit: 'Combinaison d’armes et de drones la plus rentable pour ton énergie, ton budget ou ton objectif',
     category: 'militaire', icon: 'crosshair', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
-    keywords: ['armes', 'weapons', 't1', 't5', 'tier', 'coût par dégât', 'rentabilité'],
+    keywords: ['armes', 'weapons', 'drones', 'drone', 't1', 't5', 'tier', 'coût par dégât', 'rentabilité', 'combinaison', 'optimisation', 'budget', 'objectif de dégâts', 'stock', 'seuil de rentabilité'],
   },
   {
     id: 'sieges', sheetId: '16', title: 'Répartition des sièges', benefit: 'Sièges par parti au plus fort reste, seuil et égalités',

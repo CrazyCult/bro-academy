@@ -69,8 +69,8 @@ export const damageDef: ToolDef<StrikeInput, StrikeResult> = {
   transfers: [
     {
       to: 'armes',
-      label: 'Comparer le coût par dégât des tiers',
-      hint: 'Envoie niveau, Force, énergie et bonus vers le comparateur T1 à T5.',
+      label: 'Comparer le coût par dégât des armes et drones',
+      hint: 'Envoie niveau, Force, énergie et bonus vers le comparateur armes et drones T1 à T5.',
       build: (_r, i) => ({ level: i.level, strength: i.strength, energy: i.energy, militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost, prices: [null, null, null, null, null] }),
     },
     {

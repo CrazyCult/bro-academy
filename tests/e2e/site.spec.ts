@@ -192,7 +192,7 @@ test('13. Scénario enregistré puis rechargé, favori ajouté', async ({ page }
   await expect(page.getByRole('button', { name: /des favoris/ }).first()).toBeVisible();
 });
 
-test('14. Transfert Dégâts → Rentabilité des armes', async ({ page }) => {
+test('14. Transfert Dégâts → Rentabilité des armes et drones (ancien format d’entrée complété)', async ({ page }) => {
   await page.goto('/fr/calculateurs/degats/');
   await hydrated(page);
   const tool = page.locator('[data-tool="degats"]');
@@ -270,4 +270,47 @@ test('18. Chaînes de transfert : recette → rentabilité, sièges → majorit�
   await page.getByRole('link', { name: /Tester une loi avec ce parlement/ }).first().click();
   await expect(page).toHaveURL(/\/fr\/calculateurs\/majorite\/.*de=sieges/);
   await expect(page.getByTestId('majority-outcome')).toBeVisible();
+});
+
+test('19. Armes et drones : niveau 41, 300 énergie, arme T1 0,72, drone T1 2,40', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/fr/calculateurs/armes/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="armes"]');
+  const set = async (label: string, value: string) => {
+    const f = label.startsWith('Prix') ? tool.getByLabel(label) : tool.getByLabel(label, { exact: true });
+    await f.fill(value);
+    await f.blur();
+  };
+  await set('Niveau', '41');
+  await set('Force', '100');
+  await set('Énergie', '300');
+  await set('Prix arme T1', '0,72');
+  await set('Prix drone T1', '2,40');
+  await expect(tool.getByTestId('arms-best')).toContainText('Drone T1');
+  const plan = tool.getByTestId('arms-plan');
+  await expect(plan).toContainText('42 drones T1');
+  await expect(plan).toContainText('12 armes T1');
+  await expect(tool.locator('[data-scenario="optimized"]')).toContainText('109,44');
+  await expect(tool.locator('[data-scenario="weapons"]')).toContainText('129,6');
+  await expect(tool.getByTestId('arms-breakeven')).toContainText('2,88');
+  // Tri : coût pour 1 000 dégâts croissant → le drone T1 en tête
+  await tool.getByTestId('arms-table').getByRole('button', { name: /Gold \/ 1 000 dégâts/ }).click();
+  await expect(tool.locator('[data-testid="arms-table"] tbody tr').first()).toHaveAttribute('data-key', 'd1');
+  // Objectif rapide : 1 M de dégâts
+  await tool.getByRole('button', { name: 'Objectif de dégâts' }).click();
+  await tool.getByRole('button', { name: '1 M', exact: true }).click();
+  await expect(tool.getByTestId('arms-headline')).toContainText('Coût minimal');
+  await expect(tool.getByText('Calcul impossible')).toHaveCount(0);
+  await noGlobalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test('20. Armes et drones en anglais', async ({ page }) => {
+  await page.goto('/en/calculateurs/armes/');
+  await hydrated(page);
+  await expect(page.locator('[data-tool="armes"]')).toBeVisible();
+  await expect(page.getByText('Weapon and drone value').first()).toBeVisible();
+  await expect(page.getByText('Market prices (gold per unit) and owned stock')).toBeVisible();
 });

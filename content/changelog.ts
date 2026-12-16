@@ -6,6 +6,18 @@ export type ChangeEntry = { date: string; ruleset: string; title: string; items:
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-16',
+    ruleset: 'u29-2026-12-10',
+    title: 'Calculateur armes et drones',
+    items: [
+      'Le calculateur « Rentabilité des armes » devient « Rentabilité des armes et drones » : prix et stocks T1 à T5 des deux équipements, tableau triable, comparaison 100 % armes, 100 % drones et combinaison optimisée.',
+      'Optimisation en quatre modes : énergie limitée, budget limité, objectif de dégâts (avec boissons en option), stocks possédés.',
+      'Seuils de rentabilité : un drone l’emporte s’il coûte moins de 4 armes du même tier ; économie par barre d’énergie en gold et en %.',
+      'Book relu le 16 décembre (War & the Front, Formula Reference) : drones par blocs entiers de 40, énergie restante conservée, 1 drone = 4 armes du même tier. Le Book ne dit pas qu’une frappe peut mélanger armes et drones : une combinaison est une suite de frappes.',
+    ],
+    sheets: ['10', '33'],
+  },
+  {
     date: '2026-12-10',
     ruleset: 'u29-2026-12-10',
     title: 'Phase 3 : collection complète, version anglaise',

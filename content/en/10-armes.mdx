@@ -1,17 +1,25 @@
 <Section id="comprendre" title="How it works" kicker="Understand">
 
-A weapon’s tier multiplies its damage, but a high-tier weapon costs more. The right choice depends on current prices: compare the cost per 1,000 damage.
+The tier multiplies damage, but a high tier costs more. On land you can also strike with **drones**: each hits like **4 weapons of its tier**, in whole blocks of 40 energy. The right choice depends on current prices: compare the cost per 1,000 damage.
 
-<Formula>{`tier multiplier       = 1; 1.5; 2; 2.5; 3   (T1 → T5)
-cost per 1,000 damage = weapon cost of the strike / expected damage × 1,000`}</Formula>
+<Formula>{`tier multiplier = 1; 1.5; 2; 2.5; 3   (T1 → T5)
+weapons : w10 weapons per 10-energy block, all energy, rounded up to the next block
+drones  : w10 drones per 40-energy block, whole blocks, the rest stays in your bar
+1 drone = 4 weapons of the same tier; w10 = 1 + ⌊15 × (level/120)^0.9⌋
+cost per 1,000 damage = cost of the units bought / damage × 1,000`}</Formula>
 
-At equal energy, a strike uses the same number of weapons whatever the tier: a higher tier therefore does more damage per energy.
+At equal energy, a strike uses the same number of weapons whatever the tier: a higher tier therefore does more damage per energy. Energy for energy, a drone and four weapons of the same tier do the same damage: **a drone is better value when it costs less than 4 weapons of the same tier**.
+
+The Book does not say a strike can mix weapons and drones: a combination is a sequence of strikes. Fire the drones first, in blocks of 40, then the weapons with the energy left.
 
 </Section>
 
 <Section id="exemples" title="Examples" kicker="Examples">
 
-- If a T3 weapon costs less than twice a T1, it does more damage for the same gold *and* for the same energy. Enter your prices in <ToolLink id="armes" />.
+- Level 41, 300 energy, T1 weapon at 0.72 gold, T1 drone at 2.40 gold. 100% weapons: 180 weapons, 129.60 gold. 100% drones: 42 drones (7 blocks, 280 energy), 100.80 gold, but 20 energy unused. Best: 42 drones then 12 weapons for the last 20 energy points, the same damage as weapons alone for 109.44 gold, i.e. 20.16 gold (15.6%) saved per bar.
+- If a T3 weapon costs less than twice a T1, it does more damage for the same gold *and* for the same energy.
+
+Enter your prices and stocks in <ToolLink id="armes" />.
 
 </Section>
 
@@ -27,6 +35,8 @@ When energy is scarce (bought drinks, Gold Rush), favour damage per energy; when
 
 <Faq items={[
   { q: 'Why no default price?', a: 'Prices change constantly and the site does not fetch them: enter the market’s.' },
+  { q: 'Can drones be used everywhere?', a: 'In every land fight (wars, rebellions, uprisings, organisation wars) and the assault of a naval war; the landing is fought with ships only.' },
+  { q: 'What happens to energy under 40 with drones?', a: 'It stays in your bar: use it for a weapon strike, or keep it for the next refill.' },
 ]} />
 
 </Section>
