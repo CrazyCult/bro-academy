@@ -154,7 +154,7 @@ test('11. 320 px et thème clair sans débordement', async ({ page }) => {
   }
 });
 
-test('12. Profil local appliqué à un calculateur', async ({ page }) => {
+test('12. Profil local chargé à l’ouverture et appliqué à un calculateur', async ({ page }) => {
   await page.goto('/fr/profil/');
   const form = page.locator('form').first();
   await form.getByLabel('Niveau').fill('41');
@@ -166,6 +166,14 @@ test('12. Profil local appliqué à un calculateur', async ({ page }) => {
   await page.goto('/fr/calculateurs/degats/');
   await hydrated(page);
   const tool = page.locator('[data-tool="degats"]');
+  // Chargé automatiquement à l'ouverture, sans clic
+  await expect(tool.getByLabel('Niveau')).toHaveValue('41');
+  await expect(tool.getByLabel('Force')).toHaveValue('150');
+  await page.goto('/fr/calculateurs/mercenaire/');
+  await hydrated(page);
+  await expect(page.locator('[data-tool="mercenaire"]').getByLabel('Niveau', { exact: true })).toHaveValue('41');
+  await page.goto('/fr/calculateurs/degats/');
+  await hydrated(page);
   await tool.getByRole('button', { name: 'Utiliser mon profil' }).click();
   await expect(tool.getByLabel('Niveau')).toHaveValue('41');
   await expect(tool.getByLabel('Force')).toHaveValue('150');
@@ -224,6 +232,7 @@ test('16. Export PNG d’une fiche et d’un résultat', async ({ page }) => {
 });
 
 test('17. Version anglaise : pages, fiches, calculateurs, langue et recherche', async ({ page, isMobile }) => {
+  test.setTimeout(60_000); // 29 outils + 34 fiches en anglais
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/en/');
@@ -315,7 +324,7 @@ test('20. Armes et drones en anglais', async ({ page }) => {
   await expect(page.getByText('Market prices (gold per unit) and owned stock')).toBeVisible();
 });
 
-test('21. Mercenaire : devis 1 M de dégâts, devis client sans données internes, analyse d’une offre', async ({ page, context }) => {
+test('21. Mercenaire (mode avancé) : devis 1 M de dégâts, devis client sans données internes, analyse d’une offre', async ({ page, context }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
@@ -328,6 +337,7 @@ test('21. Mercenaire : devis 1 M de dégâts, devis client sans données interne
     await f.blur();
   };
   await set('Niveau', '41');
+  await tool.getByLabel('Mode avancé').check();
   await set('Prix arme T1', '0,72', false);
   await set('Prix drone T1', '2,40', false);
   // Capacité : 1 h, barre pleine, armes T1
@@ -360,4 +370,31 @@ test('22. Mercenaire en anglais', async ({ page }) => {
   await hydrated(page);
   await expect(page.getByText('Mercenary contract value').first()).toBeVisible();
   await expect(page.locator('[data-tool="mercenaire"]').getByText('Damage capacity')).toBeVisible();
+});
+
+test('23. Mercenaire, version simple : prix d’un équipement, boissons, devis et offre', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/fr/calculateurs/mercenaire/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="mercenaire"]');
+  await expect(tool.getByLabel('Mode avancé')).not.toBeChecked();
+  await expect(tool.getByTestId('merc-grid-w')).toHaveCount(0);
+  const price = tool.getByLabel('Prix unitaire au marché');
+  await price.fill('0,72');
+  await price.blur();
+  await expect(tool.getByTestId('merc-headline')).toContainText('Prix à demander');
+  await expect(tool.getByTestId('merc-simple-used')).toContainText('Arme T1');
+  await tool.getByRole('button', { name: 'Devis pour un objectif' }).click();
+  await tool.getByRole('button', { name: '1 M', exact: true }).click();
+  await tool.getByLabel(/Acheter des boissons/).check();
+  await expect(tool.getByTestId('merc-simple-used')).toContainText('boissons');
+  await expect(tool.getByTestId('merc-quote').locator('pre')).toContainText('Prix demandé');
+  await tool.getByRole('button', { name: 'Analyser une offre' }).click();
+  const offer = tool.getByLabel('Montant proposé par le client', { exact: true });
+  await offer.fill('50');
+  await offer.blur();
+  await expect(tool.getByTestId('merc-status')).toContainText('Déficitaire');
+  await noGlobalOverflow(page);
+  expect(errors).toEqual([]);
 });

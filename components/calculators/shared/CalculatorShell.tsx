@@ -108,6 +108,9 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
   const [announce, setAnnounce] = useState('');
   const [inputsKey, setInputsKey] = useState(0);
   const loaded = useRef(false);
+  /** Scénario reçu par l'URL à l'ouverture (null tant que l'URL n'a pas été lue). */
+  const initialLink = useRef<boolean | null>(syncUrl ? null : false);
+  const autoProfiled = useRef(false);
   const sheet = getSheetById(def.meta.sheetId);
   const profile = useProfile();
 
@@ -117,6 +120,7 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     loaded.current = true;
     const params = new URLSearchParams(window.location.search);
     const s = params.get('s');
+    initialLink.current = Boolean(s);
     if (!s) return;
     const res = decodeScenario<I>(s, def.meta.id, def.schema);
     /* eslint-disable react-hooks/set-state-in-effect -- import unique d'un scénario partagé depuis l'URL */
@@ -278,6 +282,21 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     setReceived(null);
     resetUi();
   };
+
+  // Profil local chargé à l'ouverture (une seule fois), sauf si un scénario arrive par l'URL : le lien l'emporte.
+  useEffect(() => {
+    if (autoProfiled.current || !profile || !def.profile || initialLink.current === null) return;
+    autoProfiled.current = true;
+    if (initialLink.current) return;
+    const { next, changed } = def.profile(profile, a);
+    if (!changed.length) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- préremplissage unique depuis le profil local */
+    setA(next);
+    setOrigin('profile');
+    resetUi();
+    setFeedback({ kind: 'ok', text: `${tr('Profil chargé')} : ${changed.map((c) => tr(c)).join(', ')}` });
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [profile, def, a]);
 
   const applyProfile = () => {
     if (!profile || !def.profile) return;

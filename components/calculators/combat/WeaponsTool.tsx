@@ -379,7 +379,7 @@ export const weaponsDef: ToolDef<ArmsInput, R> = {
       hint: 'Envoie niveau, Force, énergie, bonus, prix et stocks, et l’équipement le plus rentable, vers le simulateur de contrats.',
       build: (r, i) => {
         const best = (r.best ?? 'w1') as MunKey;
-        return { ...MERC_DEFAULTS, level: i.level, strength: i.strength, energy: i.energy, militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost, weaponPrices: i.prices, dronePrices: i.dronePrices, weaponStock: i.weaponStock, droneStock: i.droneStock, primary: best, filler: best.startsWith('d') ? 1 : null };
+        return { ...MERC_DEFAULTS, advanced: [...i.weaponStock, ...i.droneStock].some((x) => x !== null), level: i.level, strength: i.strength, energy: i.energy, militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost, weaponPrices: i.prices, dronePrices: i.dronePrices, weaponStock: i.weaponStock, droneStock: i.droneStock, primary: best, filler: best.startsWith('d') ? 1 : null };
       },
     },
     {

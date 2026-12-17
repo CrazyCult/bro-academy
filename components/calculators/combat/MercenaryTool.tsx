@@ -14,14 +14,17 @@ import { BarList, ChartPanel } from '../shared/charts';
 import { AdvancedOptions, InputSection, NumericField, Segmented, SelectField, ToggleField } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import { applyFields, type ToolDef } from '../shared/types';
-import { MERC_DEFAULTS } from '../shared-defaults';
+import { MERC_DEFAULTS, simplifyMerc as simplify, type MercUiDefaults } from '../shared-defaults';
 import { StrikeFields, strikeBaseShape, strikeLabels } from './StrikeFields';
 
 type R = MercResult;
+/** Entrées de l'outil : celles du moteur + l'interrupteur de mode avancé (la version simple masque le reste). */
+export type MercUi = MercUiDefaults;
 const N5 = () => [null, null, null, null, null] as (number | null)[];
 const list5 = (d: (number | null)[]) => z.array(z.number().nullable()).length(5).default(d);
 
-const schema: z.ZodType<MercInput> = z.object({
+const schema: z.ZodType<MercUi> = z.object({
+  advanced: z.boolean().default(false),
   ...strikeBaseShape,
   regenBonus: z.number().default(0),
   conservatism: z.boolean().default(false),
@@ -58,7 +61,7 @@ const schema: z.ZodType<MercInput> = z.object({
   feeRate: z.number().default(0),
   fixedFee: z.number().nullable().default(null),
   roundStep: z.number().default(1),
-}) as unknown as z.ZodType<MercInput>;
+}) as unknown as z.ZodType<MercUi>;
 
 
 const MODES: { value: MercMode; label: string }[] = [
@@ -94,10 +97,78 @@ const strategyLabel = (s: Strategy) => `${tr(munLabel(s.loadout.primary))}${s.lo
 
 /* ---------- Entrées ---------- */
 
-function Inputs({ value: v, onChange }: { value: MercInput; onChange: (n: MercInput) => void }) {
-  const set = (p: Partial<MercInput>) => onChange({ ...v, ...p });
+function SimpleInputs({ v, set }: { v: MercUi; set: (p: Partial<MercUi>) => void }) {
+  const slot = Number(v.primary.slice(1)) - 1;
+  const key = v.primary.startsWith('w') ? 'weaponPrices' : 'dronePrices';
+  const price = v[key][slot] ?? null;
+  const mode = v.mode === 'optimize' ? 'capacity' : v.mode;
+  const byDuration = mode === 'capacity' || (mode === 'offer' && v.offerBasis === 'duration');
+  return (
+    <>
+      <InputSection title={tr('Mode')} cols={1}>
+        <Segmented name="mode" label={tr('Je veux')} value={mode} options={MODES.filter((m) => m.value !== 'optimize')} onChange={(m) => set({ mode: m })} help={MODE_HELP[mode]} />
+        {mode === 'offer' ? (
+          <Segmented name="offerBasis" label={tr('L’offre porte sur')} value={v.offerBasis} options={[{ value: 'target', label: 'Un objectif de dégâts' }, { value: 'duration', label: 'Une durée' }]} onChange={(offerBasis) => set({ offerBasis })} />
+        ) : null}
+      </InputSection>
+      <InputSection title={tr('Contrat')} cols={2}>
+        {byDuration ? (
+          <div className="sm:col-span-2 grid gap-2">
+            <NumericField name="durationHours" label={tr('Durée du contrat')} unit="h" value={v.durationHours} onChange={(x) => set({ durationHours: x ?? 0 })} />
+            <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Durées rapides')}>
+              {DURATION_PRESETS.map((h) => (
+                <button key={h} type="button" className="btn btn-ghost btn-sm" aria-pressed={v.durationHours === h} onClick={() => set({ durationHours: h })}>{durLabel(h)}</button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="sm:col-span-2 grid gap-2">
+            <NumericField name="targetDamage" label={tr('Objectif de dégâts')} unit="dégâts" integer value={v.targetDamage} onChange={(targetDamage) => set({ targetDamage })} />
+            <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Objectifs rapides')}>
+              {QUICK_TARGETS.map((t) => (
+                <button key={t} type="button" className="btn btn-ghost btn-sm" aria-pressed={v.targetDamage === t} onClick={() => set({ targetDamage: t })}>{short(t)}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {mode === 'offer' ? <NumericField name="offerGold" label={tr('Montant proposé par le client')} unit="gold" value={v.offerGold} onChange={(offerGold) => set({ offerGold })} /> : null}
+      </InputSection>
+      <InputSection title={tr('Équipement')} cols={2}>
+        <SelectField name="primary" label={tr('Je tire avec')} value={v.primary} options={MUN_KEYS.map((k) => ({ value: k, label: munLabel(k) }))} onChange={(primary) => set({ primary })} />
+        <NumericField name="simplePrice" label={tr('Prix unitaire au marché')} unit="gold" value={price} onChange={(x) => set({ [key]: v[key].map((q, k) => (k === slot ? x : q)) } as Partial<MercUi>)} />
+        <ToggleField name="simpleDrinks" label={tr('Acheter des boissons pour frapper plus souvent (0,10 gold l’énergie)')} checked={v.consumables !== 'none'} onChange={(on) => set({ consumables: on ? 'buy' : 'none' })} className="sm:col-span-2" />
+      </InputSection>
+      <InputSection title={tr('Ta marge')} cols={1}>
+        <div className="grid gap-2">
+          <NumericField name="margin" label={tr('Marge')} unit="%" value={v.margin} onChange={(x) => set({ margin: x ?? 0 })} help={tr('Part du prix qui est ton bénéfice : 25 % = prix = coût / 0,75.')} />
+          <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Tarifs rapides')}>
+            {MARGIN_PRESETS.map((m) => (
+              <button key={m} type="button" className="btn btn-ghost btn-sm" aria-pressed={v.margin === m} onClick={() => set({ margin: m })}>{m === 0 ? tr('Équilibre') : `${m} %`}</button>
+            ))}
+          </div>
+        </div>
+      </InputSection>
+    </>
+  );
+}
+
+function Inputs({ value: v, onChange }: { value: MercUi; onChange: (n: MercUi) => void }) {
+  const set = (p: Partial<MercUi>) => onChange({ ...v, ...p });
+  const toggle = (
+    <ToggleField name="advanced" label={tr('Mode avancé')} checked={v.advanced} onChange={(advanced) => set({ advanced })}
+      help={tr('Stocks, fournitures du client, nourriture, régénération, frais, optimisation et comparaison des stratégies.')} />
+  );
+  if (!v.advanced) {
+    return (
+      <StrikeFields value={v} onChange={onChange}>
+        <p className="meta -mt-2 mb-0">{tr('Énergie : celle que tu auras au début du contrat (pas forcément une barre pleine).')}</p>
+        {toggle}
+        <SimpleInputs v={v} set={set} />
+      </StrikeFields>
+    );
+  }
   type ListKey = 'weaponPrices' | 'dronePrices' | 'weaponStock' | 'droneStock' | 'weaponClient' | 'droneClient';
-  const setAt = (key: ListKey, k: number, x: number | null) => set({ [key]: v[key].map((q, j) => (j === k ? x : q)) } as Partial<MercInput>);
+  const setAt = (key: ListKey, k: number, x: number | null) => set({ [key]: v[key].map((q, j) => (j === k ? x : q)) } as Partial<MercUi>);
   const needDuration = v.mode === 'capacity' || (v.mode === 'offer' && v.offerBasis === 'duration') || (v.mode === 'optimize' && (v.goal === 'maxDamageBudget' || v.goal === 'maxDamageDuration'));
   const needTarget = !needDuration;
   const grid = (kind: 'w' | 'd') => {
@@ -122,6 +193,7 @@ function Inputs({ value: v, onChange }: { value: MercInput; onChange: (n: MercIn
   return (
     <StrikeFields value={v} onChange={onChange}>
       <p className="meta -mt-2 mb-0">{tr('Énergie : celle que tu auras au début du contrat (pas forcément une barre pleine).')}</p>
+      {toggle}
 
       <InputSection title={tr('Mode')} cols={1}>
         <Segmented name="mode" label={tr('Je veux')} value={v.mode} options={MODES} onChange={(mode) => set({ mode })} help={MODE_HELP[v.mode]} />
@@ -301,8 +373,48 @@ function CopyBlock({ title, text, testId }: { title: string; text: string; testI
   );
 }
 
-function Results({ r: calc, input: i }: { r: { result: R }; input: MercInput }) {
+
+function SimpleResults({ r, i }: { r: R; i: MercUi }) {
+  const s = r.main;
+  if (!s) return <Notice tone="info">{tr('Saisis le prix de ton équipement pour voir le coût et le prix à demander.')}</Notice>;
+  const ev = r.offerEval ?? r.advisedEval;
+  const isOffer = r.offerEval !== null;
+  const quote = clientQuote(r, i);
+  const used = (Object.entries(s.munitions) as [MunKey, NonNullable<Strategy['munitions'][MunKey]>][]).filter(([, u]) => u.units > 0).map(([k, u]) => `${fmtInt(u.units)} × ${tr(munLabel(k))}`);
+  const drinks = s.drinks.own + s.drinks.bought;
+  if (drinks) used.push(pick(`${fmtInt(drinks)} boissons`, `${fmtInt(drinks)} drinks`));
+  return (
+    <>
+      {!r.feasible && r.deficit !== null ? (
+        <Notice tone="warning">{pick(`Objectif impossible : il manque ${fmtInt(r.deficit)} dégâts au bout de 7 jours. Coche les boissons ou choisis un équipement plus fort.`, `Goal out of reach: ${fmtInt(r.deficit)} damage short after 7 days. Tick drinks or pick stronger equipment.`)}</Notice>
+      ) : null}
+      <MetricGrid cols={3}>
+        <div className="col-span-2 sm:col-span-3">
+          {isOffer ? (
+            <ResultMetric size="primary" tone={ev?.status === 'loss' ? 'warning' : ev?.status === 'profit' ? 'positive' : 'neutral'} label="Bénéfice de l’offre" value={ev ? fmtNum(ev.profit, 2) : null} unit="gold" testId="merc-headline"
+              sub={ev ? `${{ loss: tr('Déficitaire'), breakeven: tr('À l’équilibre'), profit: tr('Rentable') }[ev.status]} · ${pick(`${fmtInt(s.damage)} dégâts en ${durLabel(s.minutes / 60)}`, `${fmtInt(s.damage)} damage in ${durLabel(s.minutes / 60)}`)}` : undefined} />
+          ) : (
+            <ResultMetric size="primary" tone="accent" label="Prix à demander" value={r.feasible && r.advised !== null ? fmtNum(r.advised, 2) : null} unit="gold" testId="merc-headline"
+              sub={pick(`pour ${fmtInt(s.damage)} dégâts en ${durLabel(s.minutes / 60)}, marge ${fmtNum(i.margin, 1)} %`, `for ${fmtInt(s.damage)} damage in ${durLabel(s.minutes / 60)}, ${fmtNum(i.margin, 1)}% margin`)} />
+          )}
+        </div>
+        <ResultMetric label="Ce que ça te coûte" value={fmtNum(s.costs.full, 2)} unit="gold" testId="merc-breakeven" sub={tr('prix minimum pour ne pas perdre d’argent')} />
+        <ResultMetric label={isOffer ? 'Statut de l’offre' : 'Ton bénéfice'} value={isOffer ? (ev ? { loss: tr('Déficitaire'), breakeven: tr('À l’équilibre'), profit: tr('Rentable') }[ev.status] : null) : ev ? fmtNum(ev.profit, 2) : null} unit={isOffer ? undefined : 'gold'} testId="merc-status"
+          tone={ev?.status === 'loss' ? 'warning' : ev?.status === 'profit' ? 'positive' : 'neutral'} sub={ev?.realMargin == null ? undefined : pick(`marge réelle ${fmtPct(ev.realMargin)}`, `real margin ${fmtPct(ev.realMargin)}`)} />
+        <ResultMetric label="Prix / million de dégâts" value={r.perMillion === null ? null : fmtNum(r.perMillion, 2)} unit="gold" />
+      </MetricGrid>
+      <p className="m-0 text-[14.5px] leading-6" data-testid="merc-simple-used">
+        {pick(`Tu consommes ${used.join(' et ')}, en ${fmtInt(s.strikes)} frappe(s).`, `You use ${used.join(' and ')}, in ${fmtInt(s.strikes)} strike(s).`)}
+      </p>
+      {quote ? <CopyBlock title={tr('Devis à envoyer au client')} text={quote} testId="merc-quote" /> : null}
+      <p className="meta m-0">{tr('Besoin de tenir compte de ton stock, de ce que fournit le client, de la nourriture ou des frais ? Active le mode avancé.')}</p>
+    </>
+  );
+}
+
+function Results({ r: calc, input: i }: { r: { result: R }; input: MercUi }) {
   const r = calc.result;
+  if (!i.advanced) return <SimpleResults r={r} i={i} />;
   const s = r.main;
   if (!s) return <Notice tone="info">{tr('Aucune munition utilisable : saisis un prix (achat autorisé), un stock ou une fourniture du client pour l’équipement choisi.')}</Notice>;
   const c = s.costs;
@@ -432,7 +544,7 @@ function Results({ r: calc, input: i }: { r: { result: R }; input: MercInput }) 
 
 /* ---------- Définition ---------- */
 
-export const mercenaryDef: ToolDef<MercInput, R> = {
+export const mercenaryDef: ToolDef<MercUi, R> = {
   transfers: [
     {
       to: 'armes',
@@ -445,7 +557,7 @@ export const mercenaryDef: ToolDef<MercInput, R> = {
   schema,
   defaults: MERC_DEFAULTS,
   exampleNote: 'Exemple : niveau 30, Force 100, barre pleine (245 énergie), 1 h ; prix à saisir.',
-  compute: (rules, i) => mercenary(rules, i),
+  compute: (rules, i) => mercenary(rules, i.advanced ? i : simplify(i)),
   Inputs,
   Results,
   formula: [
@@ -473,7 +585,7 @@ export const mercenaryDef: ToolDef<MercInput, R> = {
   labels: {
     ...strikeLabels, mode: 'mode', goal: 'objectif', durationHours: 'durée', targetDamage: 'objectif de dégâts', maxDelayHours: 'délai', offerGold: 'offre', budget: 'budget',
     primary: 'équipement', filler: 'armes de complément', weaponPrices: 'prix des armes', dronePrices: 'prix des drones', weaponStock: 'stock d’armes', droneStock: 'stock de drones',
-    weaponClient: 'armes du client', droneClient: 'drones du client', consumables: 'consommables', margin: 'marge', feeRate: 'frais', fixedFee: 'frais fixes',
+    advanced: 'mode avancé', weaponClient: 'armes du client', droneClient: 'drones du client', consumables: 'consommables', margin: 'marge', feeRate: 'frais', fixedFee: 'frais fixes',
   },
 };
 

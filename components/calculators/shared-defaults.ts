@@ -5,6 +5,8 @@ import type { MajorityInput } from '@/lib/formulas/politics';
 import type { BudgetInput, GoalInput } from '@/lib/formulas/gold';
 import type { RoiInput } from '@/lib/formulas/convoys';
 import type { MercInput } from '@/lib/formulas/mercenary';
+
+export type MercUiDefaults = MercInput & { advanced: boolean };
 import { NO_REDUCTIONS, trainingCost } from '@/lib/formulas/training';
 import { activeRuleset } from '@/lib/rules/registry';
 
@@ -62,7 +64,8 @@ export const MAJORITY_DEFAULTS: MajorityInput = { rule: 'simple', seats: 20, pre
 
 /** Simulateur de contrats mercenaires (fiche 15) : exemple neutre, prix à saisir. */
 const N5 = (): (number | null)[] => [null, null, null, null, null];
-export const MERC_DEFAULTS: MercInput = {
+export const MERC_DEFAULTS: MercUiDefaults = {
+  advanced: false,
   level: 30, strength: 100, energy: 245, militaryIndex: 0, electricity: 0, crown: 1, nationalism: false, forwardCommandLevel: 0, capitalLost: false,
   regenBonus: 0, conservatism: false, hospitalLevel: 0, startUtcHour: null, premium: false, checkInMinutes: 10,
   mode: 'capacity', goal: 'minCost', durationHours: 1, targetDamage: 1_000_000, maxDelayHours: null, offerGold: null, offerBasis: 'target', budget: null,
@@ -72,3 +75,24 @@ export const MERC_DEFAULTS: MercInput = {
   travelCost: null, otherCost: null, opportunity: false, workGoldPerEnergy: null,
   pricing: 'margin', margin: 25, minFee: null, feeRate: 0, fixedFee: null, roundStep: 1,
 };
+
+/** Version simple : seuls les champs visibles comptent ; tout le reste reprend la valeur d'exemple. */
+export function simplifyMerc(i: MercUiDefaults): MercInput {
+  const D = MERC_DEFAULTS;
+  const slot = Number(i.primary.slice(1)) - 1;
+  const only = (arr: (number | null)[], keep: boolean) => arr.map((x, k) => (keep && k === slot ? x : null));
+  const w = i.primary.startsWith('w');
+  return {
+    ...i,
+    mode: i.mode === 'optimize' ? 'capacity' : i.mode,
+    goal: D.goal, maxDelayHours: null, budget: null,
+    filler: null,
+    weaponPrices: only(i.weaponPrices, w), dronePrices: only(i.dronePrices, !w),
+    weaponStock: D.weaponStock, droneStock: D.droneStock, weaponClient: D.weaponClient, droneClient: D.droneClient, buyMunitions: true,
+    consumables: i.consumables === 'none' ? 'none' : 'buy',
+    foodTier: D.foodTier, foodPrice: null, foodStock: null, foodClient: null, foodEatenToday: 0, drinkStock: null,
+    regenBonus: 0, conservatism: false, hospitalLevel: 0, startUtcHour: null, premium: false, checkInMinutes: D.checkInMinutes,
+    travelCost: null, otherCost: null, opportunity: false, workGoldPerEnergy: null,
+    pricing: 'margin', minFee: null, feeRate: 0, fixedFee: null, roundStep: D.roundStep,
+  };
+}

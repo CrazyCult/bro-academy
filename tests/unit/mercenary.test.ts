@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import { strike } from '@/lib/formulas/combat-u29';
+import { MERC_DEFAULTS, simplifyMerc } from '@/components/calculators/shared-defaults';
 import { advisedPriceRaw, breakevenPrice, evaluatePrice, mercenary, roundUp, type MercInput } from '@/lib/formulas/mercenary';
 
 function v<T>(c: { ok: true; value: { result: T; warnings: string[] } } | { ok: false; errors: unknown[] }) {
@@ -206,5 +207,25 @@ describe('Devis, offre, optimisation', () => {
     expect(low.main!.startEnergy).toBe(245);
     expect(low.warnings.some((w) => w.startsWith('Énergie au départ ramenée'))).toBe(true);
     expect(mercenary(rs, { ...BASE, mode: 'offer' }).ok).toBe(false);
+  });
+});
+
+describe('Version simple', () => {
+  it('ignore les réglages masqués (stocks, fournitures, nourriture, frais) et ne garde que le prix de l’équipement choisi', () => {
+    const ui = { ...MERC_DEFAULTS, advanced: false, level: 41, energy: 300, primary: 'd1' as const,
+      weaponPrices: [0.72, 1, null, null, null], dronePrices: [2.4, 5, null, null, null], weaponStock: [999, null, null, null, null], droneClient: [50, null, null, null, null],
+      foodStock: 20, travelCost: 30, feeRate: 10, opportunity: true, workGoldPerEnergy: 1, mode: 'optimize' as const, consumables: 'stock' as const };
+    const s = simplifyMerc(ui);
+    expect(s.weaponPrices).toEqual([null, null, null, null, null]);
+    expect(s.dronePrices).toEqual([2.4, null, null, null, null]);
+    expect(s.droneClient).toEqual([null, null, null, null, null]);
+    expect(s.filler).toBeNull();
+    expect(s.mode).toBe('capacity');
+    expect(s.consumables).toBe('buy');
+    expect([s.travelCost, s.feeRate, s.opportunity, s.foodStock]).toEqual([null, 0, false, null]);
+    const r = v(mercenary(rs, s));
+    expect(r.main!.munitions.d1!.units).toBeGreaterThan(0);
+    expect(r.main!.munitions.w1).toBeUndefined();
+    expect(r.main!.costs.travel).toBe(0);
   });
 });
