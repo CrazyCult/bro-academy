@@ -89,7 +89,8 @@ export function simplifyMerc(i: MercUiDefaults): MercInput {
     filler: null,
     weaponPrices: only(i.weaponPrices, w), dronePrices: only(i.dronePrices, !w),
     weaponStock: D.weaponStock, droneStock: D.droneStock, weaponClient: D.weaponClient, droneClient: D.droneClient, buyMunitions: true,
-    consumables: i.consumables === 'none' ? 'none' : 'buy',
+    // Les deux façons (avec et sans boissons) sont calculées pour les comparer ; la case cochée décide de celle retenue.
+    consumables: 'buy', preferPolicy: i.consumables === 'none' ? 'none' : 'buy',
     foodTier: D.foodTier, foodPrice: null, foodStock: null, foodClient: null, foodEatenToday: 0, drinkStock: null,
     regenBonus: 0, conservatism: false, hospitalLevel: 0, startUtcHour: null, premium: false, checkInMinutes: D.checkInMinutes,
     travelCost: null, otherCost: null, opportunity: false, workGoldPerEnergy: null,

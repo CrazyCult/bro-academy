@@ -222,10 +222,26 @@ describe('Version simple', () => {
     expect(s.filler).toBeNull();
     expect(s.mode).toBe('capacity');
     expect(s.consumables).toBe('buy');
+    expect(s.preferPolicy).toBe('buy');
     expect([s.travelCost, s.feeRate, s.opportunity, s.foodStock]).toEqual([null, 0, false, null]);
     const r = v(mercenary(rs, s));
     expect(r.main!.munitions.d1!.units).toBeGreaterThan(0);
     expect(r.main!.munitions.w1).toBeUndefined();
     expect(r.main!.costs.travel).toBe(0);
+  });
+
+  it('devis : la case « boissons » décide de la stratégie retenue, même si sans boissons coûte moins (mais prend des jours)', () => {
+    const ui = { ...MERC_DEFAULTS, level: 42, strength: 111, energy: 300, mode: 'quote' as const, targetDamage: 500_000, margin: 0, primary: 'w1' as const, weaponPrices: [0.6, null, null, null, null] };
+    const wet = v(mercenary(rs, simplifyMerc({ ...ui, consumables: 'buy' })));
+    expect(wet.main!.policy).toBe('buy');
+    expect(wet.main!.minutes).toBeLessThan(6 * 60);
+    expect(wet.main!.drinks.bought).toBeGreaterThan(0);
+    const dry = v(mercenary(rs, simplifyMerc({ ...ui, consumables: 'none' })));
+    expect(dry.main!.policy).toBe('none');
+    expect(dry.main!.minutes).toBeGreaterThan(48 * 60);
+    expect(dry.main!.drinks.bought).toBe(0);
+    expect(dry.main!.costs.full).toBeLessThan(wet.main!.costs.full);
+    // Les deux façons restent calculées pour la comparaison affichée.
+    expect(dry.strategies.map((x) => x.policy)).toEqual(expect.arrayContaining(['none', 'buy']));
   });
 });

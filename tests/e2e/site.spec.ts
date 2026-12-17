@@ -402,9 +402,14 @@ test('23. Mercenaire, version simple : prix d’un équipement, boissons, devis 
   await expect(tool.getByTestId('merc-headline')).toContainText('Prix à demander');
   await expect(tool.getByTestId('merc-simple-used')).toContainText('Arme T1');
   await tool.getByRole('button', { name: 'Devis pour un objectif' }).click();
-  await tool.getByRole('button', { name: '1 M', exact: true }).click();
+  await tool.getByRole('button', { name: '500 k', exact: true }).click();
+  const dur = tool.getByTestId('merc-duration');
+  await expect(dur).toContainText('temps minimum');
+  await expect(dur.locator('li', { hasText: 'Sans boissons' })).toContainText('retenu');
   await tool.getByLabel(/Acheter des boissons/).check();
+  await expect(dur.locator('li', { hasText: 'Avec boissons' })).toContainText('retenu');
   await expect(tool.getByTestId('merc-simple-used')).toContainText('boissons');
+  await tool.getByRole('button', { name: '1 M', exact: true }).click();
   await expect(tool.getByTestId('merc-quote').locator('pre')).toContainText('Prix demandé');
   await tool.getByRole('button', { name: 'Analyser une offre' }).click();
   const offer = tool.getByLabel('Montant proposé par le client', { exact: true });

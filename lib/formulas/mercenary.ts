@@ -33,6 +33,8 @@ export type MercInput = Omit<StrikeInput, 'tier' | 'unit' | 'stock'> & {
   premium: boolean;
   /** Minutes entre deux connexions (frappes, repas, boissons). */
   checkInMinutes: number;
+  /** Version simple : façon de jouer choisie (boissons ou non), retenue même si une autre est moins chère. */
+  preferPolicy?: Policy | null;
 
   mode: MercMode;
   goal: OptGoal;
@@ -446,10 +448,12 @@ export function mercenary(rs: Ruleset, i: MercInput) {
   const feasible = strategies.filter((s) => s.feasible);
   if (needTarget) {
     if (i.mode === 'optimize' && i.goal === 'maxProfit') main = [...feasible].sort((a, b) => (b.eval?.profit ?? 0) - (a.eval?.profit ?? 0) || byCost(a, b))[0] ?? null;
+    else if (i.preferPolicy) main = strategies.find((s) => s.policy === i.preferPolicy) ?? null;
     else main = [...feasible].sort(byCost)[0] ?? null;
     if (!main) main = [...strategies].sort(byDamage)[0] ?? null;
   } else if (i.mode === 'capacity' || i.mode === 'offer') {
-    main = strategies.find((s) => s.policy === i.consumables) ?? strategies[strategies.length - 1] ?? null;
+    const want = i.preferPolicy ?? i.consumables;
+    main = strategies.find((s) => s.policy === want) ?? strategies[strategies.length - 1] ?? null;
   } else main = [...strategies].sort(byDamage)[0] ?? null;
   const ok_ = Boolean(main && (needTarget ? main.reachedAt !== null : main.damage > 0));
 

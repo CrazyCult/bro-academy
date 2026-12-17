@@ -374,6 +374,49 @@ function CopyBlock({ title, text, testId }: { title: string; text: string; testI
 }
 
 
+/** Version simple : d'où vient la durée, et ce que changent les boissons (temps contre gold). */
+function DurationExplainer({ r, i }: { r: R; i: MercUi }) {
+  const s = r.main;
+  const fixedDuration = i.mode === 'capacity' || (i.mode === 'offer' && i.offerBasis === 'duration');
+  if (!s) return null;
+  const dry = r.strategies.find((x) => x.policy === 'none');
+  const wet = r.strategies.find((x) => x.policy === 'buy');
+  const perHour = dry && dry.minutes > 0 ? dry.regenGained / (dry.minutes / 60) : null;
+  const every = Math.max(1, Math.round(i.checkInMinutes));
+  const line = (x: Strategy | undefined, fr: string, en: string) => {
+    if (!x) return null;
+    const ok = fixedDuration || x.reachedAt !== null;
+    const what = fixedDuration
+      ? pick(`${fmtInt(x.damage)} dégâts`, `${fmtInt(x.damage)} damage`)
+      : ok ? durLabel(x.minutes / 60) : pick('objectif non atteint en 7 jours', 'goal not reached in 7 days');
+    const extra = x.drinks.bought + x.drinks.own > 0 ? pick(` (dont ${fmtNum(x.costs.drinksEcon, 2)} gold de boissons)`, ` (incl. ${fmtNum(x.costs.drinksEcon, 2)} gold for drinks)`) : '';
+    return (
+      <li key={x.id}>
+        <strong>{pick(fr, en)}</strong> : {what} · {pick('coût', 'cost')} {fmtNum(x.costs.full, 2)} gold{extra}
+        {x.id === s.id ? <span className="text-muted">{pick(' ← retenu', ' ← selected')}</span> : null}
+      </li>
+    );
+  };
+  return (
+    <div className="rounded-xl border border-line p-4 text-[14px] leading-6" data-testid="merc-duration">
+      {fixedDuration ? (
+        <p className="m-0">{pick(`Sur ${durLabel(i.durationHours)}, en te connectant toutes les ${every} min :`, `Over ${durLabel(i.durationHours)}, logging in every ${every} min:`)}</p>
+      ) : (
+        <p className="m-0">
+          {pick(
+            `Durée = le temps minimum pour atteindre l’objectif si tu te connectes toutes les ${every} min, jour et nuit. Ton énergie ne remonte que d’environ ${fmtInt(perHour ?? 60)} par heure : sans boissons, c’est elle qui fixe la durée. Les boissons remplissent la barre à chaque connexion : beaucoup plus rapide, mais plus cher.`,
+            `Duration = the minimum time to reach the goal if you log in every ${every} min, day and night. Your energy only refills by about ${fmtInt(perHour ?? 60)} per hour: without drinks, that sets the duration. Drinks refill the bar at each login: much faster, but more expensive.`,
+          )}
+        </p>
+      )}
+      <ul className="mt-2 mb-0 pl-5">
+        {line(wet, 'Avec boissons', 'With drinks')}
+        {line(dry, 'Sans boissons', 'Without drinks')}
+      </ul>
+    </div>
+  );
+}
+
 function SimpleResults({ r, i }: { r: R; i: MercUi }) {
   const s = r.main;
   if (!s) return <Notice tone="info">{tr('Saisis le prix de ton équipement pour voir le coût et le prix à demander.')}</Notice>;
@@ -406,6 +449,7 @@ function SimpleResults({ r, i }: { r: R; i: MercUi }) {
       <p className="m-0 text-[14.5px] leading-6" data-testid="merc-simple-used">
         {pick(`Tu consommes ${used.join(' et ')}, en ${fmtInt(s.strikes)} frappe(s).`, `You use ${used.join(' and ')}, in ${fmtInt(s.strikes)} strike(s).`)}
       </p>
+      <DurationExplainer r={r} i={i} />
       {quote ? <CopyBlock title={tr('Devis à envoyer au client')} text={quote} testId="merc-quote" /> : null}
       <p className="meta m-0">{tr('Besoin de tenir compte de ton stock, de ce que fournit le client, de la nourriture ou des frais ? Active le mode avancé.')}</p>
     </>
