@@ -1,5 +1,5 @@
 import { tr, trNode } from '@/lib/tr';
-import { AlertTriangle, Lightbulb } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { fmtDateIso } from '@/lib/formatting';
@@ -29,7 +29,26 @@ export function KeyFacts({ facts }: { facts: Fact[] }) {
   );
 }
 
+/** Sections repliées par défaut sur toutes les fiches (menu déroulant), pour alléger la lecture. */
+const FOLDED_SECTIONS = new Set(['comprendre']);
+
 export function Section({ id, title, children, kicker }: { id: string; title: string; children: ReactNode; kicker?: string }) {
+  if (FOLDED_SECTIONS.has(id)) {
+    return (
+      <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border-t border-line pt-6">
+        <details className="fold" data-fold={id}>
+          <summary>
+            <span className="min-w-0 flex-1">
+              {kicker ? <span className="micro mb-1 block text-muted">{kicker}</span> : null}
+              <h2 id={`${id}-h`} className="h2 m-0">{title}</h2>
+            </span>
+            <ChevronDown className="chev shrink-0 text-muted" size={22} aria-hidden="true" />
+          </summary>
+          <div className="prose-lab pt-4">{children}</div>
+        </details>
+      </section>
+    );
+  }
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border-t border-line pt-6">
       {kicker ? <div className="micro mb-1 text-muted">{kicker}</div> : null}

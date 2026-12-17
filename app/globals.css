@@ -468,6 +468,31 @@ a {
     white-space: pre;
   }
 
+  /* Sections de fiche repliables (« Comment ça fonctionne ») */
+  details.fold > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 10px;
+  }
+  details.fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.fold > summary:hover .h2 {
+    color: var(--accent);
+  }
+  details.fold > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  details.fold > summary .chev {
+    transition: transform 150ms;
+  }
+  details.fold[open] > summary .chev {
+    transform: rotate(180deg);
+  }
   details.disclosure > summary {
     list-style: none;
     cursor: pointer;
@@ -491,6 +516,13 @@ a {
 
 /* ---------- Impression (Partie A §13, Partie B §12) ---------- */
 @media print {
+  details.fold::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  details.fold > summary .chev {
+    display: none;
+  }
   :root,
   :root[data-theme='dark'],
   :root[data-theme='light'] {

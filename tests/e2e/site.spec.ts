@@ -110,6 +110,22 @@ test('6. Impression : navigation masquée, contenu conservé', async ({ page }) 
   await expect(page.locator('#sources')).toBeVisible();
 });
 
+test('6b. « Comment ça fonctionne » est un menu déroulant fermé par défaut', async ({ page }) => {
+  await page.goto('/fr/fiches/or/');
+  const fold = page.locator('#comprendre details.fold');
+  await expect(fold).not.toHaveAttribute('open', '');
+  await expect(page.locator('#comprendre .prose-lab')).toBeHidden();
+  await page.locator('#comprendre summary').click();
+  await expect(page.locator('#comprendre .prose-lab')).toBeVisible();
+  await page.locator('#comprendre summary').click();
+  await expect(page.locator('#comprendre .prose-lab')).toBeHidden();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#comprendre .prose-lab')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  await page.goto('/fr/fiches/or/#comprendre');
+  await expect(page.locator('#comprendre .prose-lab')).toBeVisible();
+});
+
 test('7. Une adresse de fiche inconnue répond 404 ; la collection est complète', async ({ page }) => {
   const res = await page.goto('/fr/fiches/fiche-inexistante/');
   expect(res?.status()).toBe(404);

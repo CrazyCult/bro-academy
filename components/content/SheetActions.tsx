@@ -2,7 +2,7 @@
 
 import { pick, tr } from '@/lib/tr';
 import { Check, Copy, Link2, Printer } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CardSpec } from '@/lib/export/card';
 import { ExportPngButton } from '@/components/ui/ExportDialog';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
@@ -24,6 +24,29 @@ export function SheetActions({ discordText, path, sheetId, title, card }: { disc
   };
 
   const fullUrl = () => window.location.origin + path;
+
+  // Sections repliées : ouvertes à l'impression (puis refermées), et quand l'adresse vise l'une d'elles (#comprendre).
+  useEffect(() => {
+    const folds = () => Array.from(document.querySelectorAll<HTMLDetailsElement>('details.fold'));
+    let reopened: HTMLDetailsElement[] = [];
+    const before = () => { reopened = folds().filter((d) => !d.open); reopened.forEach((d) => (d.open = true)); };
+    const after = () => { reopened.forEach((d) => (d.open = false)); reopened = []; };
+    const fromHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id) return;
+      const d = document.getElementById(id)?.querySelector<HTMLDetailsElement>('details.fold');
+      if (d) d.open = true;
+    };
+    fromHash();
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    window.addEventListener('hashchange', fromHash);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+      window.removeEventListener('hashchange', fromHash);
+    };
+  }, []);
 
   return (
     <div className="no-print flex flex-col items-start gap-2 md:items-end">
