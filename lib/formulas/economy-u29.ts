@@ -340,6 +340,21 @@ export type EnergyResult = {
   xpIfFight: number;
 };
 
+/** Régénération passive par minute : base × (1 + santé régionale + conservatisme + hôpital de campagne), parts additionnées. */
+export function regenPerMinute(rs: Ruleset, i: { regenBonus: number; conservatism: boolean; hospitalLevel: number }): number {
+  const e = rs.energy;
+  const share = i.regenBonus / 100 + (i.conservatism ? e.conservatismRegen.value : 0) + i.hospitalLevel * rs.convoys.structures.value.hospital.bonusPerLevel;
+  return e.regenPerMinute.value * (1 + share);
+}
+
+/** Régénération à la minute `minute` après le départ : × Heure dorée si l'heure UTC de départ est connue et tombe dans la fenêtre. */
+export function regenRateAt(rs: Ruleset, base: number, startUtcHour: number | null, minute: number): number {
+  if (startUtcHour === null) return base;
+  const gh = rs.progression.goldenHourUtc.value;
+  const h = (startUtcHour + minute / 60) % 24;
+  return h >= gh.startHour && h < gh.endHour ? base * rs.energy.goldenHourRegenMultiplier.value : base;
+}
+
 export function energyPlan(rs: Ruleset, i: EnergyInput) {
   const c = new Check();
   c.int('level', 'Niveau', i.level, 1, UI_LIMITS.levelMax);
@@ -355,14 +370,8 @@ export function energyPlan(rs: Ruleset, i: EnergyInput) {
   const max = energyMax(rs, i.level);
   if (i.current > max) return fail<EnergyResult>([{ field: 'current', message: `Énergie actuelle au-dessus du maximum (${max}).` }]);
   const e = rs.energy;
-  const share = i.regenBonus / 100 + (i.conservatism ? e.conservatismRegen.value : 0) + i.hospitalLevel * rs.convoys.structures.value.hospital.bonusPerLevel;
-  const base = e.regenPerMinute.value * (1 + share);
-  const gh = rs.progression.goldenHourUtc.value;
-  const rateAt = (minute: number) => {
-    if (i.startUtcHour === null) return base;
-    const h = (i.startUtcHour + minute / 60) % 24;
-    return h >= gh.startHour && h < gh.endHour ? base * e.goldenHourRegenMultiplier.value : base;
-  };
+  const base = regenPerMinute(rs, i);
+  const rateAt = (minute: number) => regenRateAt(rs, base, i.startUtcHour, minute);
   // Simulation minute par minute (fractions conservées : arrondi du jeu non documenté).
   const horizon = Math.round(i.horizonHours * 60);
   let en = i.current;

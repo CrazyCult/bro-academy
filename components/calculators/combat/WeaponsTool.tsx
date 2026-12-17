@@ -11,7 +11,8 @@ import { BarList, ChartPanel } from '../shared/charts';
 import { InputSection, NumericField, Segmented, ToggleField } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
 import { applyFields, type ToolDef } from '../shared/types';
-import { MILBUDGET_DEFAULTS } from '../shared-defaults';
+import { MERC_DEFAULTS, MILBUDGET_DEFAULTS } from '../shared-defaults';
+import type { MunKey } from '@/lib/formulas/mercenary';
 import { STRIKE_BASE_DEFAULTS, StrikeFields, strikeBaseShape, strikeLabels } from './StrikeFields';
 
 type R = ArmsResult;
@@ -370,6 +371,15 @@ export const weaponsDef: ToolDef<ArmsInput, R> = {
         const best = r.rows.find((x) => x.key === r.best && x.price !== null);
         if (!best) return null;
         return { ...MILBUDGET_DEFAULTS, level: i.level, strength: i.strength, tier: best.tier, unit: best.kind, weaponPrice: best.price, bonuses: { militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, capitalLost: i.capitalLost } };
+      },
+    },
+    {
+      to: 'mercenaire',
+      label: 'Chiffrer un contrat mercenaire avec ces prix',
+      hint: 'Envoie niveau, Force, énergie, bonus, prix et stocks, et l’équipement le plus rentable, vers le simulateur de contrats.',
+      build: (r, i) => {
+        const best = (r.best ?? 'w1') as MunKey;
+        return { ...MERC_DEFAULTS, level: i.level, strength: i.strength, energy: i.energy, militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost, weaponPrices: i.prices, dronePrices: i.dronePrices, weaponStock: i.weaponStock, droneStock: i.droneStock, primary: best, filler: best.startsWith('d') ? 1 : null };
       },
     },
     {

@@ -602,10 +602,11 @@
       "status": "published",
       "phase": "P3",
       "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "reviewedAt": "2026-12-17",
       "calculators": [
         "budget-militaire",
-        "combat-collectif"
+        "combat-collectif",
+        "mercenaire"
       ],
       "related": [
         "11",
@@ -620,12 +621,18 @@
         "rations",
         "boissons",
         "mobilisation",
-        "stock"
+        "stock",
+        "mercenaire",
+        "contrat",
+        "devis",
+        "prix",
+        "marge"
       ],
       "sourceIds": [
         "war",
         "energy",
-        "daily"
+        "daily",
+        "contracts"
       ]
     },
     {

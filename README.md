@@ -2,7 +2,7 @@
 
 > **Le savoir fait notre force.** Guide communautaire non officiel et laboratoire de calculateurs pour Parlamentum.
 
-Collection complète : **34 fiches** et **28 calculateurs**, en **français et en anglais** (`/fr/…`, `/en/…`). Chaque calculateur offre comparaison A/B, profil local, favoris, scénarios enregistrés, lien partagé, transferts vers d’autres outils et export PNG. Référentiel actif : **`u29-2026-12-10`** (U29 + correctifs du 6 décembre 2026, Parlamentum Book relu en entier le 10 décembre).
+Collection complète : **34 fiches** et **29 calculateurs**, en **français et en anglais** (`/fr/…`, `/en/…`). Chaque calculateur offre comparaison A/B, profil local, favoris, scénarios enregistrés, lien partagé, transferts vers d’autres outils et export PNG. Référentiel actif : **`u29-2026-12-10`** (U29 + correctifs du 6 décembre 2026, Parlamentum Book relu en entier le 10 décembre).
 
 ## Démarrer
 
@@ -112,3 +112,12 @@ Visibles aussi sur la page `/fr/sources/` (générée depuis les statuts du réf
 ## Choix techniques
 
 Next.js 16 (App Router, export statique) · React 19 · TypeScript strict · Tailwind CSS 4 (tokens sémantiques dans `app/globals.css`) · MDX (`@next/mdx`, `remark-gfm`) · Zod 4 · Vitest · Playwright · lucide-react. Graphiques en HTML/SVG maison (aucune bibliothèque de graphiques).
+
+## Simulateur de contrats mercenaires (17 décembre 2026)
+
+Outil `mercenaire` (fiche 15) : capacité de frappe sur une durée, devis pour un objectif de dégâts, analyse d’une offre, optimisation. Moteur pur dans `lib/formulas/mercenary.ts` : frappes via `strike()` (combat-u29), régénération via `regenPerMinute()` / `regenRateAt()` (extraites du planificateur d’énergie), énergie maximale via `energyMax()` ; aucune formule recopiée. Tests : `tests/unit/mercenary.test.ts` (cas économiques de référence, contraintes de simulation, optimisation) et E2E 21–22.
+
+Hypothèses affichées dans l’outil : connexion à intervalle fixe (la régénération au-delà du maximum entre deux connexions est perdue), aucun délai entre deux repas (non mentionné par le Book), compteur de nourriture remis à zéro toutes les 24 h sans heure de départ, frais proportionnels de paiement saisis manuellement (un contrat n’a aucune taxe). L’optimisation compare des stratégies (équipement principal × consommables) : pas d’optimum global garanti.
+
+**Mode groupe (phase 2, non livré).** Le moteur expose `simulate()` pour un combattant ; un groupe se construira en appelant `simulate()` par joueur (profil, bonus, énergie, stocks, disponibilité propres), en additionnant les dégâts sur une fenêtre commune, puis en répartissant le paiement net (prorata dégâts, coûts ou montants manuels, somme = paiement net). Reste à faire : un éditeur de lignes de joueurs (sur le modèle de `SideEditor` du combat collectif), la fenêtre commune et la répartition.
+

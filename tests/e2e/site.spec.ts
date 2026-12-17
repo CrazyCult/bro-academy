@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 import catalog from '../../content/catalog.json' with { type: 'json' };
 
-/** Toutes les fiches publiées et les 28 outils (phase 3 : collection complète). */
+/** Toutes les fiches publiées et les 29 outils. */
 const SHEETS = catalog.sheets.filter((x) => x.status === 'published').map((x) => x.slug);
 const TOOLS = [
   'entrainement', 'plan-competences', 'xp-niveau', 'stockage', 'convoi', 'amortissement-convoi', 'budget-or', 'financer-objectif', 'gold-rush', 'banque-mondiale',
   'entreprise', 'production', 'commerce', 'energie', 'degats', 'armes', 'sieges', 'calendrier-electoral', 'majorite',
-  'recette', 'rentabilite', 'combat-collectif', 'naval', 'budget-militaire', 'ideologies', 'infrastructures', 'entrepot', 'voyage',
+  'recette', 'rentabilite', 'combat-collectif', 'naval', 'budget-militaire', 'mercenaire', 'ideologies', 'infrastructures', 'entrepot', 'voyage',
 ];
 
 /** Attendre l'hydratation : l'outil actif écrit son scénario dans l'URL une fois monté. */
@@ -313,4 +313,51 @@ test('20. Armes et drones en anglais', async ({ page }) => {
   await expect(page.locator('[data-tool="armes"]')).toBeVisible();
   await expect(page.getByText('Weapon and drone value').first()).toBeVisible();
   await expect(page.getByText('Market prices (gold per unit) and owned stock')).toBeVisible();
+});
+
+test('21. Mercenaire : devis 1 M de dégâts, devis client sans données internes, analyse d’une offre', async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.goto('/fr/calculateurs/mercenaire/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="mercenaire"]');
+  const set = async (label: string, value: string, exact = true) => {
+    const f = exact ? tool.getByLabel(label, { exact: true }) : tool.getByLabel(label);
+    await f.fill(value);
+    await f.blur();
+  };
+  await set('Niveau', '41');
+  await set('Prix arme T1', '0,72', false);
+  await set('Prix drone T1', '2,40', false);
+  // Capacité : 1 h, barre pleine, armes T1
+  await expect(tool.getByTestId('merc-headline')).toContainText('Dégâts sur');
+  await expect(tool.getByTestId('merc-key')).toContainText('Seuil de rentabilité complet');
+  // Devis : 1 M de dégâts, achats de boissons autorisés
+  await tool.getByRole('button', { name: 'Devis pour un objectif' }).click();
+  await tool.getByRole('button', { name: '1 M', exact: true }).click();
+  await tool.getByRole('button', { name: 'Achats autorisés' }).click();
+  await expect(tool.getByTestId('merc-headline')).toContainText('Prix conseillé');
+  const quote = tool.getByTestId('merc-quote');
+  await expect(quote).toContainText('CONTRAT MERCENAIRE / MERCENARY CONTRACT');
+  await expect(quote).toContainText('Prix demandé');
+  const text = quote.locator('pre');
+  await expect(text).not.toContainText('Seuil');
+  await expect(text).not.toContainText('marge');
+  await expect(text).not.toContainText('Coût');
+  await expect(tool.getByTestId('merc-internal')).toContainText('Seuil de rentabilité complet');
+  // Analyse d'une offre : 50 gold pour 1 M → déficitaire
+  await tool.getByRole('button', { name: 'Analyser une offre' }).click();
+  await set('Montant proposé par le client', '50');
+  await expect(tool.getByTestId('merc-status')).toContainText('Déficitaire');
+  await expect(tool.getByText('Calcul impossible')).toHaveCount(0);
+  await noGlobalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test('22. Mercenaire en anglais', async ({ page }) => {
+  await page.goto('/en/calculateurs/mercenaire/');
+  await hydrated(page);
+  await expect(page.getByText('Mercenary contract value').first()).toBeVisible();
+  await expect(page.locator('[data-tool="mercenaire"]').getByText('Damage capacity')).toBeVisible();
 });

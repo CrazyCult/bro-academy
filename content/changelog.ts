@@ -6,6 +6,18 @@ export type ChangeEntry = { date: string; ruleset: string; title: string; items:
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-17',
+    ruleset: 'u29-2026-12-10',
+    title: 'Simulateur de contrats mercenaires',
+    items: [
+      'Nouveau calculateur « Rentabilité mercenaire » (fiche 15) : capacité de frappe sur une durée, devis pour un objectif de dégâts, analyse d’une offre, optimisation de l’équipement et des consommables.',
+      'Simulation minute par minute : énergie de départ, régénération plafonnée entre deux connexions, nourriture (limite quotidienne), boissons (10 min d’attente), frappes du moteur de dégâts U29.',
+      'Coûts séparés : décaissement, coût économique (stock compris), coût d’opportunité facultatif, fournitures du client ; tarification par marge ou majoration, frais, arrondi au pas de paiement ; devis client et résumé interne copiables.',
+      'Book relu le 17 décembre (Energy & Work, Contracts) : les boissons ne s’échangent pas par contrat ; un contrat n’a aucune taxe, l’expéditeur paie le notaire, chaque partie brûle un billet de coursier.',
+    ],
+    sheets: ['15'],
+  },
+  {
     date: '2026-12-16',
     ruleset: 'u29-2026-12-10',
     title: 'Calculateur armes et drones',

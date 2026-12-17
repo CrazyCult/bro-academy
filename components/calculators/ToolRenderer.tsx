@@ -42,6 +42,7 @@ const COMPONENTS: Record<string, ComponentType<ToolProps>> = {
   'combat-collectif': dynamic(() => import('./combat/TeamTool'), { loading: Loading }),
   naval: dynamic(() => import('./combat/NavalTool'), { loading: Loading }),
   'budget-militaire': dynamic(() => import('./combat/MilitaryBudgetTool'), { loading: Loading }),
+  mercenaire: dynamic(() => import('./combat/MercenaryTool'), { loading: Loading }),
   ideologies: dynamic(() => import('./politics/IdeologyTool'), { loading: Loading }),
 };
 

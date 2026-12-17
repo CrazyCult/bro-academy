@@ -4,6 +4,7 @@ import type { ProductionInput } from '@/lib/formulas/economy-u29';
 import type { MajorityInput } from '@/lib/formulas/politics';
 import type { BudgetInput, GoalInput } from '@/lib/formulas/gold';
 import type { RoiInput } from '@/lib/formulas/convoys';
+import type { MercInput } from '@/lib/formulas/mercenary';
 import { NO_REDUCTIONS, trainingCost } from '@/lib/formulas/training';
 import { activeRuleset } from '@/lib/rules/registry';
 
@@ -58,3 +59,16 @@ export const MILBUDGET_DEFAULTS: BudgetMilInput = {
 };
 
 export const MAJORITY_DEFAULTS: MajorityInput = { rule: 'simple', seats: 20, president: true, vacant: 0, yes: 9, no: 7, abstain: 2 };
+
+/** Simulateur de contrats mercenaires (fiche 15) : exemple neutre, prix à saisir. */
+const N5 = (): (number | null)[] => [null, null, null, null, null];
+export const MERC_DEFAULTS: MercInput = {
+  level: 30, strength: 100, energy: 245, militaryIndex: 0, electricity: 0, crown: 1, nationalism: false, forwardCommandLevel: 0, capitalLost: false,
+  regenBonus: 0, conservatism: false, hospitalLevel: 0, startUtcHour: null, premium: false, checkInMinutes: 10,
+  mode: 'capacity', goal: 'minCost', durationHours: 1, targetDamage: 1_000_000, maxDelayHours: null, offerGold: null, offerBasis: 'target', budget: null,
+  primary: 'w1', filler: 1,
+  weaponPrices: N5(), dronePrices: N5(), weaponStock: N5(), droneStock: N5(), weaponClient: N5(), droneClient: N5(), buyMunitions: true,
+  consumables: 'none', foodTier: 1, foodPrice: null, foodStock: null, foodClient: null, foodEatenToday: 0, drinkStock: null,
+  travelCost: null, otherCost: null, opportunity: false, workGoldPerEnergy: null,
+  pricing: 'margin', margin: 25, minFee: null, feeRate: 0, fixedFee: null, roundStep: 1,
+};

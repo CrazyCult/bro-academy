@@ -146,6 +146,11 @@ export const TOOLS: ToolMeta[] = [
     keywords: ['naval', 'navires', 'ships', 'débarquement', 'landing', 'assaut', 'côtier', 'mer'],
   },
   {
+    id: 'mercenaire', sheetId: '15', title: 'Rentabilité mercenaire', benefit: 'Dégâts possibles, coût réel et prix à facturer pour un contrat de combat',
+    category: 'militaire', icon: 'wallet', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['mercenaire', 'mercenary', 'contrat', 'devis', 'prix', 'tarif', 'marge', 'bénéfice', 'offre', 'dégâts par heure', 'rentabilité', 'combat', 'drones', 'armes', 'boissons'],
+  },
+  {
     id: 'budget-militaire', sheetId: '15', title: 'Budget et logistique militaire', benefit: 'Armes, rations, boissons et gold pour tenir un front plusieurs jours',
     category: 'militaire', icon: 'wallet', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
     keywords: ['budget', 'logistique', 'armes', 'nourriture', 'boissons', 'préparer', 'guerre', 'stock'],
