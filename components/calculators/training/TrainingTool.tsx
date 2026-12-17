@@ -228,7 +228,7 @@ export const trainingDef: ToolDef<TrainingUi, TrainingResult> = {
     const current = i.skill === 'strength' ? p.strength : i.skill === 'education' ? p.education : p.economy;
     return applyFields(i, [
       ['from', 'valeur actuelle', current],
-      ['to', 'cible', Math.max(i.to, current)],
+      ['to', 'cible', current === null ? null : Math.max(i.to, current)],
       ['education', 'Éducation', p.education],
       ['reductions.premium', 'Premium', p.premium],
       ['gold', 'réserve d’or', p.gold],

@@ -2790,4 +2790,12 @@ export const UI_EN: Record<string, string> = {
   "Saisis le budget.": "Enter the budget.",
   "Durée : minimum {0}.": "Duration: minimum {0}.",
   "Durée : minimum {0},{1}.": "Duration: minimum {0}.{1}.",
+  // Profil (17/12/2026)
+  'Premium actif': 'Premium active',
+  'Éducation (facultatif)': 'Education (optional)',
+  'Économie (facultatif)': 'Economy (optional)',
+  'Saisis au moins ton niveau pour enregistrer.': 'Enter at least your level to save.',
+  'Corrige le champ signalé pour enregistrer.': 'Fix the highlighted field to save.',
+  'Enregistrer niveau et Force comme profil': 'Save level and Strength as my profile',
+  'Profil enregistré : niveau et Force seront remplis automatiquement dans les calculateurs.': 'Profile saved: level and Strength will be filled in automatically in the calculators.',
 };

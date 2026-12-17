@@ -25,9 +25,9 @@ function toDraft(p: Profile | null): Draft {
 
 const FIELDS: { k: keyof Omit<Draft, 'premium'>; label: string; integer: boolean; optional?: boolean; max: number }[] = [
   { k: 'level', label: 'Niveau', integer: true, max: 1000 },
-  { k: 'strength', label: 'Force', integer: true, max: 3000 },
-  { k: 'education', label: 'Éducation', integer: true, max: 3000 },
-  { k: 'economy', label: 'Économie', integer: true, max: 3000 },
+  { k: 'strength', label: 'Force', integer: true, optional: true, max: 3000 },
+  { k: 'education', label: 'Éducation (facultatif)', integer: true, optional: true, max: 3000 },
+  { k: 'economy', label: 'Économie (facultatif)', integer: true, optional: true, max: 3000 },
   { k: 'gold', label: 'Réserve d’or (facultatif)', integer: false, optional: true, max: 1e9 },
 ];
 
@@ -54,7 +54,7 @@ export function ProfilePage() {
   const save = () => {
     if (!valid) return;
     const ok = saveProfile({
-      level: values.level as number, strength: values.strength as number, education: values.education as number, economy: values.economy as number,
+      level: values.level as number, strength: values.strength ?? null, education: values.education ?? null, economy: values.economy ?? null,
       gold: values.gold ?? null, premium: d.premium, updatedAt: new Date().toISOString(),
     });
     setDraft(null);
@@ -92,7 +92,7 @@ export function ProfilePage() {
                 className="field"
                 inputMode={f.integer ? 'numeric' : 'decimal'}
                 value={d[f.k]}
-                aria-invalid={errors[f.k] ? 'true' : undefined}
+                aria-invalid={errors[f.k] && d[f.k] !== '' ? 'true' : undefined}
                 onChange={(e) => setDraft({ ...d, [f.k]: e.target.value })}
               />
               {errors[f.k] && d[f.k] !== '' ? <span className="text-[12.5px]" style={{ color: 'var(--danger)' }}>{errors[f.k]}</span> : null}
@@ -113,7 +113,7 @@ export function ProfilePage() {
                 {tr("Supprimer le profil")}
               </button>
             ) : null}
-            <span className="meta" aria-live="polite">{msg}</span>
+            <span className="meta" aria-live="polite">{msg || (!valid && available ? (d.level.trim() === '' ? tr('Saisis au moins ton niveau pour enregistrer.') : tr('Corrige le champ signalé pour enregistrer.')) : '')}</span>
           </div>
         </form>
         {profile ? (

@@ -10,7 +10,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { getSheetById, sheetHref } from '@/lib/catalog';
 import type { CardPanel, CardSpec } from '@/lib/export/card';
 import { fmtNum } from '@/lib/formatting';
-import type { SavedScenario } from '@/lib/local/store';
+import { saveProfile, type SavedScenario } from '@/lib/local/store';
 import { useProfile } from '@/lib/local/useLocal';
 import { activeRuleset as rs, SUPERSEDED } from '@/lib/rules/registry';
 import { SOURCES } from '@/lib/rules/sources';
@@ -307,6 +307,19 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
     setFeedback({ kind: 'ok', text: changed.length ? `${tr('Profil appliqué au scénario')} ${editing} : ${changed.map((c) => tr(c)).join(', ')}` : t(getRenderLocale(), 'shell.profileNoChange') });
   };
 
+  // Sans profil : si l'outil a un niveau et une Force, on propose de les mémoriser d'un clic.
+  const cur = current as Record<string, unknown>;
+  const memo = typeof cur.level === 'number' && Number.isInteger(cur.level) && cur.level >= 1 && typeof cur.strength === 'number' && Number.isInteger(cur.strength) && cur.strength >= 0
+    ? { level: cur.level, strength: cur.strength }
+    : null;
+  const rememberProfile = () => {
+    if (!memo) return;
+    const ok = saveProfile({ level: memo.level, strength: memo.strength, education: null, economy: null, premium: cur.premium === true, gold: null, updatedAt: new Date().toISOString() });
+    setFeedback(ok
+      ? { kind: 'ok', text: tr('Profil enregistré : niveau et Force seront remplis automatiquement dans les calculateurs.') }
+      : { kind: 'fail', text: tr('Stockage local indisponible : profil non enregistré.') });
+  };
+
   const loadSaved = (s: SavedScenario): string | null => {
     const pa = def.schema.safeParse(s.a);
     const pb = s.b === undefined ? null : def.schema.safeParse(s.b);
@@ -361,6 +374,11 @@ export function CalculatorShell<I, R>({ def, context, syncUrl }: Props<I, R>) {
               <button type="button" className="btn btn-sm" onClick={applyProfile} title={tr("Remplit les champs pertinents du scénario affiché avec ton profil local")}>
                 <UserRound size={15} aria-hidden="true" />
                 {tr("Utiliser mon profil")}
+              </button>
+            ) : memo ? (
+              <button type="button" className="btn btn-sm" onClick={rememberProfile} data-testid="remember-profile" title={tr("Aucun profil enregistré dans ce navigateur")}>
+                <UserRound size={15} aria-hidden="true" />
+                {tr("Enregistrer niveau et Force comme profil")}
               </button>
             ) : (
               <Link className="btn btn-sm btn-ghost" href={`/${locale}/profil/`} title={tr("Aucun profil enregistré dans ce navigateur")}>

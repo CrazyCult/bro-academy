@@ -94,9 +94,10 @@ export function subscribe(cb: () => void): () => void {
 
 export const ProfileSchema = z.object({
   level: z.number().int().min(1).max(1000),
-  strength: z.number().int().min(0).max(3000),
-  education: z.number().int().min(0).max(3000),
-  economy: z.number().int().min(0).max(3000),
+  // Seul le niveau est obligatoire : une compétence vide n'écrase rien dans les calculateurs.
+  strength: z.number().int().min(0).max(3000).nullable(),
+  education: z.number().int().min(0).max(3000).nullable(),
+  economy: z.number().int().min(0).max(3000).nullable(),
   premium: z.boolean(),
   gold: z.number().min(0).nullable(),
   updatedAt: z.string(),

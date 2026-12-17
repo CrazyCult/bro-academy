@@ -175,8 +175,8 @@ test('12. Profil local chargé à l’ouverture et appliqué à un calculateur',
   const form = page.locator('form').first();
   await form.getByLabel('Niveau').fill('41');
   await form.getByLabel('Force', { exact: true }).fill('150');
-  await form.getByLabel('Éducation').fill('80');
-  await form.getByLabel('Économie').fill('90');
+  await form.getByLabel('Éducation (facultatif)').fill('80');
+  await form.getByLabel('Économie (facultatif)').fill('90');
   await page.getByRole('button', { name: 'Enregistrer mon profil' }).click();
   await expect(page.getByText(/Enregistré le/)).toBeVisible();
   await page.goto('/fr/calculateurs/degats/');
@@ -193,6 +193,34 @@ test('12. Profil local chargé à l’ouverture et appliqué à un calculateur',
   await tool.getByRole('button', { name: 'Utiliser mon profil' }).click();
   await expect(tool.getByLabel('Niveau')).toHaveValue('41');
   await expect(tool.getByLabel('Force')).toHaveValue('150');
+});
+
+test('12b. Profil : niveau seul suffit ; mémorisation depuis un calculateur', async ({ page }) => {
+  await page.goto('/fr/profil/');
+  const form = page.locator('form').first();
+  const save = page.getByRole('button', { name: 'Enregistrer mon profil' });
+  await expect(save).toBeDisabled();
+  await expect(page.getByText('Saisis au moins ton niveau pour enregistrer.')).toBeVisible();
+  await form.getByLabel('Niveau').fill('42');
+  await form.getByLabel('Force', { exact: true }).fill('111');
+  await expect(save).toBeEnabled();
+  await save.click();
+  await page.reload();
+  await expect(form.getByLabel('Niveau')).toHaveValue('42');
+  await expect(form.getByLabel('Éducation (facultatif)')).toHaveValue('');
+  // Calculateur sans profil : bouton pour mémoriser niveau et Force saisis
+  await page.evaluate(() => localStorage.removeItem('bro-academy:profile.v1'));
+  await page.goto('/fr/calculateurs/mercenaire/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="mercenaire"]');
+  const lvl = tool.getByLabel('Niveau', { exact: true });
+  await lvl.fill('44');
+  await lvl.blur();
+  await tool.getByTestId('remember-profile').click();
+  await expect(tool.getByRole('button', { name: 'Utiliser mon profil' })).toBeVisible();
+  await page.goto('/fr/calculateurs/degats/');
+  await hydrated(page);
+  await expect(page.locator('[data-tool="degats"]').getByLabel('Niveau')).toHaveValue('44');
 });
 
 test('13. Scénario enregistré puis rechargé, favori ajouté', async ({ page }) => {

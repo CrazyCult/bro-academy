@@ -15,6 +15,7 @@ export const CHANGELOG: ChangeEntry[] = [
       'Coûts séparés : décaissement, coût économique (stock compris), coût d’opportunité facultatif, fournitures du client ; tarification par marge ou majoration, frais, arrondi au pas de paiement ; devis client et résumé interne copiables.',
       'Book relu le 17 décembre (Energy & Work, Contracts) : les boissons ne s’échangent pas par contrat ; un contrat n’a aucune taxe, l’expéditeur paie le notaire, chaque partie brûle un billet de coursier.',
       'Version simple, devis : la case « boissons » décide désormais de la façon de jouer retenue (avant, la moins chère était prise, souvent sans boissons et sur plusieurs jours) ; la durée est expliquée et comparée avec et sans boissons.',
+      'Profil local : seul le niveau est obligatoire (avant, le bouton restait grisé sans Éducation ni Économie, sans explication) ; un calculateur sans profil propose « Enregistrer niveau et Force comme profil ».',
     ],
     sheets: ['15'],
   },
