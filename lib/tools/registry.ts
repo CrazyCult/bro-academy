@@ -136,6 +136,11 @@ export const TOOLS: ToolMeta[] = [
     keywords: ['rentabilité', 'profit', 'marge', 'salaire', 'wage', 'part de production', 'taxe de production', 'amortissement', 'roi'],
   },
   {
+    id: 'salaire', sheetId: '26', title: 'Salaire rentable', benefit: 'Salaire ou part de production à offrir sans produire à perte, et bénéfice du patron',
+    category: 'economie', icon: 'coins', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
+    keywords: ['salaire', 'wage', 'paie', 'recruter', 'embaucher', 'offre d’emploi', 'part de production', 'share', 'multiplicateur', 'patron', 'bénéfice', 'marge', 'change', 'impôt', 'mine', 'usine'],
+  },
+  {
     id: 'combat-collectif', sheetId: '11', title: 'Simulation de guerre collective', benefit: 'Dégâts attendus de deux camps et part de bâtiments rasés',
     category: 'militaire', icon: 'users', inputSchemaVersion: 1, supportedRulesets: RS, status: 'published',
     keywords: ['guerre', 'war', 'camp', 'mobilisation', 'collectif', 'front', 'rébellion', 'dévastation', 'rasé'],

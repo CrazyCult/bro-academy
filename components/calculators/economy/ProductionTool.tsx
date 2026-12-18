@@ -9,7 +9,7 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { AdvancedOptions, InputSection, NumericField, SelectField, ToggleField } from '../shared/fields';
 import { MetricGrid, ResultBreakdown, ResultMetric } from '../shared/results';
 import { applyFields, type ToolDef } from '../shared/types';
-import { PRODUCTION_DEFAULTS, profitFrom } from '../shared-defaults';
+import { PRODUCTION_DEFAULTS, profitFrom, wageFrom } from '../shared-defaults';
 
 const KINDS = Object.keys(COMPANY_LABELS) as CompanyKind[];
 const schema: z.ZodType<ProductionInput> = z.object({
@@ -97,6 +97,17 @@ export const productionDef: ToolDef<ProductionInput, ProductionResult> = {
   formula: ['b = 0,02 Éco + 0,015 Édu + 0,005 (niveau − 1) ; Mskill = 1 + 99b/(99+b)', 'u0 = 2 × Mskill × m_entreprise × (1 + bonus ressource)', 'u = max(1, u0 × m_industrie × affluence × pionnier × y_raw)', 'unités = ⌊E_eff × u × m_capitale / 10⌋'].join('\n'),
   profile: (p, i) => applyFields(i, [['level', 'niveau', p.level], ['economy', 'Économie', p.economy], ['education', 'Éducation', p.education], ['premium', 'Premium', p.premium]]),
   transfers: [
+    {
+      to: 'salaire',
+      label: 'Calculer le salaire que ce poste peut payer',
+      hint: 'Envoie le travailleur, l’entreprise, les bonus, l’énergie et le prix vers le calculateur de salaire.',
+      build: (_r, i) => wageFrom({
+        kind: i.kind === 'raw' ? 'raw' : i.kind === 'light' ? 'component' : i.kind === 'heavy' ? 'ship' : 'weapon', tier: i.tier, companyLevel: i.companyLevel,
+        level: i.level, economy: i.economy, education: i.education, ownResource: i.ownResource, resourceBonus: i.resourceBonus, industry: i.industry, electricity: i.electricity,
+        crown: i.crown, socialism: i.socialism, workshopLevel: i.workshopLevel, crowd: i.crowd, pioneer: i.pioneer, capitalLost: i.capitalLost, premium: i.premium,
+        energyBefore: i.energyBefore, energy: i.shiftEnergy, sellPrice: i.unitPrice,
+      }),
+    },
     {
       to: 'rentabilite',
       label: 'Calculer la rentabilité de ce poste',

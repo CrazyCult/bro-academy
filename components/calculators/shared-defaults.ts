@@ -1,4 +1,5 @@
 import type { ProfitInput } from '@/lib/formulas/industry';
+import type { WageInput, Worker } from '@/lib/formulas/wages';
 import type { BudgetMilInput, SideBonuses } from '@/lib/formulas/military';
 import type { ProductionInput } from '@/lib/formulas/economy-u29';
 import type { MajorityInput } from '@/lib/formulas/politics';
@@ -61,6 +62,25 @@ export const MILBUDGET_DEFAULTS: BudgetMilInput = {
 };
 
 export const MAJORITY_DEFAULTS: MajorityInput = { rule: 'simple', seats: 20, president: true, vacant: 0, yes: 9, no: 7, abstain: 2 };
+
+/** Salaire rentable (fiches 04, 05, 26) : mine de fer niveau 1, poste de 100 énergie ; prix et change à saisir. */
+export const WAGE_PROFILES: Worker[] = [
+  { label: 'Débutant', level: 10, economy: 10, education: 10 },
+  { label: 'Intermédiaire', level: 30, economy: 50, education: 50 },
+  { label: 'Avancé', level: 60, economy: 150, education: 150 },
+];
+export const WAGE_DEFAULTS: WageInput = {
+  kind: 'raw', tier: 1, raw: 'iron', component: 'construction', companyLevel: 1,
+  source: 'engine', observedBasis: 'shift', observedUnits: null,
+  level: 30, economy: 50, education: 50,
+  ownResource: false, resourceBonus: 0, industry: 0, electricity: 0, crown: 1, socialism: false, workshopLevel: 0, crowd: 1, pioneer: 1, capitalLost: false, premium: false,
+  energyBefore: 0, energy: 100, shiftsPerDay: 1, workers: 1,
+  priceCurrency: 'gold', sellPrice: null, inputPrices: {}, fixedPerShift: 0, fixedPerDay: 0,
+  market: 'global', saleTax: 0.1, productionTax: 0.1, fx: null, incomeTax: 0.1, margin: 0.2,
+  pay: 'wage', wageBase: 1, wageMultiplier: 0, share: 0.5,
+  profiles: WAGE_PROFILES.map((p) => ({ ...p })), sensPrices: [null, null, null, null, null],
+};
+export const wageFrom = (p: Partial<WageInput>): WageInput => ({ ...WAGE_DEFAULTS, ...p, inputPrices: { ...(p.inputPrices ?? {}) }, profiles: (p.profiles ?? WAGE_DEFAULTS.profiles).map((x) => ({ ...x })), sensPrices: [...(p.sensPrices ?? WAGE_DEFAULTS.sensPrices)] });
 
 /** Simulateur de contrats mercenaires (fiche 15) : exemple neutre, prix à saisir. */
 const N5 = (): (number | null)[] => [null, null, null, null, null];

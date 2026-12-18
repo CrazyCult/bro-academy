@@ -7,7 +7,7 @@ const SHEETS = catalog.sheets.filter((x) => x.status === 'published').map((x) =>
 const TOOLS = [
   'entrainement', 'plan-competences', 'xp-niveau', 'stockage', 'convoi', 'amortissement-convoi', 'budget-or', 'financer-objectif', 'gold-rush', 'banque-mondiale',
   'entreprise', 'production', 'commerce', 'energie', 'degats', 'armes', 'sieges', 'calendrier-electoral', 'majorite',
-  'recette', 'rentabilite', 'combat-collectif', 'naval', 'budget-militaire', 'mercenaire', 'ideologies', 'infrastructures', 'entrepot', 'voyage',
+  'recette', 'rentabilite', 'combat-collectif', 'naval', 'budget-militaire', 'mercenaire', 'salaire', 'ideologies', 'infrastructures', 'entrepot', 'voyage',
 ];
 
 /** Attendre l'hydratation : l'outil actif écrit son scénario dans l'URL une fois monté. */
@@ -446,4 +446,44 @@ test('23. Mercenaire, version simple : prix d’un équipement, boissons, devis 
   await expect(tool.getByTestId('merc-status')).toContainText('Déficitaire');
   await noGlobalOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test('24. Salaire rentable : usine T1 du cahier, salaire et part, transfert', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/fr/calculateurs/salaire/');
+  await hydrated(page);
+  const tool = page.locator('[data-tool="salaire"]');
+  const set = async (name: string, v: string) => { const x = tool.locator(`input[name="${name}"]`).first(); await x.fill(v); await x.blur(); };
+  await tool.getByLabel('Produit', { exact: true }).selectOption('weapon');
+  await tool.getByRole('button', { name: 'Relevée en jeu' }).click();
+  await set('observedUnits', '100');
+  await set('energy', '100');
+  await set('sellPrice', '0,7');
+  await set('inputPrices.iron', '0,05');
+  await tool.getByRole('button', { name: 'Contrat direct' }).click();
+  await set('fx', '100');
+  await set('incomeTax', '0');
+  await expect(tool.getByTestId('wage-target')).toContainText('60 monnaie');
+  await expect(tool.getByTestId('wage-max')).toContainText('200 monnaie');
+  await set('sellPrice', '0,6');
+  await expect(tool.getByTestId('wage-target')).toContainText('impossible');
+  await tool.getByRole('button', { name: 'Part de production' }).click();
+  await expect(tool.getByTestId('share-target')).toBeVisible();
+  await tool.getByRole('button', { name: 'Comparer les deux' }).click();
+  await expect(tool.getByTestId('wage-compare')).toBeVisible();
+  await expect(tool.getByTestId('wage-discord').locator('pre')).toContainText('Salaire rentable');
+  await noGlobalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test('25. Salaire rentable en anglais, lien depuis la fiche production', async ({ page }) => {
+  await page.goto('/en/calculateurs/salaire/');
+  await hydrated(page);
+  await expect(page.getByText('Profitable wage').first()).toBeVisible();
+  const tool = page.locator('[data-tool="salaire"]');
+  await expect(tool.getByText('Advised wage / 10 energy')).toBeVisible();
+  await expect(tool.getByText('Salaire conseillé')).toHaveCount(0);
+  await page.goto('/fr/fiches/production/');
+  await expect(page.locator('a[href*="/calculateurs/salaire/"]').first()).toBeVisible();
 });

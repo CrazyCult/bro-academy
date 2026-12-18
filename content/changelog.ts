@@ -6,6 +6,17 @@ export type ChangeEntry = { date: string; ruleset: string; title: string; items:
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-18',
+    ruleset: 'u29-2026-12-10',
+    title: 'Simulateur de salaires',
+    items: [
+      'Nouveau calculateur « Salaire rentable » (fiches 04, 05, 26) : salaire ou part de production maximale à offrir selon une marge cible, bénéfice du patron et gain du salarié, point mort, profils de salariés, sensibilité au prix, résumé Discord.',
+      'Même moteur que les autres outils : production U29 (ou production relevée en jeu, sans bonus réappliqué), recettes, salaire par 10 énergie et taxes monétaires ; transferts depuis la production et la rentabilité industrielle.',
+      'Book relu le 18 décembre (Companies & Production, Formula Reference, Markets, Tax & FX) : part calculée sur la production brute et plafonnée après la taxe de production ; taxes ⌊montant × taux⌋ avec 1 centime minimum sur l’argent, sans minimum sur la taxe en nature ; l’impôt du salarié est retenu sur son salaire.',
+    ],
+    sheets: ['04', '05', '26'],
+  },
+  {
     date: '2026-12-17',
     ruleset: 'u29-2026-12-10',
     title: 'Simulateur de contrats mercenaires',

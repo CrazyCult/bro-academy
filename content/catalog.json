@@ -195,7 +195,8 @@
         "iron",
         "stock",
         "industrie légère",
-        "industrie lourde"
+        "industrie lourde",
+        "salaire"
       ],
       "sourceIds": [
         "formula-reference",
@@ -236,7 +237,8 @@
         "pionnier",
         "affluence",
         "socialisme",
-        "atelier"
+        "atelier",
+        "salaire"
       ],
       "sourceIds": [
         "formula-reference",
@@ -1018,6 +1020,7 @@
       "reviewedAt": "2026-12-10",
       "calculators": [
         "rentabilite",
+        "salaire",
         "production",
         "entreprise"
       ],
@@ -1035,7 +1038,11 @@
         "marge",
         "amortissement",
         "roi",
-        "exp"
+        "exp",
+        "salaire rentable",
+        "recruter",
+        "part de production",
+        "offre d’emploi"
       ],
       "sourceIds": [
         "companies",

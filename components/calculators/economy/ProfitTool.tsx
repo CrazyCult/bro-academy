@@ -11,7 +11,7 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { AdvancedOptions, InputSection, NumericField, Segmented, SelectField } from '../shared/fields';
 import { MetricGrid, Notice, ResultBreakdown, ResultMetric } from '../shared/results';
 import { applyFields, type ToolDef } from '../shared/types';
-import { BUDGET_DEFAULTS, PROFIT_DEFAULTS, goalFrom } from '../shared-defaults';
+import { BUDGET_DEFAULTS, PROFIT_DEFAULTS, goalFrom, wageFrom } from '../shared-defaults';
 
 const KINDS: ProductKind[] = ['raw', 'food', 'weapon', 'ticket', 'component', 'ship', 'drone'];
 const schema: z.ZodType<ProfitInput> = z.object({
@@ -133,6 +133,16 @@ export const profitDef: ToolDef<ProfitInput, ProfitResult> = {
   formula: ['salaire / 10 énergie = base + Économie × multiplicateur ÷ 100 (centime inférieur)', 'marge = vente − taxe − intrants − salaire', 'intrants = recette × unités produites'].join('\n'),
   profile: (p, i) => applyFields(i, [['workerEconomy', 'Économie', p.economy]]),
   transfers: [
+    {
+      to: 'salaire',
+      label: 'Calculer le salaire ou la part rentable',
+      hint: 'Envoie produit, unités relevées, énergie, prix, intrants et taxes (en gold) vers le calculateur de salaire.',
+      build: (_r, i) => wageFrom({
+        kind: i.kind, tier: i.tier, raw: i.raw, component: i.component, source: 'observed', observedBasis: 'shift', observedUnits: i.units, energy: i.energy,
+        economy: i.workerEconomy, sellPrice: i.sellPrice, inputPrices: i.inputPrices, productionTax: i.productionTax, saleTax: i.sellTax, shiftsPerDay: i.shiftsPerDay,
+        pay: i.pay === 'share' ? 'share' : 'wage', share: i.share,
+      }),
+    },
     { to: 'budget-or', label: 'Ajouter cette marge à mes revenus', hint: 'Envoie la marge nette × postes par jour comme gain commercial net.', build: (r, i) => (r.net === null ? null : { ...BUDGET_DEFAULTS, tradeNet: Math.round(r.net * Math.max(1, i.shiftsPerDay) * 100) / 100 }) },
     { to: 'financer-objectif', label: 'Financer l’investissement', hint: 'Envoie l’investissement comme objectif et la marge comme revenu quotidien.', build: (r, i) => (i.investment === null ? null : goalFrom({ goal: i.investment, netPerDay: r.net === null ? null : Math.round(r.net * i.shiftsPerDay * 100) / 100 })) },
   ],

@@ -43,6 +43,7 @@ const COMPONENTS: Record<string, ComponentType<ToolProps>> = {
   naval: dynamic(() => import('./combat/NavalTool'), { loading: Loading }),
   'budget-militaire': dynamic(() => import('./combat/MilitaryBudgetTool'), { loading: Loading }),
   mercenaire: dynamic(() => import('./combat/MercenaryTool'), { loading: Loading }),
+  salaire: dynamic(() => import('./economy/WageTool'), { loading: Loading }),
   ideologies: dynamic(() => import('./politics/IdeologyTool'), { loading: Loading }),
 };
 

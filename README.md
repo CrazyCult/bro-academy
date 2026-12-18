@@ -2,7 +2,7 @@
 
 > **Le savoir fait notre force.** Guide communautaire non officiel et laboratoire de calculateurs pour Parlamentum.
 
-Collection complète : **34 fiches** et **29 calculateurs**, en **français et en anglais** (`/fr/…`, `/en/…`). Chaque calculateur offre comparaison A/B, profil local, favoris, scénarios enregistrés, lien partagé, transferts vers d’autres outils et export PNG. Référentiel actif : **`u29-2026-12-10`** (U29 + correctifs du 6 décembre 2026, Parlamentum Book relu en entier le 10 décembre).
+Collection complète : **34 fiches** et **30 calculateurs**, en **français et en anglais** (`/fr/…`, `/en/…`). Chaque calculateur offre comparaison A/B, profil local, favoris, scénarios enregistrés, lien partagé, transferts vers d’autres outils et export PNG. Référentiel actif : **`u29-2026-12-10`** (U29 + correctifs du 6 décembre 2026, Parlamentum Book relu en entier le 10 décembre).
 
 ## Démarrer
 

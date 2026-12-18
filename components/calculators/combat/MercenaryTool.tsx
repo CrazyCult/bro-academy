@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { z } from 'zod';
 import { fmtDuration, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import {
@@ -13,6 +12,7 @@ import { CalculatorShell } from '../shared/CalculatorShell';
 import { BarList, ChartPanel } from '../shared/charts';
 import { AdvancedOptions, InputSection, NumericField, Segmented, SelectField, ToggleField } from '../shared/fields';
 import { MetricGrid, Notice, ResultMetric } from '../shared/results';
+import { CopyBlock } from '../shared/CopyBlock';
 import { applyFields, type ToolDef } from '../shared/types';
 import { MERC_DEFAULTS, simplifyMerc as simplify, type MercUiDefaults } from '../shared-defaults';
 import { StrikeFields, strikeBaseShape, strikeLabels } from './StrikeFields';
@@ -358,20 +358,6 @@ export function internalSummary(r: R): string | null {
 
 /* ---------- Résultats ---------- */
 
-function CopyBlock({ title, text, testId }: { title: string; text: string; testId: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <div className="rounded-xl border border-line px-4 py-3" data-testid={testId}>
-      <div className="flex items-center justify-between gap-3">
-        <span className="label text-muted">{title}</span>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 2000); } catch { setDone(false); } }}>
-          {done ? tr('Copié') : tr('Copier')}
-        </button>
-      </div>
-      <pre className="m-0 mt-2 whitespace-pre-wrap break-words text-[13px] leading-5">{text}</pre>
-    </div>
-  );
-}
 
 
 /** Version simple : d'où vient la durée, et ce que changent les boissons (temps contre gold). */

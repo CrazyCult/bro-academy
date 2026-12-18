@@ -52,6 +52,7 @@ const ALIASES: Record<string, string[]> = {
   majorite: ['majority', 'two thirds', '2/3'],
   'calendrier-electoral': ['election date', 'ballot', 'schedule'],
   degats: ['damage', 'strike'],
+  salaire: ['wage', 'salary', 'pay', 'hire', 'hiring', 'job offer', 'production share', 'share', 'multiplier', 'owner profit', 'profitable wage'],
   mercenaire: ['mercenary', 'mercenary contract', 'quote', 'pricing', 'margin', 'profit', 'damage per hour', 'contract'],
   armes: ['weapons', 'weapon roi', 'drones', 'drone roi', 'weapons vs drones', 'optimizer', 'damage per gold', 'break even'],
   energie: ['energy', 'regen'],
