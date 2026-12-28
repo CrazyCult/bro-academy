@@ -269,4 +269,3 @@ export const U29_2026_12_10 = {
   },
 };
 
-export type Ruleset = typeof U29_2026_12_10;

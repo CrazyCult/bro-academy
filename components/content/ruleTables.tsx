@@ -1,4 +1,4 @@
-import { tr } from '@/lib/tr';
+import { pick, tr } from '@/lib/tr';
 import { fmtDuration, fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { convoyFee, convoyMaterials, convoyRoi } from '@/lib/formulas/convoys';
 import { UtcRange } from './UtcRange';
@@ -204,11 +204,67 @@ export function ConvoyMaterialsTable({ level = 1 }: { level?: number }) {
 
 /* ---------- Fiche 03 ---------- */
 
+/** XP par 10 énergie selon l'activité et l'équipement. */
+export function XpSourcesTable() {
+  const w = rs.progression.xpPer10Work.value;
+  const x = rs.combat.xpPer10.value;
+  return (
+    <Tbl caption="XP pour 10 énergie, hors Heure dorée">
+      <thead><tr><th>{tr("Activité")}</th>{[1, 2, 3, 4, 5].map((t) => <th key={t} className="n">T{t}</th>)}</tr></thead>
+      <tbody>
+        <tr><td>{tr("Frappe aux armes")}</td>{x.weapons.map((v, k) => <td key={k} className="n">{fmtNum(v, 2)}</td>)}</tr>
+        <tr><td>{tr("Frappe aux drones ou navires")}</td>{x.heavy.map((v, k) => <td key={k} className="n">{fmtNum(v, 2)}</td>)}</tr>
+        <tr><td>{tr(`Travail, niveaux 1 à ${w.highFrom - 1}`)}</td><td className="n" colSpan={5}>{w.low}</td></tr>
+        <tr><td>{tr(`Travail, dès le niveau ${w.highFrom}`)}</td><td className="n" colSpan={5}>{w.high}</td></tr>
+      </tbody>
+    </Tbl>
+  );
+}
+
+/** Missions hebdomadaires (gold). */
+export function WeeklyMissionsTable() {
+  const w = rs.daily.weekly.value;
+  const rows: [string, string][] = [
+    [`Guerre, chaque semaine : ${w.warBars} barres pleines en frappes`, `${w.warGoldPerLevel} × niveau, minimum ${w.warMinGold}`],
+    ['Travail : 5 barres pleines en postes', `${w.rotatingGold}`],
+    ['Réagir à 15 articles', `${w.rotatingGold}`],
+    ['Commenter 5 articles d’autres joueurs (3 mots au moins)', `${w.rotatingGold}`],
+    ['Faire 5 vols', `${w.rotatingGold}`],
+    ['Écrire un article qui obtient 5 likes', `${w.rotatingGold}`],
+    ['Bonus si les trois missions sont faites', `+${w.bonus}, ou +${w.bonusPremium} en Premium`],
+  ];
+  return (
+    <Tbl caption="Missions hebdomadaires : la guerre et deux autres, identiques pour tous">
+      <thead><tr><th>{tr("Mission")}</th><th className="n">{tr("Gold")}</th></tr></thead>
+      <tbody>{rows.map(([l, v]) => <tr key={l}><td>{tr(l)}</td><td className="n">{tr(v)}</td></tr>)}</tbody>
+    </Tbl>
+  );
+}
+
+/** Primes de guerre : fin de guerre et meilleurs combattants de la semaine. */
+export function WarPrizesTable() {
+  const p = rs.warPrizes;
+  const pool = (raws: number) => (raws / 10000) * p.goldPer10kRaws.value;
+  const ex = 1000000;
+  const end = p.warEnd.value.shares;
+  const week = p.weekly.value;
+  return (
+    <Tbl caption={pick(`Primes pour ${fmtInt(ex)} matières brûlées (cagnotte de ${fmtInt(pool(ex))} gold)`, `Prizes for ${fmtInt(ex)} raws burned (pool of ${fmtInt(pool(ex))} gold)`)}>
+      <thead><tr><th>{tr("Rang")}</th><th className="n">{tr("Fin de guerre")}</th><th className="n">{tr("Semaine")}</th></tr></thead>
+      <tbody>
+        {week.map((s, k) => (
+          <tr key={k}><td>{k + 1}</td><td className="n">{end[k] === undefined ? '—' : `${fmtPct(end[k], 0)} · ${fmtGold(pool(ex) * end[k])}`}</td><td className="n">{`${fmtPct(s, 0)} · ${fmtGold(pool(ex) * s)}`}</td></tr>
+        ))}
+      </tbody>
+    </Tbl>
+  );
+}
+
 export function DailyRewardsTable() {
   const d = rs.daily;
   const m = d.premiumMultiplier.value;
   const week = (premium: boolean) => {
-    const r = budget(rs, { days: 7, premiumMode: premium ? 'all' : 'none', premiumDays: 0, missionsPerDay: d.missionsPerDay.value, resupply: true, streakStart: 1, missedDays: [], goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0 });
+    const r = budget(rs, { days: 7, premiumMode: premium ? 'all' : 'none', premiumDays: 0, missionsPerDay: d.missionsPerDay.value, resupply: true, streakStart: 1, missedDays: [], goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0, weeklyWar: false, weeklyOthers: 0, weeklyLevel: null });
     return r.ok ? r.value.result : null;
   };
   const a = week(false);
@@ -217,8 +273,8 @@ export function DailyRewardsTable() {
   const streakGold = d.streak.value.reduce((s, x) => s + x.gold, 0);
   const rows: [string, number][] = [
     ['Ravitaillement journalier', d.resupplyGold.value],
-    [`${d.missionsPerDay.value} missions`, d.missionsPerDay.value * d.missionGold.value],
-    [`Bonus ${d.missionsPerDay.value} missions`, d.missionsBonusGold.value],
+    [`${d.missionsPerDay.value} missions quotidiennes`, d.missionsPerDay.value * d.missionGold.value],
+    [`Bonus ${d.missionsPerDay.value} missions quotidiennes`, d.missionsBonusGold.value],
     ['Journée complète', day],
     ['7 journées complètes', day * 7],
     ['Série complète de 7 jours', streakGold],
@@ -230,7 +286,7 @@ export function DailyRewardsTable() {
         {rows.map(([l, v]) => <tr key={l}><td>{tr(l)}</td><td className="n">{fmtGold(v)}</td><td className="n">{fmtGold(v * m)}</td></tr>)}
       </tbody>
       <tfoot>
-        <tr><td>{tr("Total hebdomadaire hors autres activités")}</td><td className="n">{a ? fmtGold(a.recurring) : '—'}</td><td className="n">{b ? fmtGold(b.recurring) : '—'}</td></tr>
+        <tr><td>{tr("Total hebdomadaire hors missions de la semaine et autres activités")}</td><td className="n">{a ? fmtGold(a.recurring) : '—'}</td><td className="n">{b ? fmtGold(b.recurring) : '—'}</td></tr>
         <tr><td className="font-normal">{tr("Boissons de la série")}</td><td className="n font-normal">{a ? fmtInt(a.drinksEarned) : '—'}</td><td className="n font-normal">{b ? fmtInt(b.drinksEarned) : '—'}</td></tr>
       </tfoot>
     </Tbl>
@@ -307,7 +363,7 @@ export function HospitalExtraEnergy({ level }: { level: number }) {
 
 export function WeeklyGold({ premium = false, what = 'gold' }: { premium?: boolean; what?: 'gold' | 'drinks' }) {
   const d = rs.daily;
-  const r = budget(rs, { days: 7, premiumMode: premium ? 'all' : 'none', premiumDays: 0, missionsPerDay: d.missionsPerDay.value, resupply: true, streakStart: 1, missedDays: [], goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0 });
+  const r = budget(rs, { days: 7, premiumMode: premium ? 'all' : 'none', premiumDays: 0, missionsPerDay: d.missionsPerDay.value, resupply: true, streakStart: 1, missedDays: [], goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0, weeklyWar: false, weeklyOthers: 0, weeklyLevel: null });
   if (!r.ok) return <Num>—</Num>;
   return <Num>{what === 'gold' ? `${fmtGold(r.value.result.recurring)} gold` : `${fmtInt(r.value.result.drinksEarned)} boissons`}</Num>;
 }

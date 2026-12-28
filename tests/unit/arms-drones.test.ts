@@ -33,50 +33,61 @@ describe('Fiche 10 — armes et drones : scénario niveau 41, 300 énergie, T1 0
     expect(w.damage).toBeCloseTo(180 * dpw, 6);
   });
 
-  it('100 % drones : 7 blocs de 40, 42 drones (= 168 armes), 20 énergie restante, 100,80 gold', () => {
+  it('100 % drones : 7 blocs de 40, 42 drones (= 184,8 armes), 20 énergie restante, 100,80 gold', () => {
     const d = r.rows.find((x) => x.key === 'd1')!;
     expect(d.units).toBe(42);
     expect(d.energySpent).toBe(280);
     expect(d.energyLeft).toBe(20);
     expect(d.cost).toBeCloseTo(100.8, 6);
-    expect(d.damage).toBeCloseTo(168 * dpw, 6);
+    expect(d.damage).toBeCloseTo(184.8 * dpw, 6);
   });
 
-  it('drone plus rentable par dégât : 2,40 < 4 × 0,72 = 2,88', () => {
+  it('drone plus rentable par dégât : 2,40 < 4,4 × 0,72 = 3,168', () => {
     expect(r.best).toBe('d1');
     const be = r.breakeven[0]!;
-    expect(be.maxDronePrice).toBeCloseTo(2.88, 9);
-    expect(be.maxWeaponPrice).toBeCloseTo(0.6, 9);
+    expect(be.maxDronePrice).toBeCloseTo(3.168, 9);
+    expect(be.maxWeaponPrice).toBeCloseTo(2.4 / 4.4, 9);
     expect(be.winner).toBe('drones');
   });
 
-  it('combinaison optimale : 42 drones + 12 armes pour l’énergie résiduelle, mêmes dégâts que 100 % armes, 109,44 gold', () => {
+  it('combinaison optimale : 42 drones + 12 armes pour l’énergie résiduelle, plus de dégâts que 100 % armes, 109,44 gold', () => {
     const o = r.plans.optimized!;
     expect(line(o, 'd1')?.units).toBe(42);
     expect(line(o, 'w1')?.units).toBe(12);
-    expect(o.damage).toBeCloseTo(180 * dpw, 6);
+    expect(o.damage).toBeCloseTo((184.8 + 12) * dpw, 6);
     expect(o.cost).toBeCloseTo(109.44, 6);
     expect(o.energyLeft).toBe(0);
-    expect(o.damage).toBeCloseTo(r.plans.weapons!.damage, 6);
+    expect(o.damage).toBeGreaterThan(r.plans.weapons!.damage);
+    // XP : 280 énergie aux drones T1 (22 par 10) + 20 aux armes T1 (20 par 10)
+    expect(o.xp).toBe(28 * 22 + 2 * 20);
     expect(o.damage).toBeGreaterThan(r.plans.drones!.damage);
   });
 
-  it('économie par barre : 20,16 gold, soit 15,6 %', () => {
+  it('économie à dégâts égaux : 196,8 armes à 0,72 = 141,696 gold contre 109,44', () => {
     const be = r.breakeven[0]!;
     expect(be.weaponsBarCost).toBeCloseTo(129.6, 6);
     expect(be.mixedBarCost).toBeCloseTo(109.44, 6);
-    expect(be.savings).toBeCloseTo(20.16, 6);
-    expect(be.savingsPct).toBeCloseTo(20.16 / 129.6, 6);
+    expect(be.savings).toBeCloseTo(32.256, 6);
+    expect(be.savingsPct).toBeCloseTo(32.256 / 141.696, 6);
   });
 });
 
 describe('Armes et drones — cas limites', () => {
-  it('drone plus cher que 4 armes : la combinaison reste 100 % armes', () => {
-    const r = v(armsRoi(rs, { ...BASE, dronePrices: [3, null, null, null, null] }));
+  it('drone plus cher que 4,4 armes : les armes sont plus rentables, mais les drones font plus de dégâts par barre', () => {
+    const r = v(armsRoi(rs, { ...BASE, dronePrices: [3.3, null, null, null, null] }));
     expect(r.best).toBe('w1');
     expect(r.breakeven[0]!.winner).toBe('weapons');
     expect(r.breakeven[0]!.savings!).toBeLessThan(0);
-    expect(r.plans.optimized!.lines.map((l) => l.key)).toEqual(['w1']);
+    // Énergie limitée sans budget : dégâts maximaux d'abord ; avec le budget d'une barre d'armes, le gold redevient la limite.
+    expect(line(r.plans.optimized, 'd1')?.units).toBe(42);
+    const b = v(armsRoi(rs, { ...BASE, mode: 'budget', budget: 129.6, dronePrices: [3.3, null, null, null, null] }));
+    expect(b.plans.optimized!.lines.map((l) => l.key)).toEqual(['w1']);
+  });
+
+  it('un drone entre 4 et 4,4 fois le prix de l’arme est devenu rentable', () => {
+    const r = v(armsRoi(rs, { ...BASE, dronePrices: [3, null, null, null, null] }));
+    expect(r.best).toBe('d1');
+    expect(r.breakeven[0]!.winner).toBe('drones');
   });
 
   it('énergie résiduelle non multiple de 10 : la dernière frappe d’armes arrondit au bloc supérieur', () => {
@@ -134,8 +145,8 @@ describe('Armes et drones — cas limites', () => {
     const r = v(armsRoi(rs, { ...BASE, budget: 50 }));
     const o = r.plans.optimized!;
     expect(o.cost).toBeLessThanOrEqual(50 + 1e-9);
-    // 50 gold : 3 blocs de drones (43,20) + 1 bloc d'armes (4,32) = 47,52 → 13 tranches de 10 énergie (2 drones + 4 armes : 12)
-    expect(o.damage).toBeCloseTo(13 * 6 * dpw, 6);
+    // 50 gold : 3 blocs de drones (43,20) + 1 bloc d'armes (4,32) = 47,52 → 3 × 4,4 + 1 = 14,2 blocs d'armes
+    expect(o.damage).toBeCloseTo(14.2 * 6 * dpw, 6);
     expect(o.cost).toBeCloseTo(47.52, 6);
   });
 
@@ -145,7 +156,7 @@ describe('Armes et drones — cas limites', () => {
     expect(o.cost).toBeLessThanOrEqual(1000 + 1e-9);
     expect(line(o, 'd1')!.units).toBeGreaterThan(0);
     // 1000 / 14,40 par bloc de drones = 69 blocs (993,60) ; le reste (6,40) achète 1 bloc d'armes (4,32)
-    expect(o.damage).toBeCloseTo((69 * 4 + 1) * 6 * dpw, 6);
+    expect(o.damage).toBeCloseTo((69 * 4.4 + 1) * 6 * dpw, 6);
     const d = v(armsRoi(rs, { ...BASE, mode: 'budget', budget: 1000, countDrinks: true }));
     expect(d.plans.optimized!.cost).toBeLessThanOrEqual(1000 + 1e-9);
     expect(d.plans.optimized!.drinkCost).toBeGreaterThan(0);
@@ -196,7 +207,7 @@ describe('Optimiseur énergie — contrôle par force brute', () => {
       let bestD = -1, bestC = Infinity;
       const price = (k: 'w' | 'd', t: number) => (k === 'w' ? input.prices : input.dronePrices)[t] ?? null;
       const stock = (k: 'w' | 'd', t: number) => (k === 'w' ? input.weaponStock : input.droneStock)[t] ?? 0;
-      const tm = [2, 3, 4, 5, 6];
+      const tm = [10, 15, 20, 25, 30];
       const cost = (k: 'w' | 'd', t: number, b: number) => {
         const u = b * per, bought = Math.max(0, u - stock(k, t));
         const p = price(k, t);
@@ -209,11 +220,11 @@ describe('Optimiseur énergie — contrôle par force brute', () => {
           for (let b = 0; b * 40 + droneE <= E && b <= maxD; b++) {
             const c2 = cost('d', t, b);
             if (c2 === Infinity) break;
-            rec(t + 1, droneE + b * 40, dmg + b * 4 * tm[t]!, cst + c2, 'd', 0);
+            rec(t + 1, droneE + b * 40, dmg + b * 4.4 * tm[t]!, cst + c2, 'd', 0);
           }
           return;
         }
-        if (t === 5) { if (dmg > bestD || (dmg === bestD && cst < bestC - 1e-9)) { bestD = dmg; bestC = cst; } return; }
+        if (t === 5) { if (dmg > bestD + 1e-9 || (Math.abs(dmg - bestD) < 1e-9 && cst < bestC - 1e-9)) { bestD = dmg; bestC = cst; } return; }
         for (let b = 0; b <= wLeft; b++) {
           const c2 = cost('w', t, b);
           if (c2 === Infinity) break;

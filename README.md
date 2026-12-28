@@ -2,7 +2,7 @@
 
 > **Le savoir fait notre force.** Guide communautaire non officiel et laboratoire de calculateurs pour Parlamentum.
 
-Collection complète : **34 fiches** et **30 calculateurs**, en **français et en anglais** (`/fr/…`, `/en/…`). Chaque calculateur offre comparaison A/B, profil local, favoris, scénarios enregistrés, lien partagé, transferts vers d’autres outils et export PNG. Référentiel actif : **`u29-2026-12-10`** (U29 + correctifs du 6 décembre 2026, Parlamentum Book relu en entier le 10 décembre).
+Collection complète : **34 fiches** et **30 calculateurs**, en **français et en anglais** (`/fr/…`, `/en/…`). Chaque calculateur offre comparaison A/B, profil local, favoris, scénarios enregistrés, lien partagé, transferts vers d’autres outils et export PNG. Référentiel actif : **`u29-2026-12-28`** (U29 + correctifs jusqu’au 28 décembre 2026).
 
 ## Démarrer
 
@@ -16,7 +16,7 @@ Contrôles avant déploiement :
 ```bash
 npm run lint
 npm run typecheck
-npm test               # 110 tests unitaires (formules, référentiel, recherche FR/EN, i18n)
+npm test               # tests unitaires (formules, référentiel, recherche FR/EN, i18n)
 npm run build          # export statique dans out/
 npm run test:e2e       # 18 scénarios Playwright × 2 (desktop + mobile) sur out/, dont la version anglaise
 ```
@@ -121,3 +121,10 @@ Hypothèses affichées dans l’outil : connexion à intervalle fixe (la régén
 
 **Mode groupe (phase 2, non livré).** Le moteur expose `simulate()` pour un combattant ; un groupe se construira en appelant `simulate()` par joueur (profil, bonus, énergie, stocks, disponibilité propres), en additionnant les dégâts sur une fenêtre commune, puis en répartissant le paiement net (prorata dégâts, coûts ou montants manuels, somme = paiement net). Reste à faire : un éditeur de lignes de joueurs (sur le modèle de `SideEditor` du combat collectif), la fenêtre commune et la répartition.
 
+## Correctifs du jeu des 19 au 28 décembre 2026
+
+Référentiel `u29-2026-12-28`, qui étend `u29-2026-12-10` ; notes de lecture dans `docs/book/minor-updates-2026-12.md`. Les liens partagés avec un ancien référentiel restent valides.
+
+- `combat.heavyWeaponEquivalent` (4,4, dégâts) est distinct de `combat.heavyRawEquivalent` (4, matière contenue).
+- L’XP de frappe dépend de l’unité et du tier (`strikeXpPer10`), l’XP de travail du niveau (`workXpPer10`).
+- Missions hebdomadaires : `weeklyMissionsGold`. Le Book écrit « +150 » pour les trois missions ; il est lu comme un bonus ajouté à leurs récompenses, à confronter au jeu.

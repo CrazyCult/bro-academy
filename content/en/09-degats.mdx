@@ -17,9 +17,15 @@ roll             = ±10%, critical ×1.5 with a 5% chance, rounded down, minimum
 - Nationalism: +<R path="combat.nationalismBonus" pct decimals={0} />; a convoy’s forward command: up to +<R path="combat.forwardCommandMax" pct decimals={0} />.
 - Country that lost its capital: ×<R path="combat.capitalLossFactor" /> for 30 days.
 
-Drones and ships are used in whole blocks of <R path="combat.heavyBlock" decimals={0} /> energy; each counts as <R path="combat.heavyWeaponEquivalent" decimals={0} /> weapons of its tier.
+Drones and ships are used in whole blocks of <R path="combat.heavyBlock" decimals={0} /> energy; each strikes like <R path="combat.heavyWeaponEquivalent" decimals={1} /> weapons of its tier, i.e. 10% more damage for the same energy.
 
-War & the Front (5 December) confirms it: a partial block counts as a whole block.
+War & the Front confirms it: for weapons, a partial block counts as a whole block.
+
+### XP
+
+Since 26 December 2026, a strike’s XP depends on the type and tier of the equipment, not on the damage.
+
+<XpSourcesTable />
 
 </Section>
 

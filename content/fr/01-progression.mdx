@@ -9,13 +9,15 @@ Les « points » du bonus productif s’ajoutent au paramètre `b` de la formule
 ### XP, niveaux et énergie
 
 - Le seuil d’un niveau est une **XP cumulée** : la barre du jeu montre la progression à l’intérieur du niveau, pas forcément le total.
-- Le travail rapporte <R path="progression.xpPer10Work" /> XP par tranche de 10 énergie, le combat <R path="progression.xpPer10Combat" />. Les deux sont doublés pendant l’Heure dorée : <GoldenHour />.
-- Le ravitaillement et chaque mission quotidienne apportent <R path="progression.xpPerMission" /> XP fixes, non doublés pendant l’Heure dorée.
+- Le travail rapporte <R path="progression.xpPer10Work.low" decimals={0} /> XP par tranche de 10 énergie jusqu’au niveau 15, puis <R path="progression.xpPer10Work.high" decimals={0} /> dès le niveau 16 (le niveau au début du poste décide). Le combat rapporte de <R path="combat.xpPer10.weapons.0" decimals={0} /> à <R path="combat.xpPer10.heavy.4" decimals={0} /> XP selon l’équipement. Les deux sont doublés pendant l’Heure dorée : <GoldenHour />.
+- Le ravitaillement et chaque mission quotidienne apportent <R path="progression.xpPerMission" /> XP fixes, non doublés pendant l’Heure dorée. Les missions hebdomadaires ne donnent que du gold.
 - Chaque niveau atteint rapporte <R path="progression.levelRewardPerLevel" /> × le niveau en gold.
 - L’énergie maximale progresse de 5 par niveau jusqu’à <R path="progression.energyMax.value.cap" decimals={0} />. Ce plafond n’est pas un plafond de niveau.
 
 <Formula>{`seuil(n)     = floor(5,32 × (n − 1)^2,6986)          XP cumulée
 énergie max  = min(300 ; 100 + 5 × (niveau − 1))`}</Formula>
+
+<XpSourcesTable />
 
 <LevelUnlocksTable />
 
@@ -64,7 +66,7 @@ Un cas limite : si la cible est égale à la valeur actuelle, coût et durée so
 <Section id="conseils" title="Conseils pratiques" kicker="Conseils">
 
 <Advice>
-Les armes de meilleur tier augmentent les dégâts, mais pas l’XP par énergie : l’XP ne dépend que de l’énergie dépensée. Compare les prix et le stock disponible ; les T1 peuvent être économiques pour progresser, sans être systématiquement les moins chères sur le marché.
+Depuis le 26 décembre 2026, un meilleur tier augmente aussi l’XP par énergie : une frappe T5 rapporte moitié plus d’XP qu’une frappe T1, et les drones ou navires 10 % de plus que les armes du même tier. Compare ce gain au surcoût : les T1 restent souvent les plus économiques.
 </Advice>
 
 <Advice>
@@ -76,7 +78,7 @@ L’Éducation est un investissement durable. Avant de viser une Force immédiat
 <Section id="faq" title="Questions fréquentes" kicker="FAQ">
 
 <Faq items={[
-  { q: 'XP ou Force : que privilégier ?', a: 'Ce ne sont pas des alternatives : l’XP vient de l’énergie dépensée (travail, combat, missions), la Force vient des entraînements payés en gold. Le niveau augmente l’énergie maximale jusqu’au plafond, puis reste utile pour les armes par frappe, le bonus productif, le stockage et les emplacements de convoi.' },
+  { q: 'XP ou Force : que privilégier ?', a: 'Ce ne sont pas des alternatives : l’XP vient de l’énergie dépensée (travail, combat) et des missions quotidiennes, la Force vient des entraînements payés en gold. Le niveau augmente l’énergie maximale jusqu’au plafond, puis reste utile pour les armes par frappe, le bonus productif, le stockage et les emplacements de convoi.' },
   { q: 'Le niveau sert-il encore après le plafond d’énergie ?', a: 'Oui. Le plafond de 300 énergie n’est pas un plafond de niveau : chaque niveau ajoute encore au bonus productif et au stockage, et débloque des emplacements de convoi aux niveaux 50 et 100.' },
   { q: 'Pourquoi ma barre d’XP ne correspond pas au tableau ?', a: 'La barre du jeu indique l’XP dans le niveau en cours. Le tableau donne l’XP cumulée. Le calculateur XP et niveau accepte les deux saisies sans compter deux fois l’XP déjà acquise.' },
   { q: 'Le site lance-t-il mes entraînements ?', a: 'Non. Les outils sont manuels et pédagogiques : aucune connexion au jeu, aucun jeton demandé, aucune action effectuée à ta place.' },

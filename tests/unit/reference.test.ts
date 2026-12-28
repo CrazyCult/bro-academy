@@ -95,7 +95,7 @@ describe('Tests de référence — Partie A §15', () => {
     const base: BudgetInput = {
       days: 7, premiumMode: 'none', premiumDays: 0, missionsPerDay: 3, resupply: true, streakStart: 1, missedDays: [],
       goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0,
-      levelFrom: null, levelTo: null, otherOneOff: 0,
+      levelFrom: null, levelTo: null, otherOneOff: 0, weeklyWar: false, weeklyOthers: 0, weeklyLevel: null,
     };
     const a = value(budget(rs, base));
     expect(a.recurring).toBe(500);
@@ -111,7 +111,7 @@ describe('Tests de référence — Partie A §15', () => {
       budget(rs, {
         days: 7, premiumMode: 'none', premiumDays: 0, missionsPerDay: 0, resupply: false, streakStart: 1, missedDays: [1, 2, 3, 4, 5, 6, 7],
         goldRushDays: 2, goldRushEnergy: 1000, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0,
-        levelFrom: null, levelTo: null, otherOneOff: 0,
+        levelFrom: null, levelTo: null, otherOneOff: 0, weeklyWar: false, weeklyOthers: 0, weeklyLevel: null,
       }),
     );
     expect(r.events).toBe(200);
@@ -220,8 +220,8 @@ describe('Cas limites et propriétés', () => {
   });
 
   it('XP : ne pas compter deux fois l’XP du niveau en cours', () => {
-    const viaLevel = value(xpPlan(rs, { mode: 'level', totalXp: null, level: 5, xpInLevel: 10, targetLevel: 10, workShare: 100, goldenShare: 0, missionsPerDay: 0, resupplyPerDay: 0, dailyEnergy: null }));
-    const viaTotal = value(xpPlan(rs, { mode: 'total', totalXp: 234, level: null, xpInLevel: null, targetLevel: 10, workShare: 100, goldenShare: 0, missionsPerDay: 0, resupplyPerDay: 0, dailyEnergy: null }));
+    const viaLevel = value(xpPlan(rs, { mode: 'level', totalXp: null, level: 5, xpInLevel: 10, targetLevel: 10, workShare: 100, goldenShare: 0, combatUnit: 'weapons', combatTier: 1, missionsPerDay: 0, resupplyPerDay: 0, dailyEnergy: null }));
+    const viaTotal = value(xpPlan(rs, { mode: 'total', totalXp: 234, level: null, xpInLevel: null, targetLevel: 10, workShare: 100, goldenShare: 0, combatUnit: 'weapons', combatTier: 1, missionsPerDay: 0, resupplyPerDay: 0, dailyEnergy: null }));
     expect(viaLevel.remainingXp).toBe(viaTotal.remainingXp);
     expect(viaLevel.remainingXp).toBe(xpThreshold(rs, 10) - 234);
     expect(levelFromXp(rs, 224)).toBe(5);
@@ -229,12 +229,12 @@ describe('Cas limites et propriétés', () => {
   });
 
   it('XP : XP dans le niveau trop élevée → erreur', () => {
-    const r = xpPlan(rs, { mode: 'level', totalXp: null, level: 1, xpInLevel: 5, targetLevel: 3, workShare: 100, goldenShare: 0, missionsPerDay: 0, resupplyPerDay: 0, dailyEnergy: null });
+    const r = xpPlan(rs, { mode: 'level', totalXp: null, level: 1, xpInLevel: 5, targetLevel: 3, workShare: 100, goldenShare: 0, combatUnit: 'weapons', combatTier: 1, missionsPerDay: 0, resupplyPerDay: 0, dailyEnergy: null });
     expect(r.ok).toBe(false);
   });
 
   it('XP : Heure dorée double travail et combat, pas les gains fixes', () => {
-    const r = value(xpPlan(rs, { mode: 'total', totalXp: 0, level: null, xpInLevel: null, targetLevel: 5, workShare: 0, goldenShare: 100, missionsPerDay: 3, resupplyPerDay: 1, dailyEnergy: 100 }));
+    const r = value(xpPlan(rs, { mode: 'total', totalXp: 0, level: null, xpInLevel: null, targetLevel: 5, workShare: 0, goldenShare: 100, combatUnit: 'weapons', combatTier: 1, missionsPerDay: 3, resupplyPerDay: 1, dailyEnergy: 100 }));
     expect(r.xpPer10).toBe(40);
     expect(r.fixedDailyXp).toBe(40);
     expect(r.daily?.xpPerDay).toBe(440);
@@ -313,7 +313,7 @@ describe('Cas limites et propriétés', () => {
       budget(rs, {
         days: 10, premiumMode: 'none', premiumDays: 0, missionsPerDay: 0, resupply: false, streakStart: 6, missedDays: [3],
         goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0,
-        levelFrom: null, levelTo: null, otherOneOff: 0,
+        levelFrom: null, levelTo: null, otherOneOff: 0, weeklyWar: false, weeklyOthers: 0, weeklyLevel: null,
       }),
     );
     expect(r.days.map((d) => d.streakDay)).toEqual([6, 7, null, 1, 2, 3, 4, 5, 6, 7]);

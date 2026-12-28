@@ -347,7 +347,7 @@ test('19. Armes et drones : niveau 41, 300 énergie, arme T1 0,72, drone T1 2,40
   await expect(plan).toContainText('12 armes T1');
   await expect(tool.locator('[data-scenario="optimized"]')).toContainText('109,44');
   await expect(tool.locator('[data-scenario="weapons"]')).toContainText('129,6');
-  await expect(tool.getByTestId('arms-breakeven')).toContainText('2,88');
+  await expect(tool.getByTestId('arms-breakeven')).toContainText('3,17');
   // Tri : coût pour 1 000 dégâts croissant → le drone T1 en tête
   await tool.getByTestId('arms-table').getByRole('button', { name: /Gold \/ 1 000 dégâts/ }).click();
   await expect(tool.locator('[data-testid="arms-table"] tbody tr').first()).toHaveAttribute('data-key', 'd1');

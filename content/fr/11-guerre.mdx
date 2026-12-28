@@ -17,7 +17,7 @@ Une guerre terrestre vise une région pendant 24 h. À l’expiration, les dég�
 
 ### Frapper
 
-Chaque frappe dépense toute l’énergie, au minimum 10, par blocs de 10 ; un bloc partiel compte comme un bloc entier. La barre de puissance permet de dépenser moins, par blocs entiers. Les dégâts suivent la fiche 09 ; chaque 10 énergie rapporte <R path="combat.xpPer10" decimals={0} /> XP, doublée pendant l’Heure dorée.
+Chaque frappe dépense toute l’énergie, au minimum 10, par blocs de 10 ; un bloc partiel compte comme un bloc entier. La barre de puissance permet de dépenser moins, par blocs entiers. Les dégâts suivent la fiche 09 ; chaque 10 énergie rapporte de <R path="combat.xpPer10.weapons.0" decimals={0} /> (armes T1) à <R path="combat.xpPer10.heavy.4" decimals={0} /> XP (drones ou navires T5), doublée pendant l’Heure dorée.
 
 ### Après la guerre
 
@@ -26,6 +26,15 @@ Chaque frappe dépense toute l’énergie, au minimum 10, par blocs de 10 ; un b
 - La dernière région perdue dissout l’État : seul l’or du trésor passe au conquérant ; devise locale et matières sont perdues.
 
 <DevastationTable />
+
+### Primes des meilleurs combattants
+
+Depuis le 26 décembre 2026, chaque tranche de 10 000 matières brûlées (contenu en matière des armes, drones et navires utilisés) alimente deux cagnottes de <R path="warPrizes.goldPer10kRaws" decimals={0} /> gold.
+
+- **Fin de guerre** : les trois joueurs qui ont fait le plus de dégâts, tous camps confondus. Il faut au moins <R path="warPrizes.warEnd.minStrikersPerSide" decimals={0} /> joueurs qui frappent de chaque côté et <R path="warPrizes.warEnd.minRaws" decimals={0} /> matières brûlées.
+- **Semaine** (lundi 00:00 UTC à lundi) : les cinq meilleurs, toutes guerres comprises. Le premier reçoit aussi la médaille Warrior of the Week. Les frappes d’exercice ne comptent pas.
+
+<WarPrizesTable />
 
 ### Capitale perdue
 
@@ -49,7 +58,7 @@ Avant de déclarer, regroupe les combattants dans la région d’appui : le vol 
 </Advice>
 
 <Caution title="Ce que le Book ne couvre pas">
-Ravitaillement, camps, médailles de guerre et guerres de libération ne sont pas documentés. Le Book ne précise pas non plus quels bâtiments sont rasés après une attaque terrestre ratée.
+Ravitaillement, camps et guerres de libération ne sont pas documentés. Le Book ne précise pas non plus quels bâtiments sont rasés après une attaque terrestre ratée.
 </Caution>
 
 </Section>

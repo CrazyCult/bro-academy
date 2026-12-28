@@ -330,7 +330,7 @@ function Results({ r: calc, input: i }: { r: { result: R }; input: ArmsInput }) 
             <tr>
               <th>{tr('Tier')}</th><th className="n">{tr('Prix arme')}</th><th className="n">{tr('Prix drone')}</th>
               <th className="n">{tr('Drone rentable sous')}</th><th className="n">{tr('Arme rentable sous')}</th>
-              <th className="n">{tr('Barre en armes')}</th><th className="n">{tr('Barre drones + armes')}</th><th className="n">{tr('Économie / barre')}</th><th>{tr('Verdict')}</th>
+              <th className="n">{tr('Barre en armes')}</th><th className="n">{tr('Barre drones + armes')}</th><th className="n">{tr('Économie à dégâts égaux')}</th><th>{tr('Verdict')}</th>
             </tr>
           </thead>
           <tbody>
@@ -350,7 +350,7 @@ function Results({ r: calc, input: i }: { r: { result: R }; input: ArmsInput }) 
           </tbody>
         </table>
       </div>
-      <p className="meta m-0">{tr('Un drone frappe comme 4 armes du même tier pour la même énergie : il est rentable tant qu’il coûte moins de 4 armes. « Barre drones + armes » : drones par blocs de 40, puis armes pour l’énergie résiduelle, mêmes dégâts qu’en armes seules. Une économie négative signifie que les armes seules sont moins chères.')}</p>
+      <p className="meta m-0">{tr('Un drone frappe comme 4,4 armes du même tier : il est rentable tant qu’il coûte moins de 4,4 armes. « Barre drones + armes » : drones par blocs de 40, puis armes pour l’énergie résiduelle, soit plus de dégâts qu’en armes seules. L’économie compare ce coût à celui des mêmes dégâts en armes seules ; négative, les armes seules sont moins chères.')}</p>
     </>
   );
 }
@@ -403,8 +403,8 @@ export const weaponsDef: ToolDef<ArmsInput, R> = {
   formula: [
     'armes / bloc de 10 énergie = drones / bloc de 40 énergie = 1 + ⌊15 × (niveau/120)^0,9⌋',
     'armes : blocs de 10 arrondis au supérieur (toute l’énergie) ; drones : blocs de 40 entiers, le reste reste',
-    '1 drone = 4 armes du même tier ; dégâts = équivalent armes × dégâts/arme × tier × bonus',
-    'drone rentable si prix drone < 4 × prix arme (même tier)',
+    '1 drone = 4,4 armes du même tier ; dégâts = équivalent armes × dégâts/arme × tier × bonus',
+    'drone rentable si prix drone < 4,4 × prix arme (même tier)',
     'coût / 1 000 dégâts = (unités achetées × prix) / dégâts × 1 000',
   ].join('\n'),
   profile: (p, i) => applyFields(i, [['level', 'niveau', p.level], ['strength', 'Force', p.strength]]),

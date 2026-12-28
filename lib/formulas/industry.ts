@@ -1,4 +1,4 @@
-import type { BuildingId, IdeologyId, IndexId, Ruleset } from '@/lib/rules/u29-2026-12-10';
+import type { BuildingId, IdeologyId, IndexId, Ruleset } from '@/lib/rules/u29-2026-12-28';
 import { MATERIAL_ORDER } from '@/lib/rules/u29-2026-12-06';
 import type { MaterialId } from '@/lib/rules/types';
 import { directNeeds, type ItemKey, type ProductKind } from './recipes';

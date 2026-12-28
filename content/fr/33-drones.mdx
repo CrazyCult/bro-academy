@@ -1,6 +1,6 @@
 <Section id="comprendre" title="Comment ça fonctionne" kicker="Comprendre">
 
-L’industrie lourde produit les deux unités qui valent chacune quatre armes : les navires (Shipyard) et les drones (Drone Factory). Fonder l’une coûte <R path="companies.founding.heavy" decimals={0} /> gold ; le produit et le tier se choisissent à la fondation et ne changent plus. Une Shipyard ne s’installe et ne se déplace que sur une côte ; une Drone Factory partout.
+L’industrie lourde produit les deux unités qui frappent chacune comme <R path="combat.heavyWeaponEquivalent" decimals={1} /> armes : les navires (Shipyard) et les drones (Drone Factory). Fonder l’une coûte <R path="companies.founding.heavy" decimals={0} /> gold ; le produit et le tier se choisissent à la fondation et ne changent plus. Une Shipyard ne s’installe et ne se déplace que sur une côte ; une Drone Factory partout.
 
 <HeavyRecipeTable kind="drones" />
 
@@ -10,7 +10,7 @@ L’électronique compte double dans un drone. Les trois composants viennent d�
 
 - Terrestre seulement (guerres, rébellions, soulèvements, guerres d’organisation, assauts navals) ; jamais au débarquement.
 - Blocs entiers de <R path="combat.heavyBlock" decimals={0} /> énergie, au moins un ; drones par bloc = même règle de niveau que les armes.
-- Chaque drone frappe comme 4 armes de son tier, avec les mêmes bonus, tirage et critiques.
+- Chaque drone frappe comme <R path="combat.heavyWeaponEquivalent" decimals={1} /> armes de son tier (4 avant le 26 décembre 2026), avec les mêmes bonus, tirage et critiques.
 
 ### Stockage
 
@@ -23,7 +23,7 @@ L’électronique compte double dans un drone. Les trois composants viennent d�
 - Un drone T1 contient 40 unités de matière, comme 4 armes T1.
 - Avec 70 énergie, une frappe aux drones n’utilise qu’un bloc de 40 ; les 30 restantes ne partent pas.
 
-- Un drone est plus rentable que des armes s’il coûte moins de 4 armes du même tier : à 0,72 gold l’arme T1, un drone T1 vaut le coup sous 2,88 gold.
+- Un drone est plus rentable que des armes s’il coûte moins de 4,4 armes du même tier : à 0,72 gold l’arme T1, un drone T1 vaut le coup sous 3,17 gold.
 
 Calcule les besoins dans <ToolLink id="recette" />, l’effet en combat dans <ToolLink id="degats" /> et le meilleur mélange d’armes et de drones dans <ToolLink id="armes" />.
 
@@ -32,7 +32,7 @@ Calcule les besoins dans <ToolLink id="recette" />, l’effet en combat dans <To
 <Section id="conseils" title="Conseils pratiques" kicker="Conseils">
 
 <Advice>
-Drones et armes de même tier font les mêmes dégâts par matière : choisis selon le prix du marché et la place de stockage, pas selon la puissance.
+À matière et énergie égales, les drones font 10 % de dégâts et 10 % d’XP de plus que les armes du même tier. Le prix du marché et la place de stockage décident du reste.
 </Advice>
 
 </Section>

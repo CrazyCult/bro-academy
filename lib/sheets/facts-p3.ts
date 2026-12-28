@@ -1,7 +1,7 @@
 import { fmtInt, fmtNum } from '@/lib/formatting';
 import { companyLevelExp } from '@/lib/formulas/industry';
 import { travelMinutesU29 } from '@/lib/formulas/logistics';
-import type { Ruleset } from '@/lib/rules/u29-2026-12-10';
+import type { Ruleset } from '@/lib/rules/u29-2026-12-28';
 import type { Fact } from './facts';
 
 /** Repères clés des fiches de la phase 3, tous tirés du référentiel actif. */
@@ -111,7 +111,7 @@ export function phase3Facts(rs: Ruleset, id: string): Fact[] {
       ];
     case '25':
       return [
-        { value: `${rs.combat.xpPer10.value}`, unit: 'XP / 10 énergie', label: 'au combat, ×2 en Heure dorée' },
+        { value: `${rs.combat.xpPer10.value.weapons[0]}–${rs.combat.xpPer10.value.heavy[4]}`, unit: 'XP / 10 énergie', label: 'au combat, ×2 en Heure dorée' },
         { value: '+3 %', unit: 'stockage', label: 'par point de Force' },
         { value: '5 → 305', unit: 'dégâts / arme', label: 'de 0 à 300 de Force (T1)' },
         { value: '×1 → ×3', unit: 'tier', label: 'de T1 à T5' },
@@ -126,7 +126,7 @@ export function phase3Facts(rs: Ruleset, id: string): Fact[] {
     case '27':
       return [
         { value: '00:00', unit: 'UTC', label: 'remise à zéro quotidienne' },
-        { value: '3', unit: 'missions', label: '40 gold, 80 en Premium' },
+        { value: '3', unit: 'missions', label: 'par jour : 40 gold, 80 en Premium ; 3 de plus par semaine' },
         { value: '17–18 h', unit: 'UTC', label: 'Heure dorée' },
         { value: '15–17 h', unit: 'UTC', label: 'Gold Rush, week-end' },
       ];

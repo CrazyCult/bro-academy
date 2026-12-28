@@ -12,6 +12,12 @@ Le ravitaillement comprend aussi de la monnaie locale, non comptée ici. Les tot
 
 Les missions quotidiennes se réclament avant le changement de jour UTC. L’une demande de dépenser cinq barres d’énergie, deux autres tournent ; la cible dépend de ton état en début de journée.
 
+### Missions hebdomadaires
+
+Depuis le 26 décembre 2026, trois missions s’ajoutent chaque semaine, du lundi 00:00 UTC au lundi suivant. Celle de guerre revient toujours ; les deux autres changent et sont les mêmes pour tous. Elles ne donnent pas d’XP, et une récompense non réclamée est perdue.
+
+<WeeklyMissionsTable />
+
 ### Gold Rush
 
 <GoldRushHours /> : chaque tranche de 10 énergie dépensée en frappes rapporte 1 gold, dans la limite de <R path="goldRush.dailyCap" decimals={0} /> gold par jour. Le travail n’est plus éligible depuis U29 ; les frappes d’entraînement militaire éligibles comptent. Le maximum brut d’un week-end est donc de deux fois le plafond.
@@ -35,7 +41,9 @@ recette            = floor(quantité × prix / 100 × 100) / 100       gold`}</F
 
 - Niveau gagné : <R path="progression.levelRewardPerLevel" /> × le niveau atteint, en gold.
 - Succès : jusqu’à <R path="daily.achievementsMaxGold" decimals={0} /> gold cumulés selon les catégories actuelles, non récurrents.
-- Parrainage : gold et/ou Premium selon les paliers. Les conditions de qualification sont contradictoires entre deux sources : à saisir manuellement, jamais simulé.
+- Primes de guerre : le Top 3 de chaque guerre et le Top 5 de la semaine se partagent une cagnotte en gold (fiche 11).
+- Pourboires : <R path="press.tip.gold" decimals={0} /> gold par lecteur sur tes articles (fiche 34).
+- Parrainage : gold et/ou Premium selon les paliers. Une recrue compte quand elle a réclamé la récompense de l’Acte I du tutoriel. À saisir manuellement, jamais simulé.
 - Vente de production, achat-revente, salaires convertis, fonctions publiques : variables, sans montant fixé faute de source à jour.
 
 </Section>

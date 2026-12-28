@@ -6,7 +6,7 @@ import { fmtGold, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import { BUILDING_LABELS, BUILDING_ORDER, INDEX_LABELS, infrastructure, type InfraInput, type InfraResult } from '@/lib/formulas/industry';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import { MATERIAL_LABELS } from '@/lib/rules/u29-2026-12-06';
-import type { BuildingId } from '@/lib/rules/u29-2026-12-10';
+import type { BuildingId } from '@/lib/rules/u29-2026-12-28';
 import { getTool } from '@/lib/tools/registry';
 import { CalculatorShell } from '../shared/CalculatorShell';
 import { AdvancedOptions, InputSection, NumericField, SelectField } from '../shared/fields';

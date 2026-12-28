@@ -1,4 +1,4 @@
-import type { Ruleset } from '@/lib/rules/u29-2026-12-10';
+import type { Ruleset } from '@/lib/rules/u29-2026-12-28';
 import { strike, type StrikeInput, type StrikeResult } from './combat-u29';
 import { regenPerMinute, regenRateAt } from './economy-u29';
 import { energyMax } from './progression';

@@ -4,7 +4,7 @@ A naval war is declared by sea: any coastal region can attack another on the sam
 
 ### 1. Landing
 
-- Ships only, on both sides. A ship strikes like 4 weapons of its tier.
+- Ships only, on both sides. A ship strikes like <R path="combat.heavyWeaponEquivalent" decimals={1} /> weapons of its tier, for the raw material of four.
 - Ships are spent in whole blocks of <R path="combat.heavyBlock" decimals={0} /> energy (at least one); the number of ships per block follows the same level rule as weapons.
 - **Attackers strictly ahead**: the assault opens; the attacker starts with a head start of ⌊(A − D) / 2⌋ damage, the defender at zero.
 - **Tie or defenders ahead**: the landing is repelled, the war stops and nothing is razed.

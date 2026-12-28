@@ -1,6 +1,6 @@
 import type { MaterialId } from '@/lib/rules/types';
 import { tr } from '@/lib/tr';
-import type { ComponentId, Ruleset } from '@/lib/rules/u29-2026-12-10';
+import type { ComponentId, Ruleset } from '@/lib/rules/u29-2026-12-28';
 import { MATERIAL_LABELS, MATERIAL_ORDER } from '@/lib/rules/u29-2026-12-06';
 import { Check, fail, ok } from './result';
 

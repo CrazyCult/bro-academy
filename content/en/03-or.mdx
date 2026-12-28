@@ -12,6 +12,12 @@ The supply drop also includes local currency, not counted here. Totals assume se
 
 Daily missions are claimed before the UTC day changes. One asks you to spend five bars of energy, two others rotate; the target depends on your state at the start of the day.
 
+### Weekly missions
+
+Since 26 December 2026, three more missions come every week, from Monday 00:00 UTC to the next Monday. The war one is always there; the other two change and are the same for everyone. They give no XP, and an unclaimed reward is lost.
+
+<WeeklyMissionsTable />
+
 ### Gold Rush
 
 <GoldRushHours />: every 10 energy spent on strikes pays 1 gold, up to <R path="goldRush.dailyCap" decimals={0} /> gold per day. Work no longer counts since U29; eligible military training strikes count. The gross maximum for a weekend is therefore twice the cap.
@@ -35,6 +41,8 @@ proceeds        = floor(quantity × price / 100 × 100) / 100          gold`}</F
 
 - Level gained: <R path="progression.levelRewardPerLevel" /> × the level reached, in gold.
 - Achievements: up to <R path="daily.achievementsMaxGold" decimals={0} /> gold in total across the current categories, not recurring.
+- War prizes: the Top 3 of each war and the Top 5 of the week share a gold pool (sheet 11).
+- Tips: <R path="press.tip.gold" decimals={0} /> gold per reader on your articles (sheet 34).
 - Referrals: gold and/or Premium by tiers. A recruit qualifies once they claim the tutorial’s Act I reward (Daily Systems and First Steps, 5 December). Entered by hand, never simulated.
 - Selling production, buying and reselling, converted wages, public offices: variable, with no fixed amount for lack of an up-to-date source.
 

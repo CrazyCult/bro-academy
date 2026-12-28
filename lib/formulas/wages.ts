@@ -1,4 +1,4 @@
-import type { Ruleset } from '@/lib/rules/u29-2026-12-10';
+import type { Ruleset } from '@/lib/rules/u29-2026-12-28';
 import type { MaterialId } from '@/lib/rules/types';
 import { effectiveEnergy, moneyTax, production, type CompanyKind } from './economy-u29';
 import { wagePer10 } from './industry';

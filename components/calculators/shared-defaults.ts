@@ -19,7 +19,7 @@ export type BudgetUi = Omit<BudgetInput, 'missedDays'> & { missedDaysText: strin
 export const BUDGET_DEFAULTS: BudgetUi = {
   days: 7, premiumMode: 'none', premiumDays: 0, missionsPerDay: 3, resupply: true, streakStart: 1, missedDaysText: '',
   goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0, tradeNet: 0,
-  levelFrom: null, levelTo: null, otherOneOff: 0,
+  levelFrom: null, levelTo: null, otherOneOff: 0, weeklyWar: false, weeklyOthers: 0, weeklyLevel: null,
 };
 
 export type GoalUi = GoalInput;

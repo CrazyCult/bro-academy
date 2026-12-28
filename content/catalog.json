@@ -36,8 +36,8 @@
       "subtitle": "Comprendre comment progresser, puis calculer son prochain objectif.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-07",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "entrainement",
         "plan-competences",
@@ -72,7 +72,8 @@
         "leveling",
         "formula-reference",
         "update-29",
-        "daily"
+        "daily",
+        "minor-updates"
       ]
     },
     {
@@ -85,7 +86,7 @@
       "subtitle": "Choisir le bon niveau de structure selon l’usage prévu sur sept jours.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-07",
       "calculators": [
         "convoi",
@@ -125,8 +126,8 @@
       "subtitle": "Calculer ses revenus nets plutôt que le seul gold encaissé.",
       "status": "published",
       "phase": "MVP",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-07",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "budget-or",
         "financer-objectif",
@@ -152,7 +153,9 @@
         "premium",
         "revenus",
         "devise",
-        "fx"
+        "fx",
+        "missions hebdomadaires",
+        "weekly missions"
       ],
       "sourceIds": [
         "daily",
@@ -171,7 +174,7 @@
       "subtitle": "Ce que coûte vraiment une montée de niveau, et ce qu’elle stocke.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "entreprise"
@@ -214,8 +217,8 @@
       "subtitle": "Combien produit un poste, et pourquoi.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-09",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "production"
       ],
@@ -256,8 +259,8 @@
       "subtitle": "Du gisement au navire : ce que demande chaque produit.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "recette",
         "rentabilite"
@@ -293,8 +296,8 @@
       "subtitle": "Taxes, marge et prix d’équilibre d’un achat-revente.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-09",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "commerce"
       ],
@@ -318,7 +321,8 @@
       ],
       "sourceIds": [
         "formula-reference",
-        "theory"
+        "theory",
+        "minor-updates"
       ]
     },
     {
@@ -331,7 +335,7 @@
       "subtitle": "Quand ta barre sera pleine et comment la remplir.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "energie"
@@ -371,8 +375,8 @@
       "subtitle": "Ce que rapporte une frappe, bloc par bloc.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-09",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "degats"
       ],
@@ -400,7 +404,8 @@
       "sourceIds": [
         "formula-reference",
         "update-29",
-        "war"
+        "war",
+        "minor-updates"
       ]
     },
     {
@@ -413,8 +418,8 @@
       "subtitle": "Quel tier et quel mélange d’armes et de drones rapportent le plus pour ton gold.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-16",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "armes"
       ],
@@ -447,7 +452,8 @@
       "sourceIds": [
         "formula-reference",
         "update-29",
-        "war"
+        "war",
+        "minor-updates"
       ]
     },
     {
@@ -460,8 +466,8 @@
       "subtitle": "Déclarer, se placer, frapper : ce qui décide d’une guerre.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "combat-collectif"
       ],
@@ -480,11 +486,14 @@
         "région d’appui",
         "conquête",
         "dévastation",
-        "capitale"
+        "capitale",
+        "primes de guerre",
+        "war prizes"
       ],
       "sourceIds": [
         "war",
-        "parliament"
+        "parliament",
+        "minor-updates"
       ]
     },
     {
@@ -497,8 +506,8 @@
       "subtitle": "Débarquement aux navires, puis assaut.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "naval"
       ],
@@ -518,7 +527,8 @@
       ],
       "sourceIds": [
         "war",
-        "companies"
+        "companies",
+        "minor-updates"
       ]
     },
     {
@@ -531,7 +541,7 @@
       "subtitle": "Jauge, soutiens, guerre de 24 h et nouvel État.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "combat-collectif"
@@ -566,7 +576,7 @@
       "subtitle": "Ce qui s’ajoute aux dégâts, et ce qui les réduit.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "degats",
@@ -603,7 +613,7 @@
       "subtitle": "Énergie, armes, rations et budget d’un groupe.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-17",
       "calculators": [
         "budget-militaire",
@@ -647,7 +657,7 @@
       "subtitle": "Calendrier, électeurs et répartition des sièges.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "sieges",
@@ -688,7 +698,7 @@
       "subtitle": "Qui décide quoi, et ce que rapporte un office.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "majorite"
@@ -724,7 +734,7 @@
       "subtitle": "Combien de voix pour faire passer une loi.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-09",
       "calculators": [
         "majorite"
@@ -762,7 +772,7 @@
       "subtitle": "Démocratie, monarchie, parti unique, régime militaire, dictature.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "majorite"
@@ -797,7 +807,7 @@
       "subtitle": "Quatre bonus d’État, à choisir pour 30 jours.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "ideologies"
@@ -831,7 +841,7 @@
       "subtitle": "Autonomie, indépendance, vente de région et union.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "majorite"
@@ -868,8 +878,8 @@
       "subtitle": "Sécurité, coopération, listes et guerres d’organisation.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "combat-collectif"
       ],
@@ -888,7 +898,8 @@
         "alliance"
       ],
       "sourceIds": [
-        "organizations"
+        "organizations",
+        "minor-updates"
       ]
     },
     {
@@ -901,7 +912,7 @@
       "subtitle": "Bâtiments, indices, électricité et couronnes.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "infrastructures",
@@ -942,8 +953,8 @@
       "subtitle": "Du premier jour au niveau 15.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "xp-niveau",
         "plan-competences",
@@ -979,8 +990,8 @@
       "subtitle": "Force, niveau, tier : où mettre ses ressources.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "degats",
         "armes",
@@ -1016,7 +1027,7 @@
       "subtitle": "De la fondation à l’amortissement.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "rentabilite",
@@ -1060,8 +1071,8 @@
       "subtitle": "5, 15 ou 30 minutes : quoi faire et quand.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "budget-or",
         "energie"
@@ -1078,11 +1089,14 @@
         "missions",
         "ravitaillement",
         "heure dorée",
-        "daily"
+        "daily",
+        "missions hebdomadaires",
+        "weekly missions"
       ],
       "sourceIds": [
         "daily",
-        "energy"
+        "energy",
+        "minor-updates"
       ]
     },
     {
@@ -1095,8 +1109,8 @@
       "subtitle": "Heure dorée, Gold Rush, événements en direct.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "gold-rush"
       ],
@@ -1112,12 +1126,14 @@
         "gold rush",
         "military drill",
         "world summit",
-        "récompense"
+        "récompense",
+        "development drive"
       ],
       "sourceIds": [
         "daily",
         "live-events",
-        "press"
+        "press",
+        "minor-updates"
       ]
     },
     {
@@ -1130,8 +1146,8 @@
       "subtitle": "Les pièges du débutant, règle par règle.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "energie",
         "commerce",
@@ -1168,7 +1184,7 @@
       "subtitle": "Louer de la place et éviter les pertes.",
       "status": "published",
       "phase": "P2",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "entrepot",
@@ -1204,7 +1220,7 @@
       "subtitle": "Vols, frontières, permis et changement de pays.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "voyage"
@@ -1238,7 +1254,7 @@
       "subtitle": "Troc entre joueurs : billets de coursier et notaire.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
+      "ruleset": "u29-2026-12-28",
       "reviewedAt": "2026-12-10",
       "calculators": [
         "voyage"
@@ -1270,8 +1286,8 @@
       "subtitle": "Composants, frappes par blocs de 40 et stockage.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-16",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "recette",
         "degats",
@@ -1297,7 +1313,8 @@
       ],
       "sourceIds": [
         "companies",
-        "war"
+        "war",
+        "minor-updates"
       ]
     },
     {
@@ -1310,8 +1327,8 @@
       "subtitle": "Écrire, être lu, gagner les récompenses de la semaine.",
       "status": "published",
       "phase": "P3",
-      "ruleset": "u29-2026-12-10",
-      "reviewedAt": "2026-12-10",
+      "ruleset": "u29-2026-12-28",
+      "reviewedAt": "2026-12-28",
       "calculators": [],
       "related": [
         "28",
@@ -1323,10 +1340,13 @@
         "journal",
         "journaliste",
         "gazette",
-        "récompense"
+        "récompense",
+        "pourboire",
+        "tip"
       ],
       "sourceIds": [
-        "press"
+        "press",
+        "minor-updates"
       ]
     }
   ]

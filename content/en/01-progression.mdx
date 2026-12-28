@@ -9,13 +9,15 @@ The “points” of the production bonus are added to parameter `b` of the produ
 ### XP, levels and energy
 
 - A level threshold is **cumulative XP**: the in-game bar shows progress within the level, not necessarily the total.
-- Work gives <R path="progression.xpPer10Work" /> XP per 10 energy, combat <R path="progression.xpPer10Combat" />. Both are doubled during Golden Hour: <GoldenHour />.
-- The supply drop and each daily mission give a fixed <R path="progression.xpPerMission" /> XP, not doubled in Golden Hour.
+- Work gives <R path="progression.xpPer10Work.low" decimals={0} /> XP per 10 energy up to level 15, then <R path="progression.xpPer10Work.high" decimals={0} /> from level 16 (your level at the start of the shift decides). Combat gives <R path="combat.xpPer10.weapons.0" decimals={0} /> to <R path="combat.xpPer10.heavy.4" decimals={0} /> XP depending on the equipment. Both are doubled during Golden Hour: <GoldenHour />.
+- The supply drop and each daily mission give a fixed <R path="progression.xpPerMission" /> XP, not doubled in Golden Hour. Weekly missions only pay gold.
 - Each level reached pays <R path="progression.levelRewardPerLevel" /> × the level in gold.
 - Maximum energy grows by 5 per level up to <R path="progression.energyMax.value.cap" decimals={0} />. That cap is not a level cap.
 
 <Formula>{`threshold(n) = floor(5.32 × (n − 1)^2.6986)          cumulative XP
 max energy   = min(300; 100 + 5 × (level − 1))`}</Formula>
+
+<XpSourcesTable />
 
 <LevelUnlocksTable />
 
@@ -64,7 +66,7 @@ An edge case: if the target equals the current value, cost and duration are zero
 <Section id="conseils" title="Practical advice" kicker="Advice">
 
 <Advice>
-Higher-tier weapons raise damage, but not XP per energy: XP depends only on the energy spent. Compare prices and available stock; T1 can be cheap for levelling without always being the cheapest on the market.
+Since 26 December 2026, a higher tier also raises XP per energy: a T5 strike gives half as much XP again as a T1 strike, and drones or ships 10% more than weapons of the same tier. Weigh that gain against the extra cost: T1 often remains the cheapest way.
 </Advice>
 
 <Advice>
@@ -76,7 +78,7 @@ Education is a long-term investment. Before chasing immediate Strength, compare 
 <Section id="faq" title="Frequently asked questions" kicker="FAQ">
 
 <Faq items={[
-  { q: 'XP or Strength: which comes first?', a: 'They are not alternatives: XP comes from energy spent (work, combat, missions), Strength from trainings paid in gold. Level raises maximum energy up to the cap, then stays useful for weapons per strike, the production bonus, storage and convoy slots.' },
+  { q: 'XP or Strength: which comes first?', a: 'They are not alternatives: XP comes from energy spent (work, combat) and daily missions, Strength from trainings paid in gold. Level raises maximum energy up to the cap, then stays useful for weapons per strike, the production bonus, storage and convoy slots.' },
   { q: 'Is level still useful after the energy cap?', a: 'Yes. The 300 energy cap is not a level cap: each level still adds to the production bonus and storage, and unlocks convoy slots at levels 50 and 100.' },
   { q: 'Why doesn’t my XP bar match the table?', a: 'The in-game bar shows XP within the current level. The table gives cumulative XP. The XP and level calculator accepts both inputs without counting XP already earned twice.' },
   { q: 'Does the site start my trainings?', a: 'No. The tools are manual and educational: no connection to the game, no token asked for, no action taken on your behalf.' },

@@ -17,7 +17,7 @@ A land war targets a region for 24 h. When it expires, total damage decides: the
 
 ### Striking
 
-Each strike spends all your energy, at least 10, in blocks of 10; a partial block counts as a whole block. The power bar lets you spend less, in whole blocks. Damage follows sheet 09; each 10 energy gives <R path="combat.xpPer10" decimals={0} /> XP, doubled during Golden Hour.
+Each strike spends all your energy, at least 10, in blocks of 10; a partial block counts as a whole block. The power bar lets you spend less, in whole blocks. Damage follows sheet 09; each 10 energy gives <R path="combat.xpPer10.weapons.0" decimals={0} /> (T1 weapons) to <R path="combat.xpPer10.heavy.4" decimals={0} /> XP (T5 drones or ships), doubled during Golden Hour.
 
 ### After the war
 
@@ -26,6 +26,15 @@ Each strike spends all your energy, at least 10, in blocks of 10; a partial bloc
 - Losing the last region dissolves the state: only the treasury’s gold goes to the conqueror; local currency and materials are lost.
 
 <DevastationTable />
+
+### Prizes for the top fighters
+
+Since 26 December 2026, every 10,000 raws burned (the raw content of the weapons, drones and ships used) feeds two pools of <R path="warPrizes.goldPer10kRaws" decimals={0} /> gold.
+
+- **End of war**: the three players with the most damage, from either side. It takes at least <R path="warPrizes.warEnd.minStrikersPerSide" decimals={0} /> players striking on each side and <R path="warPrizes.warEnd.minRaws" decimals={0} /> raws burned.
+- **Week** (Monday 00:00 UTC to Monday): the top five across all wars. First place also gets the Warrior of the Week medal. Drill strikes do not count.
+
+<WarPrizesTable />
 
 ### Lost capital
 
@@ -49,7 +58,7 @@ Before declaring, gather the fighters in the staging region: flying takes time a
 </Advice>
 
 <Caution title="What the Book does not cover">
-Supply, camps, war medals and liberation wars are not documented. Nor does the Book say which buildings are razed after a failed land attack.
+Supply, camps and liberation wars are not documented. Nor does the Book say which buildings are razed after a failed land attack.
 </Caution>
 
 </Section>

@@ -18,7 +18,7 @@ function weeklyRecurring(rs: Ruleset, premium: boolean): number {
   const r = budget(rs, {
     days: 7, premiumMode: premium ? 'all' : 'none', premiumDays: 0, missionsPerDay: rs.daily.missionsPerDay.value, resupply: true,
     streakStart: 1, missedDays: [], goldRushDays: 0, goldRushEnergy: 0, drinksBought: 0, consumables: 0, otherExpenses: 0,
-    tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0,
+    tradeNet: 0, levelFrom: null, levelTo: null, otherOneOff: 0, weeklyWar: false, weeklyOthers: 0, weeklyLevel: null,
   });
   return r.ok ? r.value.result.recurring : 0;
 }
@@ -43,7 +43,7 @@ export function sheetFacts(rs: Ruleset, sheetId: string): Fact[] {
       ];
     case '03':
       return [
-        { value: fmtInt(weeklyRecurring(rs, false)), unit: 'gold / semaine', label: `récompenses récurrentes ; ${fmtInt(weeklyRecurring(rs, true))} avec Premium` },
+        { value: fmtInt(weeklyRecurring(rs, false)), unit: 'gold / semaine', label: `récompenses quotidiennes ; ${fmtInt(weeklyRecurring(rs, true))} avec Premium` },
         { value: `≤ ${fmtInt(rs.goldRush.dailyCap.value)}`, unit: 'gold / jour', label: `Gold Rush, sam. et dim. ${rs.goldRush.hoursUtc.value.startHour}–${rs.goldRush.hoursUtc.value.endHour} h UTC` },
         { value: `${fmtNum(rs.worldBank.minPrice100.value, 2)}–${fmtNum(rs.worldBank.maxPrice100.value, 2)}`, unit: 'gold / 100', label: 'prix de rachat de la Banque mondiale' },
         { value: `1 → ${rs.worldBank.fxUnitsPerGold.value}`, unit: 'gold → devise', label: 'conversion à la Banque mondiale, sans rachat garanti' },
@@ -97,7 +97,7 @@ export function sheetFacts(rs: Ruleset, sheetId: string): Fact[] {
       const m = rs.combat.tierMultiplier.value;
       return [
         { value: `×${m[0]} → ×${m[4]}`, unit: 'dégâts', label: 'multiplicateur T1 à T5' },
-        { value: `${rs.combat.heavyWeaponEquivalent.value}`, unit: 'armes', label: 'par drone ou navire du même tier' },
+        { value: fmtNum(rs.combat.heavyWeaponEquivalent.value, 1), unit: 'armes', label: 'par drone ou navire du même tier' },
         { value: `${rs.combat.heavyBlock.value}`, unit: 'énergie', label: 'bloc entier des drones et navires' },
         { value: '/ 1 000', unit: 'dégâts', label: 'comparer le coût des tiers à prix saisis' },
       ];

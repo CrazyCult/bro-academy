@@ -61,7 +61,7 @@ function Results({ r: calc }: { r: { result: NavalResult }; input: NavalInput })
       <ChartPanel title={tr("Débarquement : dégâts attendus")} unit="dégâts" table={<table className="tbl"><tbody><tr><td>{r.landingAttacker.name}</td><td className="n">{fmtInt(A)}</td></tr><tr><td>{r.landingDefender.name}</td><td className="n">{fmtInt(D)}</td></tr></tbody></table>}>
         <BarList max={Math.max(A, D, 1)} bars={[{ label: r.landingAttacker.name, value: A, display: fmtInt(A), segments: [{ value: 1, color: 'var(--cat-militaire)', label: 'A' }] }, { label: r.landingDefender.name, value: D, display: fmtInt(D), segments: [{ value: 1, color: 'var(--cat-progression)', label: 'D' }] }]} />
       </ChartPanel>
-      <Notice tone="info">{tr("Chaque navire frappe comme 4 armes de son tier, par blocs entiers de 40 énergie ; nombre de navires par bloc = même règle de niveau que les armes.")}</Notice>
+      <Notice tone="info">{tr("Chaque navire frappe comme 4,4 armes de son tier, par blocs entiers de 40 énergie ; nombre de navires par bloc = même règle de niveau que les armes.")}</Notice>
     </>
   );
 }
@@ -74,7 +74,7 @@ export const navalDef: ToolDef<NavalInput, NavalResult> = {
   compute: (rules, i) => naval(rules, i),
   Inputs,
   Results,
-  formula: ['débarquement : navires, blocs de 40 énergie, 1 navire = 4 armes du tier', 'attaquant strictement devant → assaut avec ⌊(A − D)/2⌋ d’avance', 'assaut : règles terrestres, armes ou drones'].join('\n'),
+  formula: ['débarquement : navires, blocs de 40 énergie, 1 navire = 4,4 armes du tier', 'attaquant strictement devant → assaut avec ⌊(A − D)/2⌋ d’avance', 'assaut : règles terrestres, armes ou drones'].join('\n'),
   compare: (r) => [
     { id: 'A', label: 'Débarquement attaquants', value: r.landingAttacker.expected, format: fmtInt, kind: 'gain' },
     { id: 'D', label: 'Débarquement défenseurs', value: r.landingDefender.expected, format: fmtInt, kind: 'neutral' },

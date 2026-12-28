@@ -12,13 +12,13 @@ export const SOURCES: Record<SourceId, Source> = {
     id: 'minor-updates',
     title: 'Minor updates',
     url: 'https://book.parlamentum.org/docs/en/minor-updates',
-    usage: 'Correctifs intermédiaires',
+    usage: 'Correctifs intermédiaires (relu le 28 décembre)',
   },
   'formula-reference': {
     id: 'formula-reference',
     title: 'Formula Reference',
     url: 'https://book.parlamentum.org/docs/en/formula-reference',
-    usage: 'Équations et arrondis (màj du 6 décembre, relue le 9)',
+    usage: 'Équations et arrondis (màj du 26 décembre, relue le 28)',
   },
   leveling: {
     id: 'leveling',
@@ -84,7 +84,7 @@ export const SOURCES: Record<SourceId, Source> = {
     id: 'war',
     title: 'War & the Front',
     url: 'https://book.parlamentum.org/docs/en/war',
-    usage: 'Guerres, navale, rébellions, dévastation (relu le 10 décembre)',
+    usage: 'Guerres, navale, rébellions, primes, dévastation (relu le 28 décembre)',
   },
   organizations: { id: 'organizations', title: 'International Organizations', url: 'https://book.parlamentum.org/docs/en/organizations', usage: 'Organisations de sécurité et de coopération' },
   citizenship: { id: 'citizenship', title: 'Citizenship & the World Map', url: 'https://book.parlamentum.org/docs/en/citizenship-world', usage: 'Citoyenneté, formation et dissolution des États' },
@@ -97,4 +97,4 @@ export const SOURCES: Record<SourceId, Source> = {
   'getting-started': { id: 'getting-started', title: 'First Steps — the Chronicle', url: 'https://book.parlamentum.org/docs/en/getting-started', usage: 'Inscription, départ, tutoriel' },
 };
 
-export const SOURCE_CHECKED_AT = '2026-12-10';
+export const SOURCE_CHECKED_AT = '2026-12-28';

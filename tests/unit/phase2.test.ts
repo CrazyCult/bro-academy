@@ -115,10 +115,10 @@ describe('Fiches 09 et 10 — combat (Formula Reference 6 décembre)', () => {
     expect(r.energyLeft).toBe(60);
     expect(r.limitedByStock).toBe(true);
   });
-  it('drones : blocs de 40 entiers, chaque drone vaut 4 armes ; < 40 → aucune frappe', () => {
+  it('drones : blocs de 40 entiers, chaque drone vaut 4,4 armes ; < 40 → aucune frappe', () => {
     const r = v(strike(rs, { ...S, unit: 'drones' }));
     expect(r.blocks).toBe(2);
-    expect(r.weaponEquivalent).toBe(40);
+    expect(r.weaponEquivalent).toBeCloseTo(44, 9);
     expect(v(strike(rs, { ...S, unit: 'ships', energy: 39 })).blocks).toBe(0);
   });
   it('bonus additionnés, capitale à part ; fourchette du tirage', () => {

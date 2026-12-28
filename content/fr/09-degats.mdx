@@ -17,9 +17,15 @@ tirage           = ±10 %, critique ×1,5 avec 5 % de chances, arrondi inférieu
 - Nationalisme : +<R path="combat.nationalismBonus" pct decimals={0} /> ; commandement avancé d’un convoi : jusqu’à +<R path="combat.forwardCommandMax" pct decimals={0} />.
 - Pays privé de sa capitale : ×<R path="combat.capitalLossFactor" /> pendant 30 jours.
 
-Les drones et les navires s’utilisent par blocs entiers de <R path="combat.heavyBlock" decimals={0} /> énergie ; chacun compte pour <R path="combat.heavyWeaponEquivalent" decimals={0} /> armes de son tier.
+Les drones et les navires s’utilisent par blocs entiers de <R path="combat.heavyBlock" decimals={0} /> énergie ; chacun frappe comme <R path="combat.heavyWeaponEquivalent" decimals={1} /> armes de son tier, soit 10 % de dégâts en plus à énergie égale.
 
-War & the Front (5 décembre) le confirme : un bloc partiel compte comme un bloc entier.
+War & the Front le confirme : pour les armes, un bloc partiel compte comme un bloc entier.
+
+### XP
+
+Depuis le 26 décembre 2026, l’XP d’une frappe dépend du type et du tier de l’équipement, pas des dégâts.
+
+<XpSourcesTable />
 
 </Section>
 

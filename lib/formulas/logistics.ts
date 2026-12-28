@@ -1,5 +1,5 @@
 import type { StorageFamilyId } from '@/lib/rules/types';
-import type { Ruleset } from '@/lib/rules/u29-2026-12-10';
+import type { Ruleset } from '@/lib/rules/u29-2026-12-28';
 import { Check, fail, floorCents, ok } from './result';
 
 /* ---------- Fiche 30 : entrepôt ---------- */

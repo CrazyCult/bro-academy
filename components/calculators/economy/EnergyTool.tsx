@@ -61,7 +61,7 @@ function Results({ r: calc, input: i }: { r: { result: EnergyResult }; input: En
         rows={[
           { label: 'Déficit actuel', value: fmtInt(r.deficit), unit: 'énergie' },
           { label: 'XP d’une barre pleine au travail', value: fmtInt(r.xpIfWork), unit: 'XP' },
-          { label: 'XP d’une barre pleine en combat', value: fmtInt(r.xpIfFight), unit: 'XP' },
+          { label: 'XP d’une barre pleine en combat (armes T1)', value: fmtInt(r.xpIfFight), unit: 'XP' },
         ]}
       />
     </>

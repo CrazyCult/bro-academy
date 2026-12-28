@@ -26,7 +26,7 @@ Un producteur de matière première gagne <R path="production.rawCompanyPerLevel
 
 ### Fatigue
 
-Au-delà de <R path="production.fatigue.F" decimals={0} /> énergie de travail dans la journée (<R path="production.fatigue.premiumF" decimals={0} /> en Premium), l’énergie compte de moins en moins. Seule l’énergie des unités entières est facturée ; l’XP de travail (<R path="production.workXpPer10" decimals={0} /> par 10 énergie) n’est pas réduite.
+Au-delà de <R path="production.fatigue.F" decimals={0} /> énergie de travail dans la journée (<R path="production.fatigue.premiumF" decimals={0} /> en Premium), l’énergie compte de moins en moins. Seule l’énergie des unités entières est facturée ; l’XP de travail (<R path="progression.xpPer10Work.low" decimals={0} /> par 10 énergie jusqu’au niveau 15, <R path="progression.xpPer10Work.high" decimals={0} /> ensuite) n’est pas réduite.
 
 <FatigueTable />
 

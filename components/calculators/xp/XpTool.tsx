@@ -1,9 +1,9 @@
 'use client';
 
-import { tr } from '@/lib/tr';
+import { pick, tr } from '@/lib/tr';
 import { z } from 'zod';
 import { fmtGold, fmtInt, fmtNum } from '@/lib/formatting';
-import { energyCapLevel, xpPlan, type XpInput, type XpResult } from '@/lib/formulas/progression';
+import { energyCapLevel, strikeXpPer10, xpPlan, type XpInput, type XpResult } from '@/lib/formulas/progression';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import { getTool } from '@/lib/tools/registry';
 import { CalculatorShell } from '../shared/CalculatorShell';
@@ -21,6 +21,9 @@ const schema: z.ZodType<XpInput> = z.object({
   xpInLevel: z.number().nullable(),
   targetLevel: z.number(),
   workShare: z.number(),
+  // Ajoutés le 28 décembre : absents des anciens liens et scénarios.
+  combatUnit: z.enum(['weapons', 'heavy']).default('weapons'),
+  combatTier: z.number().default(1),
   goldenShare: z.number(),
   missionsPerDay: z.number(),
   resupplyPerDay: z.number(),
@@ -34,6 +37,8 @@ const DEFAULTS: XpInput = {
   xpInLevel: 0,
   targetLevel: 25,
   workShare: 50,
+  combatUnit: 'weapons',
+  combatTier: 1,
   goldenShare: 0,
   missionsPerDay: 3,
   resupplyPerDay: 1,
@@ -43,6 +48,7 @@ const DEFAULTS: XpInput = {
 function Inputs({ value: v, onChange }: { value: XpInput; onChange: (n: XpInput) => void }) {
   const set = (p: Partial<XpInput>) => onChange({ ...v, ...p });
   const gh = rs.progression.goldenHourUtc.value;
+  const w = rs.progression.xpPer10Work.value;
   return (
     <>
       <InputSection title={tr("Situation actuelle")}>
@@ -70,7 +76,13 @@ function Inputs({ value: v, onChange }: { value: XpInput; onChange: (n: XpInput)
       </InputSection>
 
       <InputSection title={tr("Répartition de l’activité")}>
-        <NumericField name="workShare" label={tr("Part de l’énergie au travail")} unit="%" value={v.workShare} onChange={(x) => set({ workShare: x ?? 0 })} slider={{ min: 0, max: 100, step: 5 }} help={`Le reste en combat. ${rs.progression.xpPer10Work.value} XP / 10 énergie au travail, ${rs.progression.xpPer10Combat.value} en combat.`} />
+        <NumericField name="workShare" label={tr("Part de l’énergie au travail")} unit="%" value={v.workShare} onChange={(x) => set({ workShare: x ?? 0 })} slider={{ min: 0, max: 100, step: 5 }} help={`Le reste en combat. Travail : ${w.low} XP / 10 énergie jusqu’au niveau ${w.highFrom - 1}, ${w.high} ensuite.`} />
+        {v.workShare < 100 ? (
+          <>
+            <Segmented name="combatUnit" label={tr("Équipement de combat")} value={v.combatUnit} options={[{ value: 'weapons', label: 'Armes' }, { value: 'heavy', label: 'Drones ou navires' }]} onChange={(combatUnit) => set({ combatUnit })} />
+            <Segmented name="combatTier" label={tr("Tier")} value={String(v.combatTier) as '1'} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t) as '1', label: `T${t}` }))} onChange={(t) => set({ combatTier: Number(t) })} help={pick(`${fmtNum(strikeXpPer10(rs, v.combatUnit === 'heavy', v.combatTier), 2)} XP / 10 énergie en combat.`, `${fmtNum(strikeXpPer10(rs, v.combatUnit === 'heavy', v.combatTier), 2)} XP / 10 energy in combat.`)} />
+          </>
+        ) : null}
         <NumericField
           name="goldenShare"
           label={tr("Part dépensée en Heure dorée")}
@@ -102,7 +114,7 @@ function Results({ r: calc }: { r: { result: XpResult }; input: XpInput }) {
           <ResultMetric size="primary" tone="accent" label={tr("XP restante")} value={fmtInt(r.remainingXp)} unit="XP" sub={`Seuil cumulé du niveau cible : ${fmtInt(r.targetThreshold)} XP`} testId="xp-remaining" />
         </div>
         <ResultMetric label={tr("Niveau actuel")} value={fmtInt(r.currentLevel)} sub={`${fmtInt(r.currentTotalXp)} XP cumulées`} />
-        <ResultMetric label={tr("Énergie théorique")} value={fmtInt(r.energyNeeded)} unit="énergie" sub={`${fmtNum(r.xpPer10, 2)} XP / 10 énergie, hors gains fixes`} />
+        <ResultMetric label={tr("Énergie théorique")} value={fmtInt(r.energyNeeded)} unit="énergie" sub={r.xpPer10After === null ? pick(`${fmtNum(r.xpPer10, 2)} XP / 10 énergie, hors gains fixes`, `${fmtNum(r.xpPer10, 2)} XP / 10 energy, excluding fixed gains`) : pick(`${fmtNum(r.xpPer10, 2)} puis ${fmtNum(r.xpPer10After, 2)} XP / 10 énergie dès le niveau ${rs.progression.xpPer10Work.value.highFrom}`, `${fmtNum(r.xpPer10, 2)} then ${fmtNum(r.xpPer10After, 2)} XP / 10 energy from level ${rs.progression.xpPer10Work.value.highFrom}`)} />
         <ResultMetric label={tr("Gold des niveaux")} value={fmtGold(r.levelGold)} unit="gold" sub={`${rs.progression.levelRewardPerLevel.value} × chaque niveau atteint`} />
         {r.daily ? (
           <ResultMetric
@@ -158,13 +170,15 @@ export const xpDef: ToolDef<XpInput, XpResult> = {
   meta: getTool('xp-niveau')!,
   schema,
   defaults: DEFAULTS,
-  exampleNote: 'Niveau 20 vers 25, moitié travail, moitié combat.',
+  exampleNote: 'Niveau 20 vers 25, moitié travail, moitié combat aux armes T1.',
   compute: (rules, i) => xpPlan(rules, i),
   Inputs,
   Results,
   formula: [
     'seuil(n) = floor(5,32 × (n − 1)^2,6986)          [XP cumulée]',
-    'XP / 10 énergie = 4 (travail) ou 20 (combat), ×2 en Heure dorée',
+    'XP / 10 énergie, travail = 4 (niveaux 1 à 15), 2 (dès le niveau 16)',
+    'XP / 10 énergie, combat T1 → T5 = 20 ; 22,5 ; 25 ; 27,5 ; 30 (drones et navires : +10 %)',
+    'Heure dorée : ×2 sur le travail et le combat',
     'énergie max = min(300 ; 100 + 5 × (niveau − 1))',
   ].join('\n'),
   profile: (p, i) => applyFields(i, [
@@ -194,7 +208,7 @@ export const xpDef: ToolDef<XpInput, XpResult> = {
   summary: (r) => `${fmtInt(r.remainingXp)} XP restantes, ${fmtInt(r.energyNeeded)} énergie théorique.`,
   labels: {
     mode: 'mode de saisie', totalXp: 'XP totale', level: 'niveau', xpInLevel: 'XP dans le niveau', targetLevel: 'niveau cible',
-    workShare: 'part travail', goldenShare: 'part Heure dorée', missionsPerDay: 'missions', resupplyPerDay: 'ravitaillement', dailyEnergy: 'énergie par jour',
+    workShare: 'part travail', combatUnit: 'équipement', combatTier: 'tier', goldenShare: 'part Heure dorée', missionsPerDay: 'missions', resupplyPerDay: 'ravitaillement', dailyEnergy: 'énergie par jour',
   },
 };
 

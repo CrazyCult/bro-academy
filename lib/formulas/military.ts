@@ -1,4 +1,4 @@
-import type { Ruleset } from '@/lib/rules/u29-2026-12-10';
+import type { Ruleset } from '@/lib/rules/u29-2026-12-28';
 import { weaponsPer10 } from './combat';
 import { strike, type StrikeInput, type Unit } from './combat-u29';
 import { Check, fail, ok } from './result';
@@ -174,7 +174,7 @@ export function naval(rs: Ruleset, i: NavalInput) {
       sourceIds: ['war'],
       status: 'estimate',
       assumptions: [
-        'Débarquement 24 h : navires seulement des deux côtés, blocs entiers de 40 énergie, chaque navire = 4 armes de son tier.',
+        'Débarquement 24 h : navires seulement des deux côtés, blocs entiers de 40 énergie, chaque navire frappe comme 4,4 armes de son tier.',
         'Attaquants strictement devant : l’assaut s’ouvre avec une avance de ⌊(A − D) / 2⌋ pour l’attaquant, 0 pour le défenseur. Sinon la guerre s’arrête et rien n’est rasé.',
         'Assaut 24 h aux règles terrestres (armes ou drones). Victoire : la région est prise ; défaite : la région côtière de l’attaquant est rasée.',
         'Dégâts attendus (moyenne), pas une prédiction.',
@@ -275,7 +275,7 @@ export function militaryBudget(rs: Ruleset, i: BudgetMilInput) {
       status: 'estimate',
       assumptions: [
         'Énergie d’un combattant = régénération + rations × énergie du tier + boissons ; toute l’énergie part en frappes.',
-        heavy ? 'Drones ou navires : blocs entiers de 40 énergie, chaque unité vaut 4 armes de son tier.' : 'Armes : blocs de 10 énergie, l’énergie totale de la période est arrondie au bloc supérieur une seule fois (la règle s’applique en réalité à chaque frappe).',
+        heavy ? 'Drones ou navires : blocs entiers de 40 énergie, chaque unité frappe comme 4,4 armes de son tier.' : 'Armes : blocs de 10 énergie, l’énergie totale de la période est arrondie au bloc supérieur une seule fois (la règle s’applique en réalité à chaque frappe).',
         'Boissons à 0,10 gold par point d’énergie. Rations limitées à 10 par jour (20 Premium).',
         'Gold Rush (week-end 15–17 h UTC) : jusqu’à 1 gold par 10 énergie de frappe, 100 gold max par jour et par joueur — affiché pour une journée de Gold Rush, non déduit du budget.',
       ],

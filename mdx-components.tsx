@@ -2,7 +2,7 @@ import type { MDXComponents } from 'mdx/types';
 import { Advice, Card, CardGrid, Caution, Faq, Formula, Section } from '@/components/content/blocks';
 import {
   BankExamples, ConvoyCostTable, ConvoyMaterialsTable, ConvoyStructuresTable, DailyRewardsTable, EducationFactorTable,
-  GoldRushExamples, LevelUnlocksTable, GoldenHour, GoldRushHours, ConvoyFeeAt, HospitalExtraEnergy, WeeklyGold, GoldRushGold, BankPrice, BankPayout, R, SkillEffectsTable, StorageBaseTable, StreakTable, TrainingExamplesTable, XpThresholdTable,
+  GoldRushExamples, LevelUnlocksTable, GoldenHour, GoldRushHours, ConvoyFeeAt, HospitalExtraEnergy, WeeklyGold, GoldRushGold, BankPrice, BankPayout, R, SkillEffectsTable, StorageBaseTable, StreakTable, TrainingExamplesTable, WarPrizesTable, WeeklyMissionsTable, XpSourcesTable, XpThresholdTable,
 } from '@/components/content/ruleTables';
 import {
   CompanyStoresTable, DamagePerWeaponTable, EnergyFillTable, FatigueTable, FoodTable, LawRulesTable, ProductionUnits, SeatExampleTable, SeatRulesTable,
@@ -23,7 +23,7 @@ const ALLOWED = {
   Section, Advice, Caution, Faq, Formula, Card, CardGrid, R, UtcRange, ToolLink,
   SkillEffectsTable, LevelUnlocksTable, XpThresholdTable, EducationFactorTable, TrainingExamplesTable, StorageBaseTable,
   ConvoyStructuresTable, ConvoyCostTable, ConvoyMaterialsTable,
-  DailyRewardsTable, StreakTable, GoldRushExamples, BankExamples,
+  DailyRewardsTable, StreakTable, GoldRushExamples, BankExamples, WarPrizesTable, WeeklyMissionsTable, XpSourcesTable,
   GoldenHour, GoldRushHours, ConvoyFeeAt, HospitalExtraEnergy, WeeklyGold, GoldRushGold, BankPrice, BankPayout,
   UpgradeCostTable, UpgradeTotal, CompanyStoresTable, TierYieldTable, SkillMultiplierTable, FatigueTable, ProductionUnits, TaxExamples,
   FoodTable, EnergyFillTable, WeaponsPerBlockTable, DamagePerWeaponTable, StrikeDamage, SeatRulesTable, SeatExampleTable, LawRulesTable, TwoThirdsEligible,

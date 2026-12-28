@@ -35,6 +35,10 @@ const schema: z.ZodType<BudgetUi> = z.object({
   levelFrom: z.number().nullable(),
   levelTo: z.number().nullable(),
   otherOneOff: z.number(),
+  // Ajoutés le 28 décembre : absents des anciens liens et scénarios.
+  weeklyWar: z.boolean().default(false),
+  weeklyOthers: z.number().default(0),
+  weeklyLevel: z.number().nullable().default(null),
 });
 
 const DEFAULTS: BudgetUi = BUDGET_DEFAULTS;
@@ -68,6 +72,7 @@ const KIND_LABEL: Record<BudgetResult['sources'][number]['kind'], string> = {
 function Inputs({ value: v, onChange }: { value: BudgetUi; onChange: (n: BudgetUi) => void }) {
   const set = (p: Partial<BudgetUi>) => onChange({ ...v, ...p });
   const gr = rs.goldRush;
+  const wk = rs.daily.weekly.value;
   const expenses = (v.drinksBought > 0 ? 1 : 0) + (v.consumables > 0 ? 1 : 0) + (v.otherExpenses > 0 ? 1 : 0);
   const events = (v.goldRushDays > 0 ? 1 : 0) + (v.tradeNet !== 0 ? 1 : 0) + (v.levelFrom !== null ? 1 : 0) + (v.otherOneOff > 0 ? 1 : 0);
   return (
@@ -89,6 +94,14 @@ function Inputs({ value: v, onChange }: { value: BudgetUi; onChange: (n: BudgetU
         <NumericField name="missionsPerDay" label={tr("Missions réclamées par jour")} integer value={v.missionsPerDay} onChange={(x) => set({ missionsPerDay: x ?? 0 })} help={`Bonus seulement avec ${rs.daily.missionsPerDay.value} missions.`} />
         <ToggleField name="resupply" label={tr("Ravitaillement chaque jour")} checked={v.resupply} onChange={(resupply) => set({ resupply })} className="self-end" />
         <TextField name="missedDaysText" label={tr("Jours manqués (numéros)")} placeholder={tr("ex. 3, 10")} value={v.missedDaysText} onChange={(missedDaysText) => set({ missedDaysText })} help="Aucun gain ce jour-là ; la série repart au jour 1." className="sm:col-span-2" />
+      </InputSection>
+
+      <InputSection title={tr("Missions hebdomadaires")}>
+        <ToggleField name="weeklyWar" label={tr("Mission de guerre chaque semaine")} checked={v.weeklyWar} onChange={(weeklyWar) => set({ weeklyWar })} help={`Dépenser ${wk.warBars} barres pleines en frappes : ${wk.warGoldPerLevel} gold × niveau, ${wk.warMinGold} au minimum.`} className="sm:col-span-2" />
+        {v.weeklyWar ? (
+          <NumericField name="weeklyLevel" label={tr("Niveau du joueur")} integer value={v.weeklyLevel} onChange={(weeklyLevel) => set({ weeklyLevel })} />
+        ) : null}
+        <NumericField name="weeklyOthers" label={tr("Autres missions de la semaine")} integer value={v.weeklyOthers} onChange={(x) => set({ weeklyOthers: x ?? 0 })} help={`0 à ${wk.rotating}, ${wk.rotatingGold} gold chacune ; ${wk.bonus} gold de plus si les trois sont faites, ${wk.bonusPremium} en Premium.`} />
       </InputSection>
 
       <AdvancedOptions title={tr("Activité et événements")} active={events}>
@@ -205,9 +218,10 @@ export const budgetDef: ToolDef<BudgetUi, BudgetResult> = {
     'journée complète = ravitaillement 10 + 3 missions × 10 + bonus 10 = 50 gold',
     'série : jours 1–5 boissons, jour 6 : 50 gold, jour 7 : 100 gold',
     'Premium : ×2 sur ces récompenses',
+    'semaine : max(50 ; 5 × niveau) pour la guerre + 50 par autre mission + 150 si les trois (200 Premium)',
     'Gold Rush = min(100, floor(énergie / 10)) gold par jour',
   ].join('\n'),
-  profile: (p, i) => applyFields(i, [['premiumMode', 'Premium', p.premium ? (i.premiumMode === 'first' ? 'first' : 'all') : 'none']]),
+  profile: (p, i) => applyFields(i, [['weeklyLevel', 'niveau', p.level], ['premiumMode', 'Premium', p.premium ? (i.premiumMode === 'first' ? 'first' : 'all') : 'none']]),
   transfers: [
     {
       to: 'financer-objectif',
@@ -232,6 +246,7 @@ export const budgetDef: ToolDef<BudgetUi, BudgetResult> = {
     days: 'période', premiumMode: 'Premium', premiumDays: 'jours Premium', missionsPerDay: 'missions', resupply: 'ravitaillement', streakStart: 'série de départ',
     missedDaysText: 'jours manqués', goldRushDays: 'jours de Gold Rush', goldRushEnergy: 'énergie Gold Rush', drinksBought: 'boissons achetées',
     consumables: 'consommables', otherExpenses: 'autres dépenses', tradeNet: 'commerce', levelFrom: 'niveau de départ', levelTo: 'niveau atteint', otherOneOff: 'gains ponctuels',
+    weeklyWar: 'mission de guerre hebdomadaire', weeklyOthers: 'autres missions hebdomadaires', weeklyLevel: 'niveau',
   },
 };
 

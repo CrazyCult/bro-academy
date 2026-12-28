@@ -1,9 +1,10 @@
 import type { Ruleset } from '@/lib/rules/u29-2026-12-06';
 import { weaponsPer10 } from './combat';
+import { strikeXpPer10 } from './progression';
 import { Check, fail, ok, UI_LIMITS } from './result';
 
 /*
- * Fiches 09 et 10 — formules relues le 9 décembre 2026 dans Formula Reference (màj 6 décembre).
+ * Fiches 09 et 10 — formules relues le 28 décembre 2026 dans Formula Reference (màj 26 décembre).
  * Dégâts théoriques avant tirage ; le tirage (±10 %, critique ×1,5 à 5 %) est donné en fourchette.
  */
 
@@ -128,16 +129,16 @@ export function strike(rs: Ruleset, i: StrikeInput) {
       damage,
       range,
       expected: damage * (1 - roll.critChance + roll.critChance * roll.critMultiplier),
-      xp: Math.floor(energySpent / 10) * cb.xpPer10.value,
+      xp: Math.floor(Math.floor(energySpent / 10) * strikeXpPer10(rs, heavy, i.tier)),
     },
     {
       sourceIds: ['formula-reference', 'update-29', 'war'],
       assumptions: [
         `${perBlock} ${heavy ? (i.unit === 'ships' ? 'navire(s)' : 'drone(s)') : 'arme(s)'} par bloc de ${blockEnergy} énergie au niveau ${i.level}.`,
-        heavy ? 'Navires et drones : blocs de 40 entiers, minimum 40 ; chaque unité compte pour 4 armes de son tier.' : 'Armes : toute l’énergie est dépensée, par blocs de 10 arrondis au supérieur, minimum 10.',
+        heavy ? 'Navires et drones : blocs de 40 entiers, minimum 40 ; chaque unité frappe comme 4,4 armes de son tier.' : 'Armes : toute l’énergie est dépensée, par blocs de 10 arrondis au supérieur, minimum 10.',
         'Bonus militaire, nationalisme et commandement avancé s’additionnent ; seul le malus de capitale multiplie à part.',
         'Dégâts théoriques avant tirage : ±10 % uniforme, critique ×1,5 avec 5 % de chance, arrondi vers le bas, minimum 1.',
-        'L’XP (20 par 10 énergie, ×2 en Heure dorée) ne dépend ni du tier ni de la Force.',
+        'L’XP dépend du type et du tier de l’équipement (20 à 30 par 10 énergie avec des armes, 22 à 33 avec des drones ou navires, ×2 en Heure dorée), pas de la Force ni des dégâts.',
       ],
       warnings: warnings.filter(Boolean),
     },

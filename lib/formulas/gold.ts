@@ -1,7 +1,7 @@
 import type { Ruleset } from '@/lib/rules/u29-2026-12-06';
 import { weaponsPer10 } from './combat';
 import { pricePerUnit, type PriceUnit } from './convoys';
-import { levelRewardsGold } from './progression';
+import { levelRewardsGold, strikeXpPer10 } from './progression';
 import { Check, fail, floorCents, ok, UI_LIMITS } from './result';
 
 /* ---------- A. Budget quotidien / hebdomadaire ---------- */
@@ -25,6 +25,11 @@ export type BudgetInput = {
   levelFrom: number | null;
   levelTo: number | null;
   otherOneOff: number;
+  /** Missions hebdomadaires réclamées chaque semaine complète : mission de guerre, et autres (0 à 2). */
+  weeklyWar: boolean;
+  weeklyOthers: number;
+  /** Niveau du joueur : fixe la récompense de la mission de guerre. */
+  weeklyLevel: number | null;
 };
 
 export type BudgetDay = { day: number; premium: boolean; played: boolean; streakDay: number | null; gold: number; drinks: number };
@@ -78,6 +83,14 @@ function simulateRecurring(rs: Ruleset, i: BudgetInput, days: number, premiumAt:
   return out;
 }
 
+/** Gold des missions hebdomadaires pour une semaine (lundi à lundi, UTC). */
+export function weeklyMissionsGold(rs: Ruleset, i: { war: boolean; others: number; level: number; premium: boolean }): { missions: number; bonus: number } {
+  const w = rs.daily.weekly.value;
+  const missions = (i.war ? Math.max(w.warMinGold, w.warGoldPerLevel * i.level) : 0) + i.others * w.rotatingGold;
+  const all = i.war && i.others >= w.rotating;
+  return { missions, bonus: all ? (i.premium ? w.bonusPremium : w.bonus) : 0 };
+}
+
 export function goldRushGold(rs: Ruleset, energy: number): number {
   return Math.min(rs.goldRush.dailyCap.value, Math.floor(energy / 10) * rs.goldRush.goldPer10Energy.value);
 }
@@ -97,6 +110,8 @@ export function budget(rs: Ruleset, i: BudgetInput) {
   c.optInt('levelFrom', 'Niveau de départ', i.levelFrom, 1, UI_LIMITS.levelMax);
   c.optInt('levelTo', 'Niveau atteint', i.levelTo, 1, UI_LIMITS.levelMax);
   c.num('otherOneOff', 'Autres gains ponctuels', i.otherOneOff, 0);
+  c.int('weeklyOthers', 'Autres missions hebdomadaires', i.weeklyOthers, 0, rs.daily.weekly.value.rotating);
+  if (i.weeklyWar) c.int('weeklyLevel', 'Niveau du joueur', i.weeklyLevel, 1, UI_LIMITS.levelMax);
   if (c.failed) return fail<BudgetResult>(c.errors);
   if (i.premiumMode === 'first' && i.premiumDays > i.days) c.add('Les jours Premium dépassent la période.', 'premiumDays');
   if (i.goldRushDays > i.days) c.add('Les jours de Gold Rush dépassent la période.', 'goldRushDays');
@@ -108,7 +123,19 @@ export function budget(rs: Ruleset, i: BudgetInput) {
 
   const premiumAt = (d: number) => i.premiumMode === 'all' || (i.premiumMode === 'first' && d <= i.premiumDays);
   const rec = simulateRecurring(rs, i, i.days, premiumAt);
-  const recurring = rec.resupply + rec.missions + rec.bonus + rec.streak;
+  // Missions hebdomadaires : une fois par semaine complète ; le Premium compte s'il est actif le dernier jour de la semaine.
+  const weeks = (days: number, prem: (d: number) => boolean) => {
+    const out = { missions: 0, bonus: 0 };
+    for (let w = 1; w * 7 <= days; w++) {
+      const g = weeklyMissionsGold(rs, { war: i.weeklyWar, others: i.weeklyOthers, level: i.weeklyLevel ?? 1, premium: prem(w * 7) });
+      out.missions += g.missions;
+      out.bonus += g.bonus;
+    }
+    return out;
+  };
+  const weekSum = (days: number, prem: (d: number) => boolean) => { const g = weeks(days, prem); return g.missions + g.bonus; };
+  const wk = weeks(i.days, premiumAt);
+  const recurring = rec.resupply + rec.missions + rec.bonus + rec.streak + wk.missions + wk.bonus;
   const gr = i.goldRushDays * goldRushGold(rs, i.goldRushEnergy);
   const lv = i.levelFrom !== null && i.levelTo !== null ? levelRewardsGold(rs, i.levelFrom, i.levelTo) : 0;
   const oneOff = lv + i.otherOneOff;
@@ -118,6 +145,8 @@ export function budget(rs: Ruleset, i: BudgetInput) {
     { id: 'missions', label: 'Missions', kind: 'recurrent', gold: rec.missions },
     { id: 'bonus', label: 'Bonus 3 missions', kind: 'recurrent', gold: rec.bonus },
     { id: 'streak', label: 'Série de connexion', kind: 'recurrent', gold: rec.streak },
+    { id: 'weekly', label: 'Missions hebdomadaires', kind: 'recurrent', gold: wk.missions },
+    { id: 'weeklyBonus', label: 'Bonus hebdomadaire', kind: 'recurrent', gold: wk.bonus },
     { id: 'goldrush', label: 'Gold Rush (brut)', kind: 'event', gold: gr },
     { id: 'levels', label: 'Niveaux gagnés', kind: 'oneoff', gold: lv },
     { id: 'other', label: 'Autres gains ponctuels', kind: 'oneoff', gold: i.otherOneOff },
@@ -134,13 +163,13 @@ export function budget(rs: Ruleset, i: BudgetInput) {
 
   const recW = simulateRecurring(rs, i, i.days, () => true);
   const recWo = simulateRecurring(rs, i, i.days, () => false);
-  const rw = recW.resupply + recW.missions + recW.bonus + recW.streak;
-  const rwo = recWo.resupply + recWo.missions + recWo.bonus + recWo.streak;
+  const rw = recW.resupply + recW.missions + recW.bonus + recW.streak + weekSum(i.days, () => true);
+  const rwo = recWo.resupply + recWo.missions + recWo.bonus + recWo.streak + weekSum(i.days, () => false);
   const rest = gr + oneOff + i.tradeNet - expensesTotal;
 
   const projection = [7, 30].map((n) => {
     const p = simulateRecurring(rs, { ...i, missedDays: [] }, n, premiumAt);
-    return { days: n, recurring: p.resupply + p.missions + p.bonus + p.streak, drinks: p.drinks };
+    return { days: n, recurring: p.resupply + p.missions + p.bonus + p.streak + weekSum(n, premiumAt), drinks: p.drinks };
   });
 
   const warnings: string[] = [];
@@ -171,7 +200,8 @@ export function budget(rs: Ruleset, i: BudgetInput) {
       assumptions: [
         'Récompenses réclamées avant le changement de jour UTC.',
         'Un jour manqué n’apporte rien et relance la série au jour 1 ; après le 7e jour, la série reprend au jour 1.',
-        'Premium double ravitaillement, missions, bonus et série.',
+        'Premium double ravitaillement, missions quotidiennes, bonus et série.',
+        `Missions hebdomadaires : comptées par semaine complète de 7 jours ; guerre = max(${rs.daily.weekly.value.warMinGold} ; ${rs.daily.weekly.value.warGoldPerLevel} × niveau) gold, autres ${rs.daily.weekly.value.rotatingGold} gold, bonus de ${rs.daily.weekly.value.bonus} gold si les trois sont faites (${rs.daily.weekly.value.bonusPremium} en Premium).`,
         'Boissons offertes : comptées à part, jamais comme du gold encaissé.',
         'Projection 7/30 jours : récompenses récurrentes seules, sans jour manqué ; gains ponctuels non extrapolés.',
       ],
@@ -294,7 +324,7 @@ export function goldRush(rs: Ruleset, i: GoldRushInput) {
       energyCostDetail,
       cost,
       margin: cost === null ? null : incremental - cost,
-      xp: blocks * rs.progression.xpPer10Combat.value,
+      xp: blocks * strikeXpPer10(rs, false, 1),
     },
     {
       sourceIds: ['daily', 'update-29', 'energy', 'formula-reference'],

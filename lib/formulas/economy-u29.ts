@@ -1,5 +1,5 @@
 import type { Ruleset } from '@/lib/rules/u29-2026-12-06';
-import { energyMax } from './progression';
+import { energyMax, strikeXpPer10, workXpPer10 } from './progression';
 import { Check, fail, floorCents, ok, UI_LIMITS } from './result';
 
 /*
@@ -193,7 +193,7 @@ export function production(rs: Ruleset, i: ProductionInput) {
       energyCharged,
       rawPerUnit,
       rawNeeded: rawPerUnit === null ? null : units * rawPerUnit,
-      xp: Math.floor(i.shiftEnergy / 10) * p.workXpPer10.value,
+      xp: Math.floor(i.shiftEnergy / 10) * workXpPer10(rs, i.level),
       value: i.unitPrice === null ? null : floorCents(units * i.unitPrice),
     },
     {
@@ -406,8 +406,8 @@ export function energyPlan(rs: Ruleset, i: EnergyInput) {
       foodEnergyAllowed: Math.min(deficit, allowed * per),
       drinksToFull,
       drinksCost: floorCents(drinksToFull * e.drinkPrice.value),
-      xpIfWork: Math.floor(max / 10) * rs.progression.xpPer10Work.value,
-      xpIfFight: Math.floor(max / 10) * rs.progression.xpPer10Combat.value,
+      xpIfWork: Math.floor(max / 10) * workXpPer10(rs, i.level),
+      xpIfFight: Math.floor(max / 10) * strikeXpPer10(rs, false, 1),
     },
     {
       sourceIds: ['formula-reference', 'energy', 'daily'],

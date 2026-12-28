@@ -6,6 +6,20 @@ export type ChangeEntry = { date: string; ruleset: string; title: string; items:
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-28',
+    ruleset: 'u29-2026-12-28',
+    title: 'Correctifs du jeu des 19 au 28 décembre',
+    items: [
+      'Drones et navires : chacun frappe comme 4,4 armes de son tier (avant : 4), soit 10 % de dégâts de plus à énergie égale. Tous les calculateurs de combat suivent, et le seuil de rentabilité d’un drone passe à 4,4 armes.',
+      'XP de combat selon l’équipement : 20 à 30 par 10 énergie avec des armes T1 à T5, 22 à 33 avec des drones ou navires. XP de travail divisée par deux dès le niveau 16 : 2 par 10 énergie au lieu de 4.',
+      'Calculateur « XP et niveau » : choix de l’équipement de combat, et passage du niveau 16 pris en compte.',
+      'Nouvelles missions hebdomadaires (fiches 03 et 27), ajoutées au calculateur « Revenus en or » ; primes du Top 3 de chaque guerre et du Top 5 de la semaine (fiche 11).',
+      'Presse : pourboires de 10 gold et un article par heure au plus (fiche 34). Marché : à prix égal, la première annonce arrivée passe devant (fiche 07).',
+      'Événements : le Building Race devient Development Drive, ouvert aux dons à tout pays ; le Military Drill compte les dégâts (fiche 28).',
+    ],
+    sheets: ['01', '03', '05', '06', '07', '09', '10', '11', '12', '22', '24', '25', '27', '28', '29', '33', '34'],
+  },
+  {
     date: '2026-12-18',
     ruleset: 'u29-2026-12-10',
     title: 'Simulateur de salaires',

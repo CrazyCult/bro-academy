@@ -73,7 +73,7 @@ function Results({ r: calc, input: i }: { r: { result: GoldRushResult }; input: 
         </div>
         <ResultMetric label={tr("Gain Gold Rush incrémental")} value={fmtGold(r.incremental)} unit="gold" sub={`${r.before} → ${r.after} sur le plafond de ${rs.goldRush.dailyCap.value}`} />
         <ResultMetric label={tr("Coût total")} value={r.cost === null ? null : fmtGold(r.cost)} unit="gold" />
-        <ResultMetric label={tr("XP de combat")} value={fmtInt(r.xp)} unit="XP" sub="hors Heure dorée" />
+        <ResultMetric label={tr("XP de combat")} value={fmtInt(r.xp)} unit="XP" sub="armes T1, hors Heure dorée ; jusqu’à +50 % en T5" />
       </MetricGrid>
       <ResultBreakdown
         rows={[

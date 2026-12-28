@@ -1,14 +1,15 @@
 import type { Ruleset } from '@/lib/rules/u29-2026-12-06';
 import { strike, type StrikeInput } from './combat-u29';
+import { strikeXpPer10 } from './progression';
 import { Check, fail, ok } from './result';
 
 /*
  * Fiche 10 — Rentabilité des armes et drones.
- * Mécaniques relues le 16 décembre 2026 dans le Book (Formula Reference, màj 6 décembre ; War & the Front) :
+ * Mécaniques relues le 28 décembre 2026 dans le Book (Formula Reference et War & the Front, màj 26 décembre) :
  *  - armes : w10 armes par bloc de 10 énergie ; une frappe dépense toute l'énergie, blocs arrondis au supérieur, minimum 10 ;
  *    la barre « Strike power » permet de dépenser moins, en blocs entiers ;
  *  - drones (combats terrestres) : w10 drones par bloc de 40 énergie, blocs entiers, au moins un ; le reste de l'énergie reste ;
- *    chaque drone frappe comme 4 armes de son tier (« énergie pour énergie, un tir de drones égale un tir d'armes ») ;
+ *    chaque drone frappe comme 4,4 armes de son tier (correctif du 26 décembre : +10 % de dégâts à énergie égale) ;
  *  - le Book ne dit pas qu'une frappe peut mélanger armes et drones : une combinaison est une suite de frappes,
  *    chacune avec une seule munition.
  * Toutes les quantités et tous les dégâts viennent de strike() (combat-u29) : aucune formule de combat n'est recopiée ici.
@@ -41,8 +42,10 @@ type Munition = {
   blockEnergy: number;
   /** Unités de 10 énergie par bloc (1 pour les armes, 4 pour les drones). */
   units10: number;
-  /** Dégâts d'un bloc en « points » entiers : 2 × multiplicateur de tier × équivalence (1 ou 4). */
+  /** Dégâts d'un bloc en « points » entiers : 10 × multiplicateur de tier × équivalence (1 ou 4,4). */
   score: number;
+  /** XP par 10 énergie avec cette munition. */
+  xpPer10: number;
   damagePerBlock: number;
   price: number | null;
   stock: number;
@@ -82,13 +85,16 @@ export type MunitionRow = {
 
 export type BreakevenRow = {
   tier: number; weaponPrice: number | null; dronePrice: number | null;
-  /** Prix maximal d'un drone pour rester moins cher que 4 armes du même tier. */
+  /** Prix maximal d'un drone pour rester moins cher que 4,4 armes du même tier. */
   maxDronePrice: number | null;
-  /** Prix maximal d'une arme pour rester moins chère qu'un quart de drone du même tier. */
+  /** Prix maximal d'une arme pour rester moins chère, à dégâts égaux, qu'un drone du même tier. */
   maxWeaponPrice: number | null;
-  /** Coût d'une barre saisie en armes seules, puis en drones + armes pour l'énergie résiduelle (mêmes dégâts). */
+  /** Coût d'une barre saisie en armes seules, puis en drones + armes pour l'énergie résiduelle (plus de dégâts). */
   weaponsBarCost: number | null;
   mixedBarCost: number | null;
+  /** Ce que coûteraient, en armes seules, les dégâts de la barre drones + armes. */
+  equalDamageCost: number | null;
+  /** Économie à dégâts égaux : equalDamageCost − mixedBarCost. */
   savings: number | null;
   savingsPct: number | null;
   winner: Kind | 'equal' | null;
@@ -97,7 +103,7 @@ export type BreakevenRow = {
 export type ArmsResult = {
   mode: ArmsMode;
   perBlock: number;
-  /** Dégâts d'un point de score (½ bloc d'armes T1). */
+  /** Dégâts d'un point de score (1/10 de bloc d'armes T1). */
   damagePerScore: number;
   rows: MunitionRow[];
   best: string | null;
@@ -126,7 +132,7 @@ function buildMunitions(rs: Ruleset, i: ArmsInput): Munition[] {
       out.push({
         key: `${kind === 'weapons' ? 'w' : 'd'}${t}`, kind, tier: t, perBlock: r.perBlock, blockEnergy,
         units10: blockEnergy / rs.combat.energyBlock.value.size,
-        score: Math.round(2 * r.tierMultiplier * eq), damagePerBlock: r.damage, price, stock,
+        score: Math.round(10 * r.tierMultiplier * eq), xpPer10: strikeXpPer10(rs, kind === 'drones', t), damagePerBlock: r.damage, price, stock,
         stockBlocks: Math.floor(stock / r.perBlock),
       });
     }
@@ -150,7 +156,6 @@ type Ctx = {
   stockOnly: boolean;
   countDrinks: boolean;
   drinkPrice: number;
-  xpPer10: number;
   dps: number;
 };
 
@@ -209,7 +214,7 @@ function summarize(plan: number[], ctx: Ctx, target: number | null): PlanSummary
   return {
     lines, damage: q.damage, purchaseCost: q.purchase, drinkCost: q.cost - q.purchase, drinks: q.drinks, cost: q.cost,
     energyUsed: q.energy, energyLeft: ctx.energyLimited ? Math.max(0, ctx.E - q.energy) : null, units, fromStock,
-    xp: Math.floor(q.energy / 10) * ctx.xpPer10, bars: ctx.E > 0 ? q.energy / ctx.E : null,
+    xp: Math.floor(lines.reduce((s, l) => s + Math.floor(l.energy / 10) * ctx.ms.find((m) => m.key === l.key)!.xpPer10, 0)), bars: ctx.E > 0 ? q.energy / ctx.E : null,
     reachedTarget: target === null ? null : q.damage + EPS >= target,
   };
 }
@@ -440,23 +445,25 @@ function breakeven(ms: Munition[], E: number): BreakevenRow[] {
   for (let t = 1; t <= 5; t++) {
     const w = ms.find((m) => m.kind === 'weapons' && m.tier === t)!;
     const d = ms.find((m) => m.kind === 'drones' && m.tier === t)!;
-    const eq = d.score / w.score; // 4
+    const eq = d.score / w.score; // 4,4
     const pw = w.price, pd = d.price;
     const wb = weaponCap(E);
     const weaponsBarCost = pw === null || !wb ? null : wb * w.perBlock * pw;
     let mixedBarCost: number | null = null;
+    let equalDamageCost: number | null = null;
     if (pd !== null && E >= d.blockEnergy) {
       const nd = Math.floor(E / d.blockEnergy);
       const rest = weaponCap(E - nd * d.blockEnergy);
       mixedBarCost = rest > 0 && pw === null ? null : nd * d.perBlock * pd + rest * w.perBlock * (pw ?? 0);
+      if (pw !== null) equalDamageCost = (nd * eq + rest) * w.perBlock * pw;
     }
-    const savings = weaponsBarCost !== null && mixedBarCost !== null ? weaponsBarCost - mixedBarCost : null;
+    const savings = equalDamageCost !== null && mixedBarCost !== null ? equalDamageCost - mixedBarCost : null;
     rows.push({
       tier: t, weaponPrice: pw, dronePrice: pd,
       maxDronePrice: pw === null ? null : pw * eq,
       maxWeaponPrice: pd === null ? null : pd / eq,
-      weaponsBarCost, mixedBarCost, savings,
-      savingsPct: savings !== null && weaponsBarCost ? savings / weaponsBarCost : null,
+      weaponsBarCost, mixedBarCost, equalDamageCost, savings,
+      savingsPct: savings !== null && equalDamageCost ? savings / equalDamageCost : null,
       winner: pw === null || pd === null ? null : Math.abs(pd - pw * eq) <= EPS ? 'equal' : pd < pw * eq ? 'drones' : 'weapons',
     });
   }
@@ -493,7 +500,7 @@ export function armsRoi(rs: Ruleset, i: ArmsInput) {
   const dps = ms[0]!.damagePerBlock / ms[0]!.score; // dégâts d'un point de score, bonus compris
   const ctx: Ctx = {
     ms, E: i.energy, energyLimited: i.mode === 'energy' || i.mode === 'stock', stockOnly,
-    countDrinks: i.countDrinks, drinkPrice: rs.energy.drinkPrice.value, xpPer10: rs.combat.xpPer10.value, dps,
+    countDrinks: i.countDrinks, drinkPrice: rs.energy.drinkPrice.value, dps,
   };
   const target = i.mode === 'target' ? (i.targetDamage as number) : null;
   let approx = false;
@@ -544,8 +551,9 @@ export function armsRoi(rs: Ruleset, i: ArmsInput) {
       assumptions: [
         `${ms[0]!.perBlock} arme(s) par bloc de 10 énergie et ${ms[0]!.perBlock} drone(s) par bloc de 40 énergie au niveau ${i.level}.`,
         'Armes : une frappe dépense toute l’énergie, blocs de 10 arrondis au supérieur ; la barre « Strike power » permet de dépenser moins, en blocs entiers.',
-        'Drones (combats terrestres seulement) : blocs de 40 entiers, au moins un ; l’énergie restante reste dans ta barre. Chaque drone frappe comme 4 armes de son tier.',
-        'Énergie pour énergie, un drone et quatre armes du même tier font les mêmes dégâts : seul le prix départage. Un drone est plus rentable s’il coûte moins de 4 armes du même tier.',
+        'Drones (combats terrestres seulement) : blocs de 40 entiers, au moins un ; l’énergie restante reste dans ta barre. Chaque drone frappe comme 4,4 armes de son tier.',
+        'À énergie égale, les drones font 10 % de dégâts de plus que les armes du même tier. Un drone est plus rentable s’il coûte moins de 4,4 armes du même tier.',
+        'Énergie limitée sans budget : la combinaison vise d’abord les dégâts maximaux, puis le coût ; elle peut donc coûter plus cher que 100 % armes',
         'Le Book ne dit pas qu’une frappe peut mélanger armes et drones : une combinaison est une suite de frappes, chacune avec une seule munition.',
         'Le stock que tu possèdes est utilisé en premier et ne coûte rien (en mode stocks, il est valorisé au prix saisi pour choisir quoi garder).',
         i.mode === 'budget' || i.mode === 'target'

@@ -1,6 +1,9 @@
 import type { Ruleset } from '@/lib/rules/u29-2026-12-06';
 import { Check, fail, ok, UI_LIMITS, UI_LIMIT_NOTE } from './result';
 
+/** Nombre au format français dans un texte (virgule décimale). */
+const fr = (n: number) => n.toString().replace('.', ',');
+
 /** Seuil d'XP cumulée pour atteindre le niveau n (n ≥ 1). */
 export function xpThreshold(rs: Ruleset, level: number): number {
   const { coef, exp } = rs.progression.xpThreshold.value;
@@ -26,6 +29,18 @@ export function energyCapLevel(rs: Ruleset): number {
   return 1 + Math.ceil((cap - base) / perLevel);
 }
 
+/** XP par 10 énergie de travail : le niveau au début du poste décide (correctif du 26 décembre). */
+export function workXpPer10(rs: Ruleset, level: number): number {
+  const w = rs.progression.xpPer10Work.value;
+  return level >= w.highFrom ? w.high : w.low;
+}
+
+/** XP par 10 énergie de frappe, selon le tier et le type d'équipement (armes, ou drones et navires). */
+export function strikeXpPer10(rs: Ruleset, heavy: boolean, tier: number): number {
+  const x = rs.combat.xpPer10.value;
+  return (heavy ? x.heavy : x.weapons)[tier - 1] ?? 0;
+}
+
 /** Gold des récompenses de niveau pour passer de `from` à `to` (niveaux from+1..to). */
 export function levelRewardsGold(rs: Ruleset, from: number, to: number): number {
   let g = 0;
@@ -41,6 +56,9 @@ export type XpInput = {
   targetLevel: number;
   /** Part de l'énergie consacrée au travail (0–100). Le reste va au combat. */
   workShare: number;
+  /** Équipement utilisé en combat : l'XP dépend de son type et de son tier. */
+  combatUnit: 'weapons' | 'heavy';
+  combatTier: number;
   /** Part de l'énergie dépensée pendant l'Heure dorée (0–100). */
   goldenShare: number;
   missionsPerDay: number;
@@ -56,7 +74,10 @@ export type XpResult = {
   levelSpan: number;
   targetThreshold: number;
   remainingXp: number;
+  /** XP par 10 énergie au niveau actuel. */
   xpPer10: number;
+  /** XP par 10 énergie dès le niveau où le travail rapporte moins ; null si le trajet ne franchit pas ce niveau. */
+  xpPer10After: number | null;
   energyNeeded: number;
   fixedDailyXp: number;
   levelGold: number;
@@ -84,6 +105,7 @@ export function xpPlan(rs: Ruleset, i: XpInput) {
   }
   c.int('targetLevel', 'Niveau cible', i.targetLevel, 1, UI_LIMITS.levelMax);
   c.num('workShare', 'Part travail', i.workShare, 0, 100);
+  c.int('combatTier', 'Tier de l’équipement', i.combatTier, 1, 5);
   c.num('goldenShare', 'Part en Heure dorée', i.goldenShare, 0, 100);
   c.int('missionsPerDay', 'Missions par jour', i.missionsPerDay, 0, rs.daily.missionsPerDay.value);
   c.int('resupplyPerDay', 'Ravitaillement', i.resupplyPerDay, 0, 1);
@@ -102,15 +124,25 @@ export function xpPlan(rs: Ruleset, i: XpInput) {
   const g = rs.progression.goldenHourMultiplier.value;
   const golden = i.goldenShare / 100;
   const work = i.workShare / 100;
-  const base10 = work * rs.progression.xpPer10Work.value + (1 - work) * rs.progression.xpPer10Combat.value;
-  const xpPer10 = base10 * (1 - golden + golden * g);
-  const energyNeeded = xpPer10 > 0 ? Math.ceil(remainingXp / xpPer10) * 10 : 0;
+  const w = rs.progression.xpPer10Work.value;
+  const combat10 = strikeXpPer10(rs, i.combatUnit === 'heavy', i.combatTier);
+  const rate = (level: number) => (work * workXpPer10(rs, level) + (1 - work) * combat10) * (1 - golden + golden * g);
+  // Le travail rapporte moins à partir du niveau 16 : le trajet est coupé en deux à ce seuil.
+  const crosses = currentLevel < w.highFrom && i.targetLevel > w.highFrom && work > 0;
+  const xpPer10 = rate(currentLevel);
+  const xpPer10After = crosses ? rate(w.highFrom) : null;
+  const segments = crosses
+    ? [{ xp: xpThreshold(rs, w.highFrom) - total, per10: xpPer10 }, { xp: targetThreshold - xpThreshold(rs, w.highFrom), per10: rate(w.highFrom) }]
+    : [{ xp: remainingXp, per10: xpPer10 }];
+  const energyNeeded = Math.ceil(segments.reduce((s, x) => s + x.xp / x.per10, 0) - 1e-9) * 10;
   const fixedDailyXp = i.missionsPerDay * rs.progression.xpPerMission.value + i.resupplyPerDay * rs.progression.xpPerResupply.value;
 
   let daily: XpResult['daily'] = null;
   if (i.dailyEnergy !== null) {
     const xpPerDay = Math.floor(i.dailyEnergy / 10) * xpPer10 + fixedDailyXp;
-    daily = { xpPerDay, days: remainingXp === 0 ? 0 : xpPerDay > 0 ? Math.ceil(remainingXp / xpPerDay) : null };
+    const blocks = Math.floor(i.dailyEnergy / 10);
+    const days = segments.reduce((s, x) => s + x.xp / (blocks * x.per10 + fixedDailyXp), 0);
+    daily = { xpPerDay, days: remainingXp === 0 ? 0 : xpPerDay > 0 ? Math.ceil(days - 1e-9) : null };
   }
 
   const milestones: XpResult['milestones'] = [];
@@ -131,6 +163,7 @@ export function xpPlan(rs: Ruleset, i: XpInput) {
     targetThreshold,
     remainingXp,
     xpPer10,
+    xpPer10After,
     energyNeeded,
     fixedDailyXp,
     levelGold: levelRewardsGold(rs, currentLevel, i.targetLevel),
@@ -144,7 +177,8 @@ export function xpPlan(rs: Ruleset, i: XpInput) {
     sourceIds: ['leveling', 'formula-reference', 'daily'],
     assumptions: [
       `Seuil cumulé : floor(${rs.progression.xpThreshold.value.coef} × (n−1)^${rs.progression.xpThreshold.value.exp}).`,
-      `${rs.progression.xpPer10Work.value} XP / 10 énergie de travail, ${rs.progression.xpPer10Combat.value} XP / 10 énergie de combat, ×${g} pendant l’Heure dorée.`,
+      `Travail : ${w.low} XP / 10 énergie jusqu’au niveau ${w.highFrom - 1}, puis ${w.high} dès le niveau ${w.highFrom} ; ×${g} pendant l’Heure dorée.`,
+      `Combat : ${fr(combat10)} XP / 10 énergie avec ${i.combatUnit === 'heavy' ? 'des drones ou navires' : 'des armes'} T${i.combatTier} ; ×${g} pendant l’Heure dorée.`,
       'Missions et ravitaillement : gains fixes, non doublés pendant l’Heure dorée.',
       'Énergie théorique hors gains fixes, par tranches entières de 10.',
     ],

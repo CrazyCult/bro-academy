@@ -7,7 +7,7 @@ import { COMPONENT_ORDER } from '@/lib/formulas/recipes';
 import { CATEGORY_LABELS, LAWS, MAJORITY_LABELS, OFFICES, REGIMES, type Lang, type LawCategory } from '@/lib/politics/laws';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import { MATERIAL_ORDER } from '@/lib/rules/u29-2026-12-06';
-import type { BuildingId, ComponentId } from '@/lib/rules/u29-2026-12-10';
+import type { BuildingId, ComponentId } from '@/lib/rules/u29-2026-12-28';
 
 /*
  * Shortcodes MDX de la phase 3 (fiches 06, 11–15, 17, 19–34). Bilingues : lang="en" dans les fiches anglaises.
@@ -281,13 +281,13 @@ export function LiveEventsTable({ lang }: L) {
     ['Harvest Night', t(lang, 'mineur', 'minor'), t(lang, 'unités faites en Factory, Light ou Heavy Industry (pas les Resource Plants)', 'units made in a Factory, Light or Heavy Industry (not Resource Plants)'), ''],
     ['Break Bread', t(lang, 'mineur', 'minor'), t(lang, 'nourriture mangée', 'food eaten'), ''],
     ['War Time', t(lang, 'mineur', 'minor'), t(lang, 'dégâts de chaque frappe au front', 'damage of every strike at a front'), ''],
-    ['Military Drill', t(lang, 'majeur', 'major'), t(lang, 'armes brûlées au terrain d’exercice, par contenu en matière', 'weapons burned on the drill ground, by raw content'), ''],
+    ['Military Drill', t(lang, 'majeur', 'major'), t(lang, 'dégâts au terrain d’exercice, comme au front mais sans bonus de frappe', 'damage on the drill ground, as at the front but without strike bonuses'), ''],
     ['Aid Drive', t(lang, 'majeur', 'major'), t(lang, 'pain livré et détruit, par contenu en matière', 'bread delivered and destroyed, by raw content'), ''],
-    ['Building Race', t(lang, 'majeur', 'major'), t(lang, 'matières données à son État', 'raws donated to your state'), ''],
+    ['Development Drive', t(lang, 'majeur', 'major'), t(lang, 'matières données au trésor de n’importe quel pays, sans citoyenneté requise (ex-Building Race)', 'raws donated to any country’s treasury, no citizenship needed (formerly Building Race)'), ''],
     ['World Summit', t(lang, 'majeur', 'major'), t(lang, 'joueurs qui atterrissent dans la ville hôte, une fois chacun', 'players landing at the host city, once each'), ''],
   ];
   return (
-    <Tbl caption={t(lang, `Événements en direct : un compteur pour tout le serveur ; contenu en matière T1–T5 = ${rs.liveEvents.rawContent.value.join(' / ')}`, `Live events: one server-wide counter; raw content T1–T5 = ${rs.liveEvents.rawContent.value.join(' / ')}`)}>
+    <Tbl caption={t(lang, `Événements en direct : un compteur pour tout le serveur ; contenu en matière du pain T1–T5 = ${rs.liveEvents.rawContent.value.join(' / ')}`, `Live events: one server-wide counter; raw content of bread T1–T5 = ${rs.liveEvents.rawContent.value.join(' / ')}`)}>
       <thead><tr><th>{t(lang, 'Événement', 'Event')}</th><th>{t(lang, 'Type', 'Kind')}</th><th>{t(lang, 'Ce qui compte', 'What counts')}</th></tr></thead>
       <tbody>{rows.map((r) => <tr key={r[0]}><td>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody>
     </Tbl>
