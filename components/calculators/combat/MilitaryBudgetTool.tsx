@@ -28,7 +28,7 @@ function Inputs({ value: v, onChange }: { value: BudgetMilInput; onChange: (n: B
         <NumericField name="fighters" label={tr("Combattants")} integer value={v.fighters} onChange={(x) => set({ fighters: x ?? 1 })} />
         <NumericField name="level" label={tr("Niveau moyen")} integer value={v.level} onChange={(x) => set({ level: x ?? 1 })} />
         <NumericField name="strength" label={tr("Force moyenne")} integer value={v.strength} onChange={(x) => set({ strength: x ?? 0 })} />
-        <NumericField name="days" label={tr("Jours de guerre")} integer value={v.days} onChange={(x) => set({ days: x ?? 1 })} />
+        <NumericField name="days" label={tr("Jours de guerre")} integer value={v.days} onChange={(x) => set({ days: x ?? 1 })} help={tr('Une attaque dure 24 h : plus d’un jour = plusieurs combats, ou un débarquement puis un assaut.')} />
       </InputSection>
       <InputSection title={tr("Énergie par combattant et par jour")} cols={3}>
         <NumericField name="regenEnergyPerDay" label={tr("Régénération")} unit="énergie" value={v.regenEnergyPerDay} onChange={(x) => set({ regenEnergyPerDay: x ?? 0 })} help="1 440 sans bonus (1 par minute)." />

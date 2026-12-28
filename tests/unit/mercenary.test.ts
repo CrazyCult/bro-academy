@@ -230,18 +230,49 @@ describe('Version simple', () => {
     expect(r.main!.costs.travel).toBe(0);
   });
 
-  it('devis : la case « boissons » décide de la stratégie retenue, même si sans boissons coûte moins (mais prend des jours)', () => {
+  it('devis : la case « boissons » décide de la stratégie retenue si elle tient en 24 h', () => {
     const ui = { ...MERC_DEFAULTS, level: 42, strength: 111, energy: 300, mode: 'quote' as const, targetDamage: 500_000, margin: 0, primary: 'w1' as const, weaponPrices: [0.6, null, null, null, null] };
     const wet = v(mercenary(rs, simplifyMerc({ ...ui, consumables: 'buy' })));
     expect(wet.main!.policy).toBe('buy');
     expect(wet.main!.minutes).toBeLessThan(6 * 60);
     expect(wet.main!.drinks.bought).toBeGreaterThan(0);
     const dry = v(mercenary(rs, simplifyMerc({ ...ui, consumables: 'none' })));
-    expect(dry.main!.policy).toBe('none');
-    expect(dry.main!.minutes).toBeGreaterThan(48 * 60);
-    expect(dry.main!.drinks.bought).toBe(0);
+    // Une attaque dure 24 h : sans boissons l'objectif n'est pas atteint, le devis prend juste assez de boissons.
+    expect(dry.windowHours).toBe(24);
+    expect(dry.switched).toBe(true);
+    expect(dry.strategies.find((x) => x.policy === 'none')!.feasible).toBe(false);
+    expect(dry.main!.justEnough).toBe(true);
+    expect(dry.main!.minutes).toBeLessThanOrEqual(24 * 60);
     expect(dry.main!.costs.full).toBeLessThan(wet.main!.costs.full);
     // Les deux façons restent calculées pour la comparaison affichée.
     expect(dry.strategies.map((x) => x.policy)).toEqual(expect.arrayContaining(['none', 'buy']));
+  });
+
+  it('niveau 47, Force 130, 1 M de dégâts, T1 à 0,56 : jamais plus de 24 h, minimum de boissons', () => {
+    const ui = { ...MERC_DEFAULTS, level: 47, strength: 130, energy: 300, mode: 'quote' as const, targetDamage: 1_000_000, margin: 0, primary: 'w1' as const, weaponPrices: [0.56, null, null, null, null], consumables: 'none' as const };
+    const r = v(mercenary(rs, simplifyMerc(ui)));
+    const full = r.strategies.find((x) => x.policy === 'buy' && !x.justEnough)!;
+    expect(full.costs.full).toBeCloseTo(4810.8, 1);
+    expect(r.feasible).toBe(true);
+    expect(r.main!.damage).toBeGreaterThanOrEqual(1_000_000);
+    expect(r.main!.minutes).toBeLessThanOrEqual(24 * 60);
+    expect(r.main!.drinks.bought).toBeLessThan(full.drinks.bought);
+    expect(r.main!.costs.full).toBeLessThan(full.costs.full);
+  });
+
+  it('objectif facile : sans boissons retenu ; objectif énorme : irréalisable, aucun prix', () => {
+    const ui = { ...MERC_DEFAULTS, level: 47, strength: 130, energy: 300, mode: 'quote' as const, primary: 'w1' as const, weaponPrices: [0.56, null, null, null, null], consumables: 'none' as const };
+    const easy = v(mercenary(rs, simplifyMerc({ ...ui, targetDamage: 100_000 })));
+    expect(easy.main!.policy).toBe('none');
+    expect(easy.switched).toBe(false);
+    const huge = v(mercenary(rs, simplifyMerc({ ...ui, targetDamage: 50_000_000 })));
+    expect(huge.feasible).toBe(false);
+    expect(huge.limits).toContain('time');
+  });
+
+  it('contrat de plus de 24 h : signalé comme plusieurs combats', () => {
+    const r = v(mercenary(rs, { ...BASE, durationHours: 48 }));
+    expect(r.warnings.some((w) => w.startsWith('Une attaque dure 24 h'))).toBe(true);
+    expect(v(mercenary(rs, { ...BASE, durationHours: 24 })).warnings.some((w) => w.startsWith('Une attaque'))).toBe(false);
   });
 });

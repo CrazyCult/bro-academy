@@ -23,6 +23,7 @@ export type MunKey = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'd1' | 'd2' | 'd3' | 'd4
 export const MUN_KEYS: MunKey[] = ['w1', 'w2', 'w3', 'w4', 'w5', 'd1', 'd2', 'd3', 'd4', 'd5'];
 export const DURATION_PRESETS = [0.25, 0.5, 1, 2, 6, 12, 24] as const;
 export const MARGIN_PRESETS = [0, 10, 15, 25, 40] as const;
+/** Borne de saisie. Une attaque dure 24 h (war.hours) : au-delà, le contrat couvre plusieurs combats. */
 export const MAX_HOURS = 168;
 
 export type MercInput = Omit<StrikeInput, 'tier' | 'unit' | 'stock'> & {
@@ -182,7 +183,7 @@ function strikeOnce(ctx: Ctx, key: MunKey, energy: number, stock: number | null)
   return r;
 }
 
-export function simulate(ctx: Ctx, o: { minutes: number; loadout: Loadout; policy: Policy; budget: number | null; stopAt: number | null; startEnergy?: number }): SimResult {
+export function simulate(ctx: Ctx, o: { minutes: number; loadout: Loadout; policy: Policy; budget: number | null; stopAt: number | null; startEnergy?: number; drinkLimit?: number | null }): SimResult {
   const { rs, i, max } = ctx;
   const minE = rs.combat.energyBlock.value.minEnergy;
   const per = rs.energy.foodEnergy.value[i.foodTier - 1] ?? 10;
@@ -261,7 +262,8 @@ export function simulate(ctx: Ctx, o: { minutes: number; loadout: Loadout; polic
   };
   const drink = (minute: number) => {
     if (o.policy === 'none' || minute < nextDrink || E >= max - EPS) return;
-    const need = Math.ceil(max - E - EPS);
+    const need = Math.min(Math.ceil(max - E - EPS), (o.drinkLimit ?? Infinity) - drinks.own - drinks.bought);
+    if (need <= 0) return;
     const own = Math.min(need, drinkOwn);
     let bought = 0;
     if (own < need && canBuy) {
@@ -326,13 +328,23 @@ export function simulate(ctx: Ctx, o: { minutes: number; loadout: Loadout; polic
 
 /* ---------- Scénarios et modes ---------- */
 
-export type Strategy = SimResult & { id: string; feasible: boolean; eval: PriceEval | null };
+export type Strategy = SimResult & {
+  id: string;
+  feasible: boolean;
+  eval: PriceEval | null;
+  /** Boissons limitées au strict nécessaire pour tenir dans le délai (sinon : un plein à chaque connexion). */
+  justEnough: boolean;
+};
 
 export type MercResult = {
   mode: MercMode;
   max: number;
   regenPerMinute: number;
   hours: number;
+  /** Délai retenu pour un objectif de dégâts, en heures (une attaque par défaut). */
+  windowHours: number;
+  /** La façon de jouer demandée ne tient pas dans le délai : une autre a été retenue. */
+  switched: boolean;
   main: Strategy | null;
   feasible: boolean;
   deficit: number | null;
@@ -418,16 +430,18 @@ export function mercenary(rs: Ruleset, i: MercInput) {
   const ctx: Ctx = { rs, i, max, base: regenPerMinute(rs, i), memo: new Map() };
   const pricingIn = (cost: number): PricingInput => ({ cost, feeRate: i.feeRate / 100, fixedFee: i.fixedFee ?? 0, margin: i.margin / 100, method: i.pricing, minFee: i.minFee ?? 0, step: i.roundStep });
   const target = needTarget ? (i.targetDamage as number) : null;
-  const delayMin = Math.round((i.maxDelayHours ?? MAX_HOURS) * 60);
+  // Un combat dure 24 h (terre, rébellion, débarquement ou assaut) : c'est le délai par défaut d'un objectif.
+  const battle = rs.war.hours.value.land;
+  const delayMin = Math.round((i.maxDelayHours ?? battle) * 60);
   const durMin = Math.round(i.durationHours * 60);
   const userLoadout: Loadout = { primary: i.primary, filler: i.primary.startsWith('d') ? i.filler : null };
   const policies = POLICIES.slice(0, POLICIES.indexOf(i.consumables) + 1);
   const offer = i.mode === 'offer' || (i.mode === 'optimize' && i.goal === 'maxProfit') ? i.offerGold : null;
 
-  const run = (loadout: Loadout, policy: Policy, minutes: number, stopAt: number | null, budget: number | null, startEnergy?: number): Strategy => {
-    const s = simulate(ctx, { minutes, loadout, policy, budget, stopAt, startEnergy });
+  const run = (loadout: Loadout, policy: Policy, minutes: number, stopAt: number | null, budget: number | null, startEnergy?: number, drinkLimit: number | null = null): Strategy => {
+    const s = simulate(ctx, { minutes, loadout, policy, budget, stopAt, startEnergy, drinkLimit });
     const feasible = stopAt === null ? s.damage > 0 : s.reachedAt !== null;
-    return { ...s, id: `${loadout.primary}${loadout.filler ? `+w${loadout.filler}` : ''}|${policy}`, feasible, eval: offer !== null ? evaluatePrice(offer, s.costs.full, i.feeRate / 100, i.fixedFee ?? 0) : null };
+    return { ...s, id: `${loadout.primary}${loadout.filler ? `+w${loadout.filler}` : ''}|${policy}${drinkLimit === null ? '' : '|min'}`, feasible, justEnough: drinkLimit !== null, eval: offer !== null ? evaluatePrice(offer, s.costs.full, i.feeRate / 100, i.fixedFee ?? 0) : null };
   };
 
   // Candidats : l'équipement choisi (modes A–C) ou tous les équipements utilisables (optimisation), × politiques autorisées.
@@ -441,6 +455,24 @@ export function mercenary(rs: Ruleset, i: MercInput) {
   const strategies: Strategy[] = [];
   for (const l of loadouts) for (const p of policies) strategies.push(needTarget ? run(l, p, delayMin, target, budget) : run(l, p, durMin, null, budget));
 
+  // Objectif hors de portée sans boissons mais atteint avec : chercher le minimum de boissons qui tient dans le délai.
+  if (needTarget && i.consumables !== 'none') {
+    for (const l of loadouts) {
+      const same = strategies.filter((s) => s.loadout === l);
+      const full = same.find((s) => s.policy === i.consumables);
+      if (!full?.feasible || same.some((s) => s.policy === 'none' && s.feasible)) continue;
+      let low = 0;
+      let high = full.drinks.own + full.drinks.bought;
+      let best: Strategy | null = null;
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        const s = run(l, i.consumables, delayMin, target, budget, undefined, mid);
+        if (s.feasible) { best = s; high = mid; } else low = mid + 1;
+      }
+      if (best) strategies.push(best);
+    }
+  }
+
   // Choix de la stratégie retenue
   const byCost = (a: Strategy, b: Strategy) => a.costs.full - b.costs.full || a.minutes - b.minutes;
   const byDamage = (a: Strategy, b: Strategy) => b.damage - a.damage || a.costs.full - b.costs.full;
@@ -448,13 +480,14 @@ export function mercenary(rs: Ruleset, i: MercInput) {
   const feasible = strategies.filter((s) => s.feasible);
   if (needTarget) {
     if (i.mode === 'optimize' && i.goal === 'maxProfit') main = [...feasible].sort((a, b) => (b.eval?.profit ?? 0) - (a.eval?.profit ?? 0) || byCost(a, b))[0] ?? null;
-    else if (i.preferPolicy) main = strategies.find((s) => s.policy === i.preferPolicy) ?? null;
-    else main = [...feasible].sort(byCost)[0] ?? null;
+    else if (i.preferPolicy) main = strategies.find((s) => s.policy === i.preferPolicy && s.feasible) ?? null;
+    if (!main && !(i.mode === 'optimize' && i.goal === 'maxProfit')) main = [...feasible].sort(byCost)[0] ?? null;
     if (!main) main = [...strategies].sort(byDamage)[0] ?? null;
   } else if (i.mode === 'capacity' || i.mode === 'offer') {
     const want = i.preferPolicy ?? i.consumables;
     main = strategies.find((s) => s.policy === want) ?? strategies[strategies.length - 1] ?? null;
   } else main = [...strategies].sort(byDamage)[0] ?? null;
+  const switched = Boolean(needTarget && i.preferPolicy && main?.feasible && main.policy !== i.preferPolicy);
   const ok_ = Boolean(main && (needTarget ? main.reachedAt !== null : main.damage > 0));
 
   const limits: MercResult['limits'] = [];
@@ -497,6 +530,7 @@ export function mercenary(rs: Ruleset, i: MercInput) {
   if (i.energy > max) warnings.push(`Énergie au départ ramenée à ${max}, le maximum au niveau ${i.level}.`);
   if (!loadouts.length) warnings.push('Aucune munition utilisable : saisis un prix (achat autorisé), un stock ou une fourniture du client pour l’équipement choisi.');
   if (loadouts.length && !ok_ && needTarget) warnings.push('Objectif irréalisable dans le délai avec les options autorisées : aucun devis réalisable n’est proposé.');
+  if ((needTarget ? delayMin : durMin) > battle * 60) warnings.push(`Une attaque dure ${battle} h au plus : au-delà, le contrat doit couvrir plusieurs combats.`);
   if (main?.munitionsOut) warnings.push('Munitions épuisées pendant la simulation (stock insuffisant et achat impossible ou interdit).');
   if (main?.budgetHit) warnings.push('Budget atteint : les achats se sont arrêtés.');
   if (main?.costs.unknownValue) warnings.push('Stock possédé sans prix : sa valeur de remplacement est inconnue et comptée à 0 dans le coût économique.');
@@ -508,7 +542,7 @@ export function mercenary(rs: Ruleset, i: MercInput) {
   return ok(
     rs,
     {
-      mode: i.mode, max, regenPerMinute: ctx.base, hours, main, feasible: ok_, deficit, limits, parts, sustainablePerHour,
+      mode: i.mode, max, regenPerMinute: ctx.base, hours, windowHours: delayMin / 60, switched, main, feasible: ok_, deficit, limits, parts, sustainablePerHour,
       perHour: hours > 0 ? dmg / hours : null,
       breakeven, advisedRaw, advised, advisedEval, offerEval, quoted,
       perMillion: quoted !== null && dmg > 0 ? (quoted / dmg) * 1e6 : null,
@@ -529,6 +563,7 @@ export function mercenary(rs: Ruleset, i: MercInput) {
         i.opportunity ? 'Coût d’opportunité : énergie naturelle (départ + régénération) dépensée au combat × revenu net du travail par énergie ; l’énergie achetée en boissons n’est pas comptée deux fois.' : 'Coût d’opportunité désactivé.',
         i.pricing === 'margin' ? 'Prix conseillé = (C + F) / (1 − f − marge) : la marge est une part du prix facturé.' : 'Prix conseillé = (C × (1 + majoration) + F) / (1 − f) : la majoration s’applique au coût.',
         'Contrat de paiement : aucune taxe (Book) ; frais de notaire payés par l’expéditeur, un billet de coursier brûlé de chaque côté. Saisis ce qui te revient dans les frais fixes.',
+        `Une attaque dure ${battle} h (terre, rébellion, débarquement ou assaut) : sans délai saisi, un objectif de dégâts doit tenir dans ces ${battle} h.`,
         'Dégâts théoriques avant tirage (±10 %, critique ×1,5 à 5 %).',
       ],
       warnings,

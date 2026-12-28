@@ -614,7 +614,7 @@
       "status": "published",
       "phase": "P3",
       "ruleset": "u29-2026-12-28",
-      "reviewedAt": "2026-12-17",
+      "reviewedAt": "2026-12-28",
       "calculators": [
         "budget-militaire",
         "combat-collectif",

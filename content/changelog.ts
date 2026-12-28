@@ -8,6 +8,16 @@ export const CHANGELOG: ChangeEntry[] = [
   {
     date: '2026-12-28',
     ruleset: 'u29-2026-12-28',
+    title: 'Devis mercenaire : limité à 24 h',
+    items: [
+      'Calculateur mercenaire : un devis pour un objectif de dégâts doit maintenant tenir en 24 h, la durée d’une attaque. Avant, il pouvait retenir une durée de plusieurs jours sans boissons.',
+      'Nouvelle façon de jouer comparée : juste assez de boissons pour finir à temps, souvent moins cher que des boissons à chaque connexion.',
+    ],
+    sheets: ['15'],
+  },
+  {
+    date: '2026-12-28',
+    ruleset: 'u29-2026-12-28',
     title: 'Correctifs du jeu des 19 au 28 décembre',
     items: [
       'Drones et navires : chacun frappe comme 4,4 armes de son tier (avant : 4), soit 10 % de dégâts de plus à énergie égale. Tous les calculateurs de combat suivent, et le seuil de rentabilité d’un drone passe à 4,4 armes.',

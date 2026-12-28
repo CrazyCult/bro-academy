@@ -90,10 +90,10 @@ const POLICY: { value: Policy; label: string }[] = [
 const QUICK_TARGETS = [500_000, 1_000_000, 5_000_000] as const;
 
 const munLabel = (k: string) => (k.startsWith('f') ? `Nourriture T${k.slice(1)}` : `${k.startsWith('w') ? 'Arme' : 'Drone'} T${k.slice(1)}`);
-const durLabel = (h: number) => fmtDuration(Math.round(h * 3600));
+const durLabel = (h: number) => (Math.round(h * 60) === 1440 ? '24 h' : fmtDuration(Math.round(h * 3600)));
 const short = (n: number) => (n >= 1_000_000 ? `${fmtNum(n / 1_000_000, 1)} M` : `${fmtInt(n / 1000)} k`);
 const policyLabel = (p: Policy) => POLICY.find((x) => x.value === p)!.label;
-const strategyLabel = (s: Strategy) => `${tr(munLabel(s.loadout.primary))}${s.loadout.filler && s.loadout.primary.startsWith('d') ? ` + ${tr(munLabel(`w${s.loadout.filler}`))}` : ''} · ${tr(policyLabel(s.policy))}`;
+const strategyLabel = (s: Strategy) => `${tr(munLabel(s.loadout.primary))}${s.loadout.filler && s.loadout.primary.startsWith('d') ? ` + ${tr(munLabel(`w${s.loadout.filler}`))}` : ''} · ${tr(policyLabel(s.policy))}${s.justEnough ? pick(' (juste assez de boissons)', ' (just enough drinks)') : ''}`;
 
 /* ---------- Entrées ---------- */
 
@@ -224,7 +224,7 @@ function Inputs({ value: v, onChange }: { value: MercUi; onChange: (n: MercUi) =
                 ))}
               </div>
             </div>
-            <NumericField name="maxDelayHours" label={tr('Délai maximal')} unit="h" optional value={v.maxDelayHours} onChange={(maxDelayHours) => set({ maxDelayHours })} help={tr('Vide : jusqu’à 7 jours.')} />
+            <NumericField name="maxDelayHours" label={tr('Délai maximal')} unit="h" optional value={v.maxDelayHours} onChange={(maxDelayHours) => set({ maxDelayHours })} help={tr('Vide : 24 h, la durée d’une attaque.')} />
           </>
         ) : null}
         {v.mode === 'offer' || (v.mode === 'optimize' && v.goal === 'maxProfit') ? (
@@ -366,7 +366,9 @@ function DurationExplainer({ r, i }: { r: R; i: MercUi }) {
   const fixedDuration = i.mode === 'capacity' || (i.mode === 'offer' && i.offerBasis === 'duration');
   if (!s) return null;
   const dry = r.strategies.find((x) => x.policy === 'none');
-  const wet = r.strategies.find((x) => x.policy === 'buy');
+  const wet = r.strategies.find((x) => x.policy === 'buy' && !x.justEnough);
+  const lean = r.strategies.find((x) => x.justEnough);
+  const span = durLabel(r.windowHours);
   const perHour = dry && dry.minutes > 0 ? dry.regenGained / (dry.minutes / 60) : null;
   const every = Math.max(1, Math.round(i.checkInMinutes));
   const line = (x: Strategy | undefined, fr: string, en: string) => {
@@ -374,11 +376,11 @@ function DurationExplainer({ r, i }: { r: R; i: MercUi }) {
     const ok = fixedDuration || x.reachedAt !== null;
     const what = fixedDuration
       ? pick(`${fmtInt(x.damage)} dégâts`, `${fmtInt(x.damage)} damage`)
-      : ok ? durLabel(x.minutes / 60) : pick('objectif non atteint en 7 jours', 'goal not reached in 7 days');
+      : ok ? durLabel(x.minutes / 60) : pick(`impossible en ${span} (${fmtInt(x.damage)} dégâts seulement)`, `impossible in ${span} (only ${fmtInt(x.damage)} damage)`);
     const extra = x.drinks.bought + x.drinks.own > 0 ? pick(` (dont ${fmtNum(x.costs.drinksEcon, 2)} gold de boissons)`, ` (incl. ${fmtNum(x.costs.drinksEcon, 2)} gold for drinks)`) : '';
     return (
       <li key={x.id}>
-        <strong>{pick(fr, en)}</strong> : {what} · {pick('coût', 'cost')} {fmtNum(x.costs.full, 2)} gold{extra}
+        <strong>{pick(fr, en)}</strong> : {what}{ok ? <> · {pick('coût', 'cost')} {fmtNum(x.costs.full, 2)} gold{extra}</> : null}
         {x.id === s.id ? <span className="text-muted">{pick(' ← retenu', ' ← selected')}</span> : null}
       </li>
     );
@@ -390,15 +392,17 @@ function DurationExplainer({ r, i }: { r: R; i: MercUi }) {
       ) : (
         <p className="m-0">
           {pick(
-            `Durée = le temps minimum pour atteindre l’objectif si tu te connectes toutes les ${every} min, jour et nuit. Ton énergie ne remonte que d’environ ${fmtInt(perHour ?? 60)} par heure : sans boissons, c’est elle qui fixe la durée. Les boissons remplissent la barre à chaque connexion : beaucoup plus rapide, mais plus cher.`,
-            `Duration = the minimum time to reach the goal if you log in every ${every} min, day and night. Your energy only refills by about ${fmtInt(perHour ?? 60)} per hour: without drinks, that sets the duration. Drinks refill the bar at each login: much faster, but more expensive.`,
+            `Une attaque dure ${span} au plus : le devis doit tenir dans ce délai. Durée = le temps minimum pour atteindre l’objectif si tu te connectes toutes les ${every} min, jour et nuit. Ton énergie ne remonte que d’environ ${fmtInt(perHour ?? 60)} par heure : sans boissons, c’est elle qui fixe la durée. Les boissons remplissent la barre à chaque connexion : beaucoup plus rapide, mais plus cher.`,
+            `An attack lasts ${span} at most: the quote has to fit in that time. Duration = the minimum time to reach the goal if you log in every ${every} min, day and night. Your energy only refills by about ${fmtInt(perHour ?? 60)} per hour: without drinks, that sets the duration. Drinks refill the bar at each login: much faster, but more expensive.`,
           )}
         </p>
       )}
       <ul className="mt-2 mb-0 pl-5">
-        {line(wet, 'Avec boissons', 'With drinks')}
+        {line(wet, 'Avec boissons, au plus vite', 'With drinks, as fast as possible')}
+        {line(lean, 'Avec juste assez de boissons', 'With just enough drinks')}
         {line(dry, 'Sans boissons', 'Without drinks')}
       </ul>
+      {r.switched ? <p className="mt-2 mb-0">{pick('Sans boissons, tu ne peux pas finir à temps : le devis prend donc la façon la moins chère qui y arrive.', 'Without drinks you cannot finish in time, so the quote uses the cheapest way that does.')}</p> : null}
     </div>
   );
 }
@@ -415,7 +419,7 @@ function SimpleResults({ r, i }: { r: R; i: MercUi }) {
   return (
     <>
       {!r.feasible && r.deficit !== null ? (
-        <Notice tone="warning">{pick(`Objectif impossible : il manque ${fmtInt(r.deficit)} dégâts au bout de 7 jours. Coche les boissons ou choisis un équipement plus fort.`, `Goal out of reach: ${fmtInt(r.deficit)} damage short after 7 days. Tick drinks or pick stronger equipment.`)}</Notice>
+        <Notice tone="warning">{pick(`Objectif impossible en ${durLabel(r.windowHours)} : il manque ${fmtInt(r.deficit)} dégâts, même avec des boissons à chaque connexion. Choisis un équipement plus fort ou partage l’objectif entre plusieurs joueurs.`, `Goal out of reach in ${durLabel(r.windowHours)}: ${fmtInt(r.deficit)} damage short, even with drinks at every login. Pick stronger equipment or split the goal between several players.`)}</Notice>
       ) : null}
       <MetricGrid cols={3}>
         <div className="col-span-2 sm:col-span-3">
