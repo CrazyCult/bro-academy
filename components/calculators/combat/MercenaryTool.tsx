@@ -131,12 +131,16 @@ function SimpleInputs({ v, set }: { v: MercUi; set: (p: Partial<MercUi>) => void
             </div>
           </div>
         )}
+        {byDuration ? null : (
+          <ToggleField name="fastest" label={tr('Délai le plus rapide')} checked={v.consumables !== 'none'} onChange={(on) => set({ consumables: on ? 'buy' : 'none' })} className="sm:col-span-2"
+            help={tr('Coché : boissons à chaque connexion, tu finis au plus tôt mais c’est plus cher. Décoché : la façon la moins chère qui tient en 24 h.')} />
+        )}
         {mode === 'offer' ? <NumericField name="offerGold" label={tr('Montant proposé par le client')} unit="gold" value={v.offerGold} onChange={(offerGold) => set({ offerGold })} /> : null}
       </InputSection>
       <InputSection title={tr('Équipement')} cols={2}>
         <SelectField name="primary" label={tr('Je tire avec')} value={v.primary} options={MUN_KEYS.map((k) => ({ value: k, label: munLabel(k) }))} onChange={(primary) => set({ primary })} />
         <NumericField name="simplePrice" label={tr('Prix unitaire au marché')} unit="gold" value={price} onChange={(x) => set({ [key]: v[key].map((q, k) => (k === slot ? x : q)) } as Partial<MercUi>)} />
-        <ToggleField name="simpleDrinks" label={tr('Acheter des boissons pour frapper plus souvent (0,10 gold l’énergie)')} checked={v.consumables !== 'none'} onChange={(on) => set({ consumables: on ? 'buy' : 'none' })} className="sm:col-span-2" />
+        {byDuration ? <ToggleField name="simpleDrinks" label={tr('Acheter des boissons pour frapper plus souvent (0,10 gold l’énergie)')} checked={v.consumables !== 'none'} onChange={(on) => set({ consumables: on ? 'buy' : 'none' })} className="sm:col-span-2" /> : null}
       </InputSection>
       <InputSection title={tr('Ta marge')} cols={1}>
         <div className="grid gap-2">
@@ -398,11 +402,11 @@ function DurationExplainer({ r, i }: { r: R; i: MercUi }) {
         </p>
       )}
       <ul className="mt-2 mb-0 pl-5">
-        {line(wet, 'Avec boissons, au plus vite', 'With drinks, as fast as possible')}
+        {line(wet, fixedDuration ? 'Avec boissons' : 'Délai le plus rapide (avec boissons)', fixedDuration ? 'With drinks' : 'Fastest time (with drinks)')}
         {line(lean, 'Avec juste assez de boissons', 'With just enough drinks')}
         {line(dry, 'Sans boissons', 'Without drinks')}
       </ul>
-      {r.switched ? <p className="mt-2 mb-0">{pick('Sans boissons, tu ne peux pas finir à temps : le devis prend donc la façon la moins chère qui y arrive.', 'Without drinks you cannot finish in time, so the quote uses the cheapest way that does.')}</p> : null}
+      {r.switched ? <p className="mt-2 mb-0">{pick('Sans boissons, tu ne peux pas finir à temps : le devis prend donc la façon la moins chère qui y arrive. Pour finir plus tôt, coche « Délai le plus rapide ».', 'Without drinks you cannot finish in time, so the quote uses the cheapest way that does. To finish sooner, tick “Fastest time”.')}</p> : null}
     </div>
   );
 }

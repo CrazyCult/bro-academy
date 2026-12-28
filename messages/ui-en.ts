@@ -3067,4 +3067,7 @@ export const UI_EN: Record<string, string> = {
   "Devis mercenaire : limité à {0} h": "Mercenary quote: limited to {0} h",
   "Calculateur mercenaire : un devis pour un objectif de dégâts doit maintenant tenir en {0} h, la durée d’une attaque. Avant, il pouvait retenir une durée de plusieurs jours sans boissons.": "Mercenary calculator: a quote for a damage goal now has to fit in {0} h, the length of an attack. Before, it could pick a duration of several days without drinks.",
   "Nouvelle façon de jouer comparée : juste assez de boissons pour finir à temps, souvent moins cher que des boissons à chaque connexion.": "New way of playing compared: just enough drinks to finish in time, often cheaper than drinks at every login.",
+  "Délai le plus rapide": "Fastest time",
+  "Coché : boissons à chaque connexion, tu finis au plus tôt mais c’est plus cher. Décoché : la façon la moins chère qui tient en {0} h.": "Ticked: drinks at every login, you finish as early as possible but it costs more. Unticked: the cheapest way that fits in {0} h.",
+  "Nouvelle case « Délai le plus rapide » : le prix, la durée et le devis passent sur la version la plus rapide.": "New “Fastest time” box: the price, the duration and the quote switch to the fastest version.",
 };

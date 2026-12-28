@@ -12,6 +12,7 @@ export const CHANGELOG: ChangeEntry[] = [
     items: [
       'Calculateur mercenaire : un devis pour un objectif de dégâts doit maintenant tenir en 24 h, la durée d’une attaque. Avant, il pouvait retenir une durée de plusieurs jours sans boissons.',
       'Nouvelle façon de jouer comparée : juste assez de boissons pour finir à temps, souvent moins cher que des boissons à chaque connexion.',
+      'Nouvelle case « Délai le plus rapide » : le prix, la durée et le devis passent sur la version la plus rapide.',
     ],
     sheets: ['15'],
   },
