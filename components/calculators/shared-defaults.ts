@@ -91,6 +91,7 @@ export const MERC_DEFAULTS: MercUiDefaults = {
   mode: 'capacity', goal: 'minCost', durationHours: 1, targetDamage: 1_000_000, maxDelayHours: null, offerGold: null, offerBasis: 'target', budget: null,
   primary: 'w1', filler: 1,
   weaponPrices: N5(), dronePrices: N5(), weaponStock: N5(), droneStock: N5(), weaponClient: N5(), droneClient: N5(), buyMunitions: true,
+  makeWeapons: false, craftTier: 1, ironPrice: null, craftExtra: null,
   consumables: 'none', foodTier: 1, foodPrice: null, foodStock: null, foodClient: null, foodEatenToday: 0, drinkStock: null,
   travelCost: null, otherCost: null, opportunity: false, workGoldPerEnergy: null,
   pricing: 'margin', margin: 25, minFee: null, feeRate: 0, fixedFee: null, roundStep: 1,
@@ -109,6 +110,7 @@ export function simplifyMerc(i: MercUiDefaults): MercInput {
     filler: null,
     weaponPrices: only(i.weaponPrices, w), dronePrices: only(i.dronePrices, !w),
     weaponStock: D.weaponStock, droneStock: D.droneStock, weaponClient: D.weaponClient, droneClient: D.droneClient, buyMunitions: true,
+    makeWeapons: w && i.makeWeapons, craftTier: slot + 1,
     // Les deux façons (avec et sans boissons) sont calculées pour les comparer ; la case cochée décide de celle retenue.
     consumables: 'buy', preferPolicy: i.consumables === 'none' ? 'none' : 'buy',
     foodTier: D.foodTier, foodPrice: null, foodStock: null, foodClient: null, foodEatenToday: 0, drinkStock: null,

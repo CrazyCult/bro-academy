@@ -6,6 +6,16 @@ export type ChangeEntry = { date: string; ruleset: string; title: string; items:
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    date: '2026-12-29',
+    ruleset: 'u29-2026-12-28',
+    title: 'Mercenaire : armes fabriquées dans ton usine',
+    items: [
+      'Calculateur mercenaire : case « Je fabrique mes armes dans mon usine ». Saisis le prix d’achat du fer brut : le prix de revient remplace le prix du marché dans le coût, le prix et le devis.',
+      'Le calculateur affiche le fer à prévoir et l’économie par rapport au marché ; les salaires versés peuvent être ajoutés.',
+    ],
+    sheets: ['15'],
+  },
+  {
     date: '2026-12-28',
     ruleset: 'u29-2026-12-28',
     title: 'Devis mercenaire : limité à 24 h',

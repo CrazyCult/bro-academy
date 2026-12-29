@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { activeRuleset as rs } from '@/lib/rules/registry';
 import { strike } from '@/lib/formulas/combat-u29';
 import { MERC_DEFAULTS, simplifyMerc } from '@/components/calculators/shared-defaults';
-import { advisedPriceRaw, breakevenPrice, evaluatePrice, mercenary, roundUp, type MercInput } from '@/lib/formulas/mercenary';
+import { advisedPriceRaw, breakevenPrice, evaluatePrice, mercenary, roundUp, weaponCraftCost, type MercInput } from '@/lib/formulas/mercenary';
 
 function v<T>(c: { ok: true; value: { result: T; warnings: string[] } } | { ok: false; errors: unknown[] }) {
   if (!c.ok) throw new Error(JSON.stringify(c.errors));
@@ -274,5 +274,34 @@ describe('Version simple', () => {
     const r = v(mercenary(rs, { ...BASE, durationHours: 48 }));
     expect(r.warnings.some((w) => w.startsWith('Une attaque dure 24 h'))).toBe(true);
     expect(v(mercenary(rs, { ...BASE, durationHours: 24 })).warnings.some((w) => w.startsWith('Une attaque'))).toBe(false);
+  });
+});
+
+describe('Armes fabriquées dans son usine', () => {
+  const ui = { ...MERC_DEFAULTS, level: 47, strength: 130, energy: 300, mode: 'quote' as const, targetDamage: 1_000_000, margin: 0, primary: 'w1' as const, weaponPrices: [0.56, null, null, null, null], consumables: 'buy' as const };
+  it('fer à 0,05 : 0,50 gold par arme T1, le coût du devis baisse de 0,06 par arme', () => {
+    expect(weaponCraftCost(rs, 1, 0.05, 0)).toEqual({ iron: 10, unitCost: 0.5 });
+    expect(weaponCraftCost(rs, 3, 0.05, 0.1)).toEqual({ iron: 35, unitCost: 1.85 });
+    const buy = v(mercenary(rs, simplifyMerc(ui)));
+    const make = v(mercenary(rs, simplifyMerc({ ...ui, makeWeapons: true, ironPrice: 0.05 })));
+    const units = make.main!.munitions.w1!.units;
+    expect(units).toBe(6930);
+    expect(make.main!.costs.full).toBeCloseTo(buy.main!.costs.full - units * 0.06, 6);
+    expect(make.craft).toMatchObject({ tier: 1, ironPerUnit: 10, unitCost: 0.5, units, iron: 69300, marketPrice: 0.56 });
+    expect(make.craft!.saving).toBeCloseTo(units * 0.06, 6);
+    expect(buy.craft).toBeNull();
+  });
+  it('autres coûts ajoutés ; prix du marché facultatif', () => {
+    const r = v(mercenary(rs, simplifyMerc({ ...ui, makeWeapons: true, ironPrice: 0.05, craftExtra: 0.1, weaponPrices: N5() })));
+    expect(r.craft!.unitCost).toBe(0.6);
+    expect(r.craft!.saving).toBeNull();
+    expect(r.feasible).toBe(true);
+  });
+  it('sans prix du fer : aucun devis, l’arme n’est pas gratuite ; sans effet avec des drones', () => {
+    const r = v(mercenary(rs, simplifyMerc({ ...ui, makeWeapons: true, ironPrice: null })));
+    expect(r.main).toBeNull();
+    expect(r.warnings.some((w) => w.startsWith('Saisis le prix du fer'))).toBe(true);
+    const d = v(mercenary(rs, simplifyMerc({ ...ui, primary: 'd1', dronePrices: [2.4, null, null, null, null], makeWeapons: true, ironPrice: 0.05 })));
+    expect(d.craft).toBeNull();
   });
 });

@@ -443,6 +443,14 @@ test('23. Mercenaire, version simple : prix d’un équipement, boissons, devis 
   await expect(tool.getByTestId('merc-simple-used')).toContainText('boissons');
   await tool.getByRole('button', { name: '1 M', exact: true }).click();
   await expect(tool.getByTestId('merc-quote').locator('pre')).toContainText('Prix demandé');
+  // Armes fabriquées : 10 fer à 0,05 = 0,50 gold l'arme T1
+  await tool.getByLabel('Je fabrique mes armes dans mon usine').check();
+  const iron = tool.getByLabel('Prix d’achat du fer brut');
+  await iron.fill('0,05');
+  await iron.blur();
+  await expect(tool.getByTestId('merc-craft-cost')).toContainText('0,5 gold');
+  await expect(tool.getByTestId('merc-craft')).toContainText('Tu économises');
+  await expect(tool.getByTestId('merc-quote').locator('pre')).not.toContainText('fer');
   await tool.getByRole('button', { name: 'Analyser une offre' }).click();
   const offer = tool.getByLabel('Montant proposé par le client', { exact: true });
   await offer.fill('50');

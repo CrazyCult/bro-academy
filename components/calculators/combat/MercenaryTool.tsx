@@ -3,9 +3,10 @@
 import { z } from 'zod';
 import { fmtDuration, fmtInt, fmtNum, fmtPct } from '@/lib/formatting';
 import {
-  DURATION_PRESETS, MARGIN_PRESETS, MUN_KEYS, mercenary,
+  DURATION_PRESETS, MARGIN_PRESETS, MUN_KEYS, mercenary, weaponCraftCost,
   type MercInput, type MercMode, type MercResult, type MunKey, type OptGoal, type Policy, type Strategy,
 } from '@/lib/formulas/mercenary';
+import { activeRuleset as rs } from '@/lib/rules/registry';
 import { getTool } from '@/lib/tools/registry';
 import { pick, tr } from '@/lib/tr';
 import { CalculatorShell } from '../shared/CalculatorShell';
@@ -44,6 +45,10 @@ const schema: z.ZodType<MercUi> = z.object({
   filler: z.number().int().nullable().default(1),
   weaponPrices: list5(N5()), dronePrices: list5(N5()), weaponStock: list5(N5()), droneStock: list5(N5()), weaponClient: list5(N5()), droneClient: list5(N5()),
   buyMunitions: z.boolean().default(true),
+  makeWeapons: z.boolean().default(false),
+  craftTier: z.number().int().default(1),
+  ironPrice: z.number().nullable().default(null),
+  craftExtra: z.number().nullable().default(null),
   consumables: z.enum(['none', 'stock', 'buy']).default('none'),
   foodTier: z.number().int().default(1),
   foodPrice: z.number().nullable().default(null),
@@ -97,10 +102,46 @@ const strategyLabel = (s: Strategy) => `${tr(munLabel(s.loadout.primary))}${s.lo
 
 /* ---------- Entrées ---------- */
 
+/** Armes faites dans son usine : prix du fer et autres coûts, prix de revient affiché aussitôt. */
+function CraftFields({ v, set, tier }: { v: MercUi; set: (p: Partial<MercUi>) => void; tier: number }) {
+  if (!v.makeWeapons) return null;
+  const c = weaponCraftCost(rs, Math.min(5, Math.max(1, tier)), v.ironPrice ?? 0, v.craftExtra ?? 0);
+  return (
+    <>
+      <NumericField name="ironPrice" label={tr('Prix d’achat du fer brut')} unit="gold" value={v.ironPrice ?? null} onChange={(ironPrice) => set({ ironPrice })} help={tr('Pour 1 fer, taxes comprises.')} />
+      <NumericField name="craftExtra" label={tr('Autres coûts par arme')} unit="gold" optional value={v.craftExtra ?? null} onChange={(craftExtra) => set({ craftExtra })} help={tr('Salaires versés, transport… Vide si tu travailles toi-même.')} />
+      <p className="m-0 text-[14px] leading-6 sm:col-span-2" data-testid="merc-craft-cost">
+        {v.ironPrice == null
+          ? pick(`Recette : ${c.iron} fer par arme T${tier}. Saisis le prix du fer pour voir ton prix de revient.`, `Recipe: ${c.iron} iron per T${tier} weapon. Enter the iron price to see your cost.`)
+          : <>{pick('Prix de revient', 'Cost to make')} : <strong>{fmtNum(c.unitCost, 4)} gold</strong> {pick(`par arme T${tier} (${c.iron} fer)`, `per T${tier} weapon (${c.iron} iron)`)}</>}
+      </p>
+    </>
+  );
+}
+
+/** Armes à fabriquer : fer à prévoir et comparaison avec le marché. */
+function CraftSummary({ r }: { r: R }) {
+  const c = r.craft;
+  if (!c || c.units <= 0) return null;
+  const gain = c.saving === null || c.marketPrice === null ? null : c.saving > 0.005
+    ? pick(`Tu économises ${fmtNum(c.saving, 2)} gold par rapport au marché (${fmtNum(c.marketPrice, 4)} gold l’arme).`, `You save ${fmtNum(c.saving, 2)} gold compared with the market (${fmtNum(c.marketPrice, 4)} gold per weapon).`)
+    : c.saving < -0.005
+      ? pick(`Acheter au marché coûterait ${fmtNum(-c.saving, 2)} gold de moins.`, `Buying on the market would cost ${fmtNum(-c.saving, 2)} gold less.`)
+      : pick('Même coût qu’au marché.', 'Same cost as on the market.');
+  return (
+    <div className="rounded-xl border border-line p-4 text-[14px] leading-6" data-testid="merc-craft">
+      <strong>{pick(`À fabriquer : ${fmtInt(c.units)} armes T${c.tier}`, `To make: ${fmtInt(c.units)} T${c.tier} weapons`)}</strong>
+      <p className="m-0">{pick(`Il te faut ${fmtInt(c.iron)} fer (${fmtNum(c.ironCost, 2)} gold), soit ${fmtNum(c.unitCost, 4)} gold par arme.`, `You need ${fmtInt(c.iron)} iron (${fmtNum(c.ironCost, 2)} gold), i.e. ${fmtNum(c.unitCost, 4)} gold per weapon.`)} {gain}</p>
+      <p className="meta mt-1 mb-0">{pick('Fabrique-les avant le combat : l’énergie passée à l’usine n’est plus disponible pour frapper, et elle n’est pas comptée ici.', 'Make them before the battle: energy spent at the factory can no longer be used to strike, and it is not counted here.')}</p>
+    </div>
+  );
+}
+
 function SimpleInputs({ v, set }: { v: MercUi; set: (p: Partial<MercUi>) => void }) {
   const slot = Number(v.primary.slice(1)) - 1;
   const key = v.primary.startsWith('w') ? 'weaponPrices' : 'dronePrices';
   const price = v[key][slot] ?? null;
+  const making = Boolean(v.makeWeapons) && v.primary.startsWith('w');
   const mode = v.mode === 'optimize' ? 'capacity' : v.mode;
   const byDuration = mode === 'capacity' || (mode === 'offer' && v.offerBasis === 'duration');
   return (
@@ -139,7 +180,11 @@ function SimpleInputs({ v, set }: { v: MercUi; set: (p: Partial<MercUi>) => void
       </InputSection>
       <InputSection title={tr('Équipement')} cols={2}>
         <SelectField name="primary" label={tr('Je tire avec')} value={v.primary} options={MUN_KEYS.map((k) => ({ value: k, label: munLabel(k) }))} onChange={(primary) => set({ primary })} />
-        <NumericField name="simplePrice" label={tr('Prix unitaire au marché')} unit="gold" value={price} onChange={(x) => set({ [key]: v[key].map((q, k) => (k === slot ? x : q)) } as Partial<MercUi>)} />
+        <NumericField name="simplePrice" label={tr('Prix unitaire au marché')} unit="gold" value={price} onChange={(x) => set({ [key]: v[key].map((q, k) => (k === slot ? x : q)) } as Partial<MercUi>)} optional={making} help={making ? tr('Facultatif : pour comparer avec tes armes faites maison.') : undefined} />
+        {v.primary.startsWith('w') ? (
+          <ToggleField name="makeWeapons" label={tr('Je fabrique mes armes dans mon usine')} checked={v.makeWeapons ?? false} onChange={(makeWeapons) => set({ makeWeapons })} className="sm:col-span-2" />
+        ) : null}
+        {making ? <CraftFields v={v} set={set} tier={slot + 1} /> : null}
         {byDuration ? <ToggleField name="simpleDrinks" label={tr('Acheter des boissons pour frapper plus souvent (0,10 gold l’énergie)')} checked={v.consumables !== 'none'} onChange={(on) => set({ consumables: on ? 'buy' : 'none' })} className="sm:col-span-2" /> : null}
       </InputSection>
       <InputSection title={tr('Ta marge')} cols={1}>
@@ -243,6 +288,10 @@ function Inputs({ value: v, onChange }: { value: MercUi; onChange: (n: MercUi) =
           <SelectField name="filler" label={tr('Armes pour l’énergie restante')} value={String(v.filler ?? 0)} options={[{ value: '0', label: 'Aucune' }, ...[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `Arme T${t}` }))]} onChange={(x) => set({ filler: x === '0' ? null : Number(x) })} help={tr('Les drones frappent par blocs de 40 ; le reste peut partir en armes.')} />
         ) : <span className="hidden sm:block" />}
         <ToggleField name="buyMunitions" label={tr('Acheter les munitions qui manquent')} checked={v.buyMunitions} onChange={(buyMunitions) => set({ buyMunitions })} className="sm:col-span-2" />
+        <ToggleField name="makeWeapons" label={tr('Je fabrique mes armes dans mon usine')} checked={v.makeWeapons ?? false} onChange={(makeWeapons) => set({ makeWeapons })} className="sm:col-span-2"
+          help={tr('Le prix de revient remplace le prix du marché pour ce tier.')} />
+        {v.makeWeapons ? <SelectField name="craftTier" label={tr('Tier de mon usine')} value={String(v.craftTier ?? 1)} options={[1, 2, 3, 4, 5].map((t) => ({ value: String(t), label: `T${t}` }))} onChange={(x) => set({ craftTier: Number(x) })} /> : null}
+        <CraftFields v={v} set={set} tier={v.craftTier ?? 1} />
       </InputSection>
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="micro mb-3 p-0 text-muted">{tr('Armes : prix (gold l’unité), stock et fournitures du client')}</legend>
@@ -413,7 +462,7 @@ function DurationExplainer({ r, i }: { r: R; i: MercUi }) {
 
 function SimpleResults({ r, i }: { r: R; i: MercUi }) {
   const s = r.main;
-  if (!s) return <Notice tone="info">{tr('Saisis le prix de ton équipement pour voir le coût et le prix à demander.')}</Notice>;
+  if (!s) return <Notice tone="info">{i.makeWeapons && i.primary.startsWith('w') ? tr('Saisis le prix du fer brut pour voir le coût et le prix à demander.') : tr('Saisis le prix de ton équipement pour voir le coût et le prix à demander.')}</Notice>;
   const ev = r.offerEval ?? r.advisedEval;
   const isOffer = r.offerEval !== null;
   const quote = clientQuote(r, i);
@@ -443,6 +492,7 @@ function SimpleResults({ r, i }: { r: R; i: MercUi }) {
       <p className="m-0 text-[14.5px] leading-6" data-testid="merc-simple-used">
         {pick(`Tu consommes ${used.join(' et ')}, en ${fmtInt(s.strikes)} frappe(s).`, `You use ${used.join(' and ')}, in ${fmtInt(s.strikes)} strike(s).`)}
       </p>
+      <CraftSummary r={r} />
       <DurationExplainer r={r} i={i} />
       {quote ? <CopyBlock title={tr('Devis à envoyer au client')} text={quote} testId="merc-quote" /> : null}
       <p className="meta m-0">{tr('Besoin de tenir compte de ton stock, de ce que fournit le client, de la nourriture ou des frais ? Active le mode avancé.')}</p>
@@ -543,13 +593,15 @@ function Results({ r: calc, input: i }: { r: { result: R }; input: MercUi }) {
         <div className="label text-muted">{tr('Consommation')}</div>
         <ul className="m-0 mt-1 pl-5">
           {(Object.entries(s.munitions) as [MunKey, NonNullable<Strategy['munitions'][MunKey]>][]).filter(([, u]) => u.units > 0).map(([k, u]) => (
-            <li key={k}>{`${fmtInt(u.units)} × ${tr(munLabel(k))}`}<span className="meta">{pick(` — client ${fmtInt(u.client)}, stock ${fmtInt(u.own)}, à acheter ${fmtInt(u.bought)}`, ` — client ${fmtInt(u.client)}, stock ${fmtInt(u.own)}, to buy ${fmtInt(u.bought)}`)}</span></li>
+            <li key={k}>{`${fmtInt(u.units)} × ${tr(munLabel(k))}`}<span className="meta">{pick(` — client ${fmtInt(u.client)}, stock ${fmtInt(u.own)}, ${r.craft && k === `w${r.craft.tier}` ? 'à fabriquer' : 'à acheter'} ${fmtInt(u.bought)}`, ` — client ${fmtInt(u.client)}, stock ${fmtInt(u.own)}, ${r.craft && k === `w${r.craft.tier}` ? 'to make' : 'to buy'} ${fmtInt(u.bought)}`)}</span></li>
           ))}
           {s.food.client + s.food.own + s.food.bought > 0 ? <li>{`${fmtInt(s.food.client + s.food.own + s.food.bought)} × ${tr(munLabel(`f${i.foodTier}`))}`}<span className="meta">{pick(` — client ${fmtInt(s.food.client)}, stock ${fmtInt(s.food.own)}, à acheter ${fmtInt(s.food.bought)}`, ` — client ${fmtInt(s.food.client)}, stock ${fmtInt(s.food.own)}, to buy ${fmtInt(s.food.bought)}`)}</span></li> : null}
           {s.drinks.own + s.drinks.bought > 0 ? <li>{pick(`${fmtInt(s.drinks.own + s.drinks.bought)} boissons`, `${fmtInt(s.drinks.own + s.drinks.bought)} drinks`)}<span className="meta">{pick(` — stock ${fmtInt(s.drinks.own)}, à acheter ${fmtInt(s.drinks.bought)}`, ` — stock ${fmtInt(s.drinks.own)}, to buy ${fmtInt(s.drinks.bought)}`)}</span></li> : null}
           <li>{pick(`Énergie : ${fmtInt(s.startEnergy)} au départ + ${fmtInt(s.regenGained)} régénérées${s.regenLost >= 1 ? ` (${fmtInt(s.regenLost)} perdues au plafond)` : ''}, ${fmtInt(s.energySpent)} dépensées en ${fmtInt(s.strikes)} frappe(s), ${fmtInt(s.xp)} XP`, `Energy: ${fmtInt(s.startEnergy)} at start + ${fmtInt(s.regenGained)} regenerated${s.regenLost >= 1 ? ` (${fmtInt(s.regenLost)} lost at the cap)` : ''}, ${fmtInt(s.energySpent)} spent in ${fmtInt(s.strikes)} strike(s), ${fmtInt(s.xp)} XP`)}</li>
         </ul>
       </div>
+
+      <CraftSummary r={r} />
 
       <h3 className="h3 m-0">{tr('Comparaison des stratégies')}</h3>
       <div className="scroll-x rounded-xl border border-line">
@@ -588,7 +640,7 @@ export const mercenaryDef: ToolDef<MercUi, R> = {
       to: 'armes',
       label: 'Comparer armes et drones avec ces prix',
       hint: 'Envoie niveau, Force, énergie, bonus, prix et stocks vers le comparateur armes et drones.',
-      build: (_r, i) => ({ level: i.level, strength: i.strength, energy: i.energy, militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost, prices: i.weaponPrices, dronePrices: i.dronePrices, weaponStock: i.weaponStock, droneStock: i.droneStock, mode: 'energy', budget: null, targetDamage: null, countDrinks: false }),
+      build: (r, i) => ({ level: i.level, strength: i.strength, energy: i.energy, militaryIndex: i.militaryIndex, electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost, prices: i.weaponPrices.map((p, k) => (r.craft && k === r.craft.tier - 1 ? r.craft.unitCost : p)), dronePrices: i.dronePrices, weaponStock: i.weaponStock, droneStock: i.droneStock, mode: 'energy', budget: null, targetDamage: null, countDrinks: false }),
     },
   ],
   meta: getTool('mercenaire')!,
@@ -623,7 +675,7 @@ export const mercenaryDef: ToolDef<MercUi, R> = {
   labels: {
     ...strikeLabels, mode: 'mode', goal: 'objectif', durationHours: 'durée', targetDamage: 'objectif de dégâts', maxDelayHours: 'délai', offerGold: 'offre', budget: 'budget',
     primary: 'équipement', filler: 'armes de complément', weaponPrices: 'prix des armes', dronePrices: 'prix des drones', weaponStock: 'stock d’armes', droneStock: 'stock de drones',
-    advanced: 'mode avancé', weaponClient: 'armes du client', droneClient: 'drones du client', consumables: 'consommables', margin: 'marge', feeRate: 'frais', fixedFee: 'frais fixes',
+    advanced: 'mode avancé', makeWeapons: 'armes fabriquées', craftTier: 'tier de l’usine', ironPrice: 'prix du fer', craftExtra: 'autres coûts par arme', weaponClient: 'armes du client', droneClient: 'drones du client', consumables: 'consommables', margin: 'marge', feeRate: 'frais', fixedFee: 'frais fixes',
   },
 };
 

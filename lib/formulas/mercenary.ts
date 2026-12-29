@@ -2,6 +2,7 @@ import type { Ruleset } from '@/lib/rules/u29-2026-12-28';
 import { strike, type StrikeInput, type StrikeResult } from './combat-u29';
 import { regenPerMinute, regenRateAt } from './economy-u29';
 import { energyMax } from './progression';
+import { directNeeds } from './recipes';
 import { Check, fail, ok } from './result';
 
 /*
@@ -56,6 +57,13 @@ export type MercInput = Omit<StrikeInput, 'tier' | 'unit' | 'stock'> & {
   weaponClient: (number | null)[];
   droneClient: (number | null)[];
   buyMunitions: boolean;
+  /** Armes fabriquées dans son usine : le prix de revient remplace le prix du marché pour ce tier. */
+  makeWeapons?: boolean;
+  craftTier?: number;
+  /** Prix payé pour une unité de fer brut, taxes comprises (null = inconnu). */
+  ironPrice?: number | null;
+  /** Autres coûts par arme : salaires versés, transport… (null = 0). */
+  craftExtra?: number | null;
 
   consumables: Policy;
   foodTier: number;
@@ -80,6 +88,14 @@ export type MercInput = Omit<StrikeInput, 'tier' | 'unit' | 'stock'> & {
   fixedFee: number | null;
   roundStep: number;
 };
+
+/* ---------- Fabrication ---------- */
+
+/** Prix de revient d'une arme : fer de la recette × prix du fer + autres coûts. Aucune taxe de production sur une usine. */
+export function weaponCraftCost(rs: Ruleset, tier: number, ironPrice: number, extra: number): { iron: number; unitCost: number } {
+  const iron = directNeeds(rs, 'weapon', tier, 'iron', 'construction').iron ?? 0;
+  return { iron, unitCost: Math.round((iron * ironPrice + extra) * 1e6) / 1e6 };
+}
 
 /* ---------- Tarification (fonctions pures) ---------- */
 
@@ -364,6 +380,8 @@ export type MercResult = {
   perHourPrice: number | null;
   strategies: Strategy[];
   clientSupplies: { key: string; units: number }[];
+  /** Armes à fabriquer : prix de revient, fer à prévoir et écart avec le marché (null si prix du marché inconnu). */
+  craft: { tier: number; ironPerUnit: number; unitCost: number; units: number; iron: number; ironCost: number; marketPrice: number | null; saving: number | null } | null;
 };
 
 const POLICIES: Policy[] = ['none', 'stock', 'buy'];
@@ -386,8 +404,20 @@ function bestFiller(i: MercInput): number | null {
   return best;
 }
 
-export function mercenary(rs: Ruleset, i: MercInput) {
+export function mercenary(rs: Ruleset, input: MercInput) {
   const c = new Check();
+  let i = input;
+  let made: { tier: number; iron: number; unitCost: number } | null = null;
+  if (input.makeWeapons) {
+    const tier = input.craftTier ?? 1;
+    c.int('craftTier', 'Tier de mon usine', tier, 1, 5);
+    c.optNum('ironPrice', 'Prix du fer brut', input.ironPrice ?? null, 0);
+    c.optNum('craftExtra', 'Autres coûts par arme', input.craftExtra ?? null, 0);
+    if (c.failed) return fail<MercResult>(c.errors);
+    if (input.ironPrice != null) made = { tier, ...weaponCraftCost(rs, tier, input.ironPrice, input.craftExtra ?? 0) };
+    // Sans prix du fer, le prix de revient est inconnu : l'arme n'est jamais comptée comme gratuite.
+    i = { ...input, weaponPrices: input.weaponPrices.map((p, k) => (k === tier - 1 ? made?.unitCost ?? null : p)) };
+  }
   const probe = strike(rs, {
     level: i.level, strength: i.strength, energy: 10, tier: 1, unit: 'weapons', stock: null, militaryIndex: i.militaryIndex,
     electricity: i.electricity, crown: i.crown, nationalism: i.nationalism, forwardCommandLevel: i.forwardCommandLevel, capitalLost: i.capitalLost,
@@ -526,7 +556,15 @@ export function mercenary(rs: Ruleset, i: MercInput) {
     if (main.food.client) clientSupplies.push({ key: `f${i.foodTier}`, units: main.food.client });
   }
 
+  const craftUnits = made && main ? main.munitions[`w${made.tier}` as MunKey]?.bought ?? 0 : 0;
+  const market = made ? input.weaponPrices[made.tier - 1] ?? null : null;
+  const craft: MercResult['craft'] = made && {
+    tier: made.tier, ironPerUnit: made.iron, unitCost: made.unitCost, units: craftUnits, iron: craftUnits * made.iron,
+    ironCost: craftUnits * made.iron * (input.ironPrice ?? 0), marketPrice: market, saving: market === null ? null : craftUnits * (market - made.unitCost),
+  };
+
   const warnings: string[] = [];
+  if (input.makeWeapons && !made) warnings.push('Saisis le prix du fer brut pour calculer le prix de revient de tes armes.');
   if (i.energy > max) warnings.push(`Énergie au départ ramenée à ${max}, le maximum au niveau ${i.level}.`);
   if (!loadouts.length) warnings.push('Aucune munition utilisable : saisis un prix (achat autorisé), un stock ou une fourniture du client pour l’équipement choisi.');
   if (loadouts.length && !ok_ && needTarget) warnings.push('Objectif irréalisable dans le délai avec les options autorisées : aucun devis réalisable n’est proposé.');
@@ -548,10 +586,10 @@ export function mercenary(rs: Ruleset, i: MercInput) {
       perMillion: quoted !== null && dmg > 0 ? (quoted / dmg) * 1e6 : null,
       per100k: quoted !== null && dmg > 0 ? (quoted / dmg) * 1e5 : null,
       perHourPrice: quoted !== null && hours > 0 ? quoted / hours : null,
-      strategies, clientSupplies,
+      strategies, clientSupplies, craft,
     } satisfies MercResult,
     {
-      sourceIds: ['formula-reference', 'energy', 'war', 'contracts', 'update-29'],
+      sourceIds: ['formula-reference', 'energy', 'war', 'contracts', 'update-29', ...(made ? (['companies'] as const) : [])],
       status: 'estimate',
       assumptions: [
         `Énergie maximale ${max} au niveau ${i.level} ; régénération ${ctx.base.toFixed(2).replace('.', ',')} énergie/min (parts additionnées : santé régionale, conservatisme, hôpital de campagne)${i.startUtcHour === null ? ', sans Heure dorée (heure de départ inconnue)' : ', Heure dorée ×2 comptée'}.`,
@@ -564,6 +602,7 @@ export function mercenary(rs: Ruleset, i: MercInput) {
         i.pricing === 'margin' ? 'Prix conseillé = (C + F) / (1 − f − marge) : la marge est une part du prix facturé.' : 'Prix conseillé = (C × (1 + majoration) + F) / (1 − f) : la majoration s’applique au coût.',
         'Contrat de paiement : aucune taxe (Book) ; frais de notaire payés par l’expéditeur, un billet de coursier brûlé de chaque côté. Saisis ce qui te revient dans les frais fixes.',
         `Une attaque dure ${battle} h (terre, rébellion, débarquement ou assaut) : sans délai saisi, un objectif de dégâts doit tenir dans ces ${battle} h.`,
+        ...(made ? [`Armes T${made.tier} fabriquées : ${made.iron} fer par arme. Une usine ne paie pas de taxe de production ; le propriétaire qui travaille lui-même ne touche pas de salaire. Le temps et l’énergie de travail pour produire les armes ne sont pas comptés.`] : []),
         'Dégâts théoriques avant tirage (±10 %, critique ×1,5 à 5 %).',
       ],
       warnings,
